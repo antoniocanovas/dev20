@@ -11,6 +11,10 @@ class SaleOrderLine(models.Model):
         compute="_compute_lot_id",
         store=True,
         readonly=False,
+        # As in the OCA module of Odoo 19: the price of the line (mercas_base: the
+        # sale price of the lot) depends on it, and is only precomputed when all its
+        # dependencies are
+        precompute=True,
     )
 
     def _prepare_procurement_values(self):
