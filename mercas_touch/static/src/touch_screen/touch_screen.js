@@ -777,8 +777,15 @@ export class TouchScreen extends Component {
     }
 
     async reloadPartner() {
-        if (this.state.partner) {
-            this.state.partner = await this.orm.call(MODEL, "get_partner_info", [this.state.partner.id]);
+        const partner = this.state.partner;
+        if (!partner) {
+            return;
+        }
+        const info = await this.orm.call(MODEL, "get_partner_info", [partner.id]);
+        // Only if the screen is still on that partner: back to the list meanwhile, it would
+        // open a new operation for them
+        if (this.state.partner === partner) {
+            this.state.partner = info;
         }
     }
 
@@ -1128,7 +1135,8 @@ export class TouchScreen extends Component {
         const entry = this.state.entry;
         const input = ev.target;
         browser.setTimeout(() => {
-            if (this.state.entry === entry && document.activeElement !== input) {
+            // No line any more when the field is left because the line was added (Enter)
+            if (entry && this.state.entry === entry && document.activeElement !== input) {
                 entry.boxSearch = null;
             }
         }, 200);
@@ -1248,6 +1256,10 @@ export class TouchScreen extends Component {
 
     /** A float field left: `record[key]` gets the result of the operation it holds. */
     onFloatChange(record, key) {
+        // The editor may be closed already (Enter on the last price), its field leaving
+        if (!record) {
+            return;
+        }
         record[key] = this.resolveFloatInput(record[key]);
         if (record === this.state.entry && key === "gross") {
             this.onEntryWeightChanged(key);
