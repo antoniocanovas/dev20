@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 08:02+0000\n"
-"PO-Revision-Date: 2026-11-25 08:02+0000\n"
+"POT-Creation-Date: 2026-11-25 08:14+0000\n"
+"PO-Revision-Date: 2026-11-25 08:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -490,7 +490,7 @@ msgid ""
 "\n"
 "Las cifras de **Dirección** (ventas y compras en importe y kg, mermas, deuda y cobros, comparados con otros periodos) no están en este menú sino en la aplicación **Tableros**, en el grupo **Mercas** (*Tableros › Tableros › Mercas*), del módulo `mercas_dashboard`. Las ven los usuarios del grupo **Mercas: Dirección** (`group_mercas_management`).\n"
 "\n"
-"El **resumen de Dirección por correo** (`mercas.management.dashboard`) sigue en este módulo: se envía cada tarde a los usuarios con *Resumen de Dirección por correo* y, en el momento, con **Enviar el resumen ahora** en la pestaña *Mercas* de la compañía.\n"
+"El **resumen de Dirección por correo** (`mercas.management.dashboard`) sigue en este módulo: se envía cada tarde a los usuarios con *Resumen de Dirección por correo* y, en el momento, con **Enviar el resumen ahora** en la pestaña *Mercas* de la compañía. Como los tableros, cuenta solo los productos de familias *Mercancía de mercado* (o sin familia) y las **cajas aparte** (cajas e importe vendidas o entregadas, y compradas o devueltas); los productos de otras familias no entran. Lo dice en su cabecera.\n"
 "\n"
 "## Instalación\n"
 "\n"
@@ -925,6 +925,11 @@ msgid "Boxes"
 msgstr ""
 
 #. module: mercas_base
+#: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
+msgid "Boxes bought or returned"
+msgstr ""
+
+#. module: mercas_base
 #: model:ir.model,name:mercas_base.model_mercas_sale_pallet_line
 msgid "Boxes of a Sale Line on a Pallet"
 msgstr ""
@@ -939,6 +944,11 @@ msgstr ""
 #. module: mercas_base
 #: model:ir.model.fields,field_description:mercas_base.field_sale_order_line__mercas_pallet_line_ids
 msgid "Boxes on Pallets"
+msgstr ""
+
+#. module: mercas_base
+#: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
+msgid "Boxes sold or delivered"
 msgstr ""
 
 #. module: mercas_base
@@ -2132,6 +2142,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/mercas_base/models/stock_lot.py:0
 msgid "Only an Accounting Manager can change the firm negotiation of a lot."
+msgstr ""
+
+#. module: mercas_base
+#: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
+msgid ""
+"Only the products of the categories of market goods (Market Goods); the "
+"boxes apart. The products of other categories aren't counted."
 msgstr ""
 
 #. module: mercas_base
