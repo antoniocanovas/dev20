@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 16:33+0000\n"
-"PO-Revision-Date: 2026-11-23 16:33+0000\n"
+"POT-Creation-Date: 2026-11-25 08:02+0000\n"
+"PO-Revision-Date: 2026-11-25 08:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -104,6 +104,22 @@ msgid ""
 "\n"
 "Al confirmar un pedido de venta se verifica si el cliente tiene una sub-ubicación propia bajo el **Almacén clientes** configurado en la empresa. Si no existe, se crea automáticamente con el nombre del partner y se asigna como `property_stock_customer` del cliente (campo dependiente de empresa).\n"
 "\n"
+"### Ventas — Precio de venta del lote\n"
+"\n"
+"Cada lote puede tener su **Precio de venta** (`mercas_sale_price`, en la unidad del producto), en la ficha del lote (pestaña *General*) y en la lista de lotes. Se pone al comprar (columna **Precio venta lote** de la línea de compra, `mercas_lot_sale_price`, que pasa al lote al crearlo o asignarlo y cada vez que cambia en la línea; vacía, el lote conserva el suyo) o después en el lote (también desde *F4 · Lotes* del táctil).\n"
+"\n"
+"En las ventas de ese lote es la **base de la tarifa** en lugar del precio de venta del producto:\n"
+"\n"
+"- Sin regla de tarifa: el precio del lote (más el extra de la calidad y el calibre).\n"
+"- Reglas de **descuento** y de **recargo** sobre el precio de venta (con su redondeo, importe extra y márgenes): se aplican sobre el precio del lote.\n"
+"- Reglas de **precio fijo** (precios especiales): mandan, sea cual sea el lote.\n"
+"- Reglas sobre el **coste**: no cambian.\n"
+"- Lote sin precio, o línea sin lote: como siempre, sobre el precio del producto.\n"
+"\n"
+"El precio se recalcula al elegir o cambiar el lote mientras el pedido está en presupuesto (salvo que se haya escrito a mano). En un pedido **confirmado**, corregir el lote (asistente *Corregir lote*, entrega) **no cambia el precio** de lo ya vendido.\n"
+"\n"
+"Técnicamente: `sale.order.line._get_product_price_context` pasa el lote en el contexto (`mercas_lot_id`) y `product.product._price_compute('list_price')` toma de él el precio, así que lo usan todos los cálculos de tarifa (también la tarifa basada en otra tarifa).\n"
+"\n"
 "### Ventas — Calidad y calibre\n"
 "\n"
 "La calidad y el calibre de lo vendido se guardan para el análisis de ventas, el lote y la liquidación. Se marcan con el campo **Función en Mercas** (`mercas_role`: *Calidad* o *Calibre*) de los atributos de producto (*Ventas > Configuración > Atributos*). Hay dos casos:\n"
@@ -158,7 +174,7 @@ msgid ""
 "\n"
 "### Compras — Origen del producto\n"
 "\n"
-"Las líneas de pedido de compra disponen de los campos **País origen** y **Provincia origen**. Su visibilidad en la vista de pedido se controla mediante los toggles **Columna país origen** y **Columna provincia origen** de la parametrización de empresa.\n"
+"Las líneas de pedido de compra disponen de los campos **País origen** y **Provincia origen**. Por defecto toman el país y la provincia de la dirección del proveedor (de la empresa, si la compra va a uno de sus contactos), y se vuelven a proponer al cambiar el proveedor o el producto; se pueden cambiar en cada línea. Con **Filtro origen** activo solo se propone el país si está marcado como *Origen Mercas*. Las líneas de cajas, secciones y notas no llevan origen. Su visibilidad en la vista de pedido se controla mediante los toggles **Columna país origen** y **Columna provincia origen** de la parametrización de empresa.\n"
 "\n"
 "Cuando una línea tiene lote asignado, cualquier cambio en el país o provincia de origen se propaga automáticamente al lote correspondiente (`stock.lot`).\n"
 "\n"
@@ -269,6 +285,7 @@ msgid ""
 "|---|---|\n"
 "| **Proveedor** (`partner_id`) | Partner proveedor del lote. Se asigna automáticamente al confirmar el pedido de compra y puede editarse manualmente. |\n"
 "| **País origen** / **Provincia origen** | Origen geográfico del producto. Se propagan desde las líneas de compra. |\n"
+"| **Precio de venta** (`mercas_sale_price`) | Base de la tarifa en las ventas del lote, en lugar del precio del producto (ver *Ventas — Precio de venta del lote*). Se propaga desde la línea de compra o se pone en el lote. |\n"
 "\n"
 "Un lote solo puede tener líneas de compra de un único proveedor (`_check_single_purchase_partner`, por trazabilidad alimentaria): si se intenta vincular a un lote líneas de pedidos de compra de proveedores distintos, salta una validación que lo impide.\n"
 "\n"
@@ -470,6 +487,10 @@ msgid ""
 "| **Lotes** | Lista de lotes de stock, filtrada por defecto a los no facturados. |\n"
 "| **Facturas** | **Facturas de cliente**, **Facturas rectificativas**, **Facturas de proveedor** y **Reembolsos** — mismas etiquetas que usa el estándar de Odoo para estas acciones. |\n"
 "| **Liquidaciones** | Asistente de facturación de lotes a proveedor. Visible solo para el grupo **Contabilidad/Gestor de contabilidad** (`account.group_account_manager`). |\n"
+"\n"
+"Las cifras de **Dirección** (ventas y compras en importe y kg, mermas, deuda y cobros, comparados con otros periodos) no están en este menú sino en la aplicación **Tableros**, en el grupo **Mercas** (*Tableros › Tableros › Mercas*), del módulo `mercas_dashboard`. Las ven los usuarios del grupo **Mercas: Dirección** (`group_mercas_management`).\n"
+"\n"
+"El **resumen de Dirección por correo** (`mercas.management.dashboard`) sigue en este módulo: se envía cada tarde a los usuarios con *Resumen de Dirección por correo* y, en el momento, con **Enviar el resumen ahora** en la pestaña *Mercas* de la compañía.\n"
 "\n"
 "## Instalación\n"
 "\n"
@@ -1002,11 +1023,6 @@ msgid ""
 msgstr ""
 
 #. module: mercas_base
-#: model:ir.model.fields,field_description:mercas_base.field_mercas_management_dashboard__chart_data
-msgid "Chart Data"
-msgstr ""
-
-#. module: mercas_base
 #. odoo-python
 #: code:addons/mercas_base/models/stock_lot.py:0
 msgid "Choose an internal location to count the lot %s."
@@ -1210,8 +1226,6 @@ msgid "Customers with sales not invoiced yet"
 msgstr ""
 
 #. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
 #: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
 msgid "Customers' open debt"
 msgstr ""
@@ -1267,6 +1281,16 @@ msgstr ""
 msgid ""
 "Default value of the 'Firm Negotiation' field on new purchase order lines "
 "for this supplier. It can be changed manually on each line."
+msgstr ""
+
+#. module: mercas_base
+#: model:ir.model.fields,help:mercas_base.field_purchase_order_line__origin_country_id
+msgid "Defaults to the country of the supplier, but can be changed here."
+msgstr ""
+
+#. module: mercas_base
+#: model:ir.model.fields,help:mercas_base.field_purchase_order_line__origin_state_id
+msgid "Defaults to the state of the supplier, but can be changed here."
 msgstr ""
 
 #. module: mercas_base
@@ -1415,12 +1439,6 @@ msgstr ""
 #. module: mercas_base
 #: model:ir.model.fields,field_description:mercas_base.field_account_move_line__mercas_is_firm_line
 msgid "Firm Supply Line"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Forecast"
 msgstr ""
 
 #. module: mercas_base
@@ -1736,8 +1754,6 @@ msgid "Last week"
 msgstr ""
 
 #. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
 #: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
 msgid "Last year"
 msgstr ""
@@ -1798,6 +1814,11 @@ msgid "Lot Invoicing Line"
 msgstr ""
 
 #. module: mercas_base
+#: model:ir.model.fields,field_description:mercas_base.field_purchase_order_line__mercas_lot_sale_price
+msgid "Lot Sale Price"
+msgstr ""
+
+#. module: mercas_base
 #. odoo-python
 #: code:addons/mercas_base/wizard/stock_lot_change_wizard.py:0
 msgid ""
@@ -1831,10 +1852,12 @@ msgstr ""
 #. module: mercas_base
 #. odoo-python
 #: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-#: model:ir.actions.act_window,name:mercas_base.action_mercas_management_dashboard
-#: model:ir.ui.menu,name:mercas_base.menu_mercas_management
-#: model_terms:ir.ui.view,arch_db:mercas_base.view_mercas_management_dashboard_form
 msgid "Management"
+msgstr ""
+
+#. module: mercas_base
+#: model_terms:ir.ui.view,arch_db:mercas_base.view_company_form_mercas
+msgid "Management Summary"
 msgstr ""
 
 #. module: mercas_base
@@ -1960,12 +1983,6 @@ msgid "Month"
 msgstr ""
 
 #. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Month, accumulated"
-msgstr ""
-
-#. module: mercas_base
 #: model:ir.model.fields,field_description:mercas_base.field_stock_lot_change_wizard_line__move_line_id
 msgid "Move Line"
 msgstr ""
@@ -2033,12 +2050,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mercas_base.field_stock_lot__mercas_no_expiration
 #: model_terms:ir.ui.view,arch_db:mercas_base.view_product_template_search_mercas
 msgid "No Expiry Date"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-javascript
-#: code:addons/mercas_base/static/src/management/management_charts.xml:0
-msgid "No customer owes us anything."
 msgstr ""
 
 #. module: mercas_base
@@ -2290,6 +2301,15 @@ msgstr ""
 #. module: mercas_base
 #: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
 msgid "Period"
+msgstr ""
+
+#. module: mercas_base
+#: model:ir.model.fields,help:mercas_base.field_stock_lot__mercas_sale_price
+msgid ""
+"Price of the goods of this lot, in the unit of the product. When set, it "
+"takes the place of the sale price of the product in the sales of the lot: "
+"the price lists apply their discounts and formulas on it, while their fixed "
+"prices still win."
 msgstr ""
 
 #. module: mercas_base
@@ -2558,6 +2578,19 @@ msgid "Sale Order Line"
 msgstr ""
 
 #. module: mercas_base
+#: model:ir.model.fields,field_description:mercas_base.field_stock_lot__mercas_sale_price
+msgid "Sale Price"
+msgstr ""
+
+#. module: mercas_base
+#: model:ir.model.fields,help:mercas_base.field_purchase_order_line__mercas_lot_sale_price
+msgid ""
+"Sale price of the goods of this line, carried over to its lot: the base of "
+"the price lists in the sales of the lot. Empty, the sale price of the "
+"product."
+msgstr ""
+
+#. module: mercas_base
 #: model:ir.ui.menu,name:mercas_base.menu_mercas_ventas
 #: model_terms:ir.ui.view,arch_db:mercas_base.management_summary
 #: model_terms:ir.ui.view,arch_db:mercas_base.view_stock_lot_form_mercas
@@ -2588,18 +2621,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mercas_base/models/mercas_management_dashboard.py:0
 msgid "Same day last week"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Same month last year"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Same week last year"
 msgstr ""
 
 #. module: mercas_base
@@ -2641,7 +2662,7 @@ msgstr ""
 #. module: mercas_base
 #: model:res.groups,comment:mercas_base.group_mercas_management
 msgid ""
-"Sees the management summary (Mercas > Management): sales and\n"
+"Sees the dashboards of Mercas (Dashboards > Dashboards > Mercas): sales and\n"
 "            purchases in amount and kg, scrap, debt and payments."
 msgstr ""
 
@@ -2668,8 +2689,15 @@ msgid "Self-Billing Journal"
 msgstr ""
 
 #. module: mercas_base
-#: model_terms:ir.ui.view,arch_db:mercas_base.view_mercas_management_dashboard_form
-msgid "Send by Email"
+#: model_terms:ir.ui.view,arch_db:mercas_base.view_company_form_mercas
+msgid "Send the Summary Now"
+msgstr ""
+
+#. module: mercas_base
+#: model_terms:ir.ui.view,arch_db:mercas_base.view_company_form_mercas
+msgid ""
+"Sent each evening to the users with Management Summary by Email. The\n"
+"                            figures are in Dashboards &gt; Dashboards &gt; Mercas."
 msgstr ""
 
 #. module: mercas_base
@@ -3063,24 +3091,6 @@ msgid "This invoice is already paid or in the process of being paid."
 msgstr ""
 
 #. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "This month"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "This week"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "This year"
-msgstr ""
-
-#. module: mercas_base
 #: model_terms:ir.ui.view,arch_db:mercas_base.view_stock_lot_invoice_wizard_form
 msgid "To Invoice"
 msgstr ""
@@ -3173,12 +3183,6 @@ msgid "Week"
 msgstr ""
 
 #. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Week, day by day"
-msgstr ""
-
-#. module: mercas_base
 #: model:ir.model.fields,field_description:mercas_base.field_mercas_weighed_line_mixin__mercas_weighed
 #: model:ir.model.fields,field_description:mercas_base.field_purchase_order_line__mercas_weighed
 #: model:ir.model.fields,field_description:mercas_base.field_sale_order_line__mercas_weighed
@@ -3236,12 +3240,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mercas_base/models/mercas_management_dashboard.py:0
 msgid "Year"
-msgstr ""
-
-#. module: mercas_base
-#. odoo-python
-#: code:addons/mercas_base/models/mercas_management_dashboard.py:0
-msgid "Year, accumulated by month"
 msgstr ""
 
 #. module: mercas_base

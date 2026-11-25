@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_mercas_report_goods,access.mercas.report.goods,mercas.report.goods,mercas_base.group_mercas_management,r,
+access_mercas_report_balance,access.mercas.report.balance,mercas.report.balance,mercas_base.group_mercas_management,r,
+access_mercas_report_payment,access.mercas.report.payment,mercas.report.payment,mercas_base.group_mercas_management,r,

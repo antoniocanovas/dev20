@@ -468,6 +468,10 @@ El módulo crea un menú raíz **Mercas** con accesos directos a las pantallas e
 | **Facturas** | **Facturas de cliente**, **Facturas rectificativas**, **Facturas de proveedor** y **Reembolsos** — mismas etiquetas que usa el estándar de Odoo para estas acciones. |
 | **Liquidaciones** | Asistente de facturación de lotes a proveedor. Visible solo para el grupo **Contabilidad/Gestor de contabilidad** (`account.group_account_manager`). |
 
+Las cifras de **Dirección** (ventas y compras en importe y kg, mermas, deuda y cobros, comparados con otros periodos) no están en este menú sino en la aplicación **Tableros**, en el grupo **Mercas** (*Tableros › Tableros › Mercas*), del módulo `mercas_dashboard`. Las ven los usuarios del grupo **Mercas: Dirección** (`group_mercas_management`).
+
+El **resumen de Dirección por correo** (`mercas.management.dashboard`) sigue en este módulo: se envía cada tarde a los usuarios con *Resumen de Dirección por correo* y, en el momento, con **Enviar el resumen ahora** en la pestaña *Mercas* de la compañía.
+
 ## Instalación
 
 El `post_init_hook` activa automáticamente, como si un usuario marcase las casillas en *Inventario > Configuración > Ajustes*, las opciones: ubicaciones de almacenamiento, números de serie y lote, variantes de producto, unidades de medida y embalajes, firma en las órdenes de entrega y paquetes. Las **fechas de caducidad** (*Inventario > Configuración > Ajustes*) quedan activadas porque el módulo depende de `product_expiry`, que es lo que instala esa opción; cada producto decide si las usa con su casilla *Fechas de caducidad*. No requiere configuración manual adicional tras instalar el módulo, salvo, para imprimir en PDF (albarán, factura, packing list), que el parámetro del sistema `report.url` apunte al propio servidor tal como lo ve wkhtmltopdf (en local, `http://127.0.0.1:8069`): sin él se usa `web.base.url`, y si no es accesible desde el servidor los PDF salen sin estilos o no se generan. Al instalar o actualizar, además, cada compañía con plan contable recibe su diario de autofacturas, seleccionado en la empresa (ver *Contabilidad — Autofacturación de proveedores*).

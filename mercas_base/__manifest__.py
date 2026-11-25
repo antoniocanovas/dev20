@@ -59,9 +59,6 @@
             "mercas_base/static/src/js/sale_order_lines_bus_notification.js",
             "mercas_base/static/src/js/product_qty_datetime_icon.js",
             "mercas_base/static/src/xml/product_qty_datetime_icon.xml",
-            "mercas_base/static/src/management/management_charts.js",
-            "mercas_base/static/src/management/management_charts.xml",
-            "mercas_base/static/src/management/management_charts.scss",
         ],
         "web.assets_tests": [
             "mercas_base/static/tests/tours/**/*",
