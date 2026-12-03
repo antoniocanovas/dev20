@@ -26,6 +26,10 @@ if (r.error) {
 }
 
 const s = plan.resumen;
+// Rechazo de un cliente factura que solo vende sus productos (filtrarProveedorSN = 'S'): se explica el motivo.
+const rechazoProveedor = !ok && s.cliente_factura?.solo_sus_productos
+  ? `${cfTxt(s.cliente_factura.codigo)} ${AVISO_SOLO_SUYOS}, y este producto no está en su lista. `
+    + 'Se puede añadir con el genérico o con otro cliente factura.' : '';
 const l = lineas[0] || {};
 const producto = s.producto.articulo ? `artículo ${s.producto.articulo}`
   : s.producto.grupo ? `grupo ${s.producto.grupo}${s.producto.marca ? ` de ${s.producto.marca}` : ''}` : `marca ${s.producto.marca}`;
@@ -36,6 +40,7 @@ return [{
       tipo: 'resultado',
       guardado: ok,
       mensaje,
+      ...(rechazoProveedor ? { motivo: rechazoProveedor } : {}),
       operacion: ok ? l.operacion : s.operacion,
       tabla: s.tabla,
       producto: s.producto,

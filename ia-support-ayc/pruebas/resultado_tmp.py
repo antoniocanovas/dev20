@@ -8,15 +8,26 @@ try:
 except Exception as e:
     sys.exit(f'No se pudo leer la ejecución ({e}):\n{s[-1500:]}')
 for nombre, runs in rd['runData'].items():
-    if nombre.startswith(('consultar_', 'actualizar_')):
+    if nombre.startswith(('consultar_', 'actualizar_', 'buscar_')):
         for r in runs:
             print('  [herramienta]', nombre, json.dumps(r.get('inputOverride', {}), ensure_ascii=False)[:250])
+# Tokens de cada llamada al modelo (OpenRouter) y total.
+llamadas = []
+for x in rd['runData'].get('OpenRouter', []):
+    j = (x.get('data', {}).get('ai_languageModel') or [[{}]])[0][0].get('json', {})
+    u = j.get('tokenUsage') or j.get('response', {}).get('tokenUsage') or {}
+    llamadas.append((u.get('promptTokens', 0), u.get('completionTokens', 0)))
+if llamadas:
+    print(f'  [tokens] llamadas={len(llamadas)} entrada={sum(p for p, _ in llamadas)} salida={sum(c for _, c in llamadas)} {llamadas}')
 ultimo = rd['lastNodeExecuted']
 j = rd['runData'][ultimo][0]['data']['main'][0][0]['json']
 if 'output' in j:
     print(j['output'])
+elif 'texto' in j:
+    print(ultimo, '|', json.dumps({k: v for k, v in j.items() if k != 'texto'}, ensure_ascii=False)[:400])
+    print(j['texto'])
 else:
-    for k in ('productos', 'resultados'):
+    for k in ('productos', 'resultados', 'lineas', 'por_tabla', 'clientes'):
         if isinstance(j.get(k), list):
             j[k] = f'{len(j[k])} → ' + json.dumps(j[k][:3], ensure_ascii=False)
     print(ultimo, '|', json.dumps(j, ensure_ascii=False)[:1500])

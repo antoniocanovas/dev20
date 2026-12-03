@@ -2,7 +2,7 @@
 // precedido de comun.js y numero_es.js). Valida lo que pide el agente para dar de alta o modificar una línea de precios
 // especiales, descuentos o surtido. La tabla la decide antes el nodo Tabla (la que da el usuario o la del cliente).
 // Devuelve { base, campo, tabla, producto, valor, fecha_desde, fecha_fin, cliente_factura, ... } o { error }.
-const e = $('Consulta').first().json;
+const e = $('Entrada').first().json;
 const tipo = TIPOS[e.accion];
 const tb = $('Tabla').first().json;
 if (tb.error) return fallo(tb.error);

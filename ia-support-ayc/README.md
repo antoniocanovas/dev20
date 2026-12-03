@@ -97,6 +97,32 @@ Reglas:
 - **Líneas creadas por el ERP:** de momento no se pueden modificar desde el chat; falta publicar un arreglo de la
   API. Las altas sí funcionan.
 
+### Ampliación del 18/11/2026
+
+- **Buscar clientes** también por el cliente al que facturan, su cadena o su surtido: "VICKY FOODS" da 297 clientes,
+  292 de ellos porque facturan a Vicky Foods. La ficha incluye el surtido del cliente.
+- **Clientes de una tabla:** "¿Quién más tiene la tabla de descuentos 14?" (211 clientes, con resumen por provincia y
+  filtro por nombre o población). La vista previa de un cambio dice también qué clientes comparten la tabla.
+- **Líneas sin cliente:** "¿Qué precios especiales vencen el 30/11/2026?" (las que terminan desde hoy hasta ese día),
+  "¿En qué tablas está el 14403?", "descuentos de la marca DULCES" o "surtidos que vencen hasta el 31/12/2026". Sin
+  fechas solo salen las no caducadas.
+- **Artículo sin línea propia:** el chat saca su marca y su grupo de sus líneas en las tablas de precios especiales
+  y dice qué línea se le aplica: la del grupo de su marca, si no la de su marca, si no la de su grupo (sin marca) y si
+  no la general. En el surtido, dice si entra por una marca o un grupo.
+
+### Cambios realizados (desde el 19/11/2026)
+
+- El botón **📋 Cambios realizados**, arriba a la derecha del chat, abre en otra pestaña la lista de altas y
+  modificaciones: fecha y hora, usuario, tipo, tabla, cliente, producto, operación, valor anterior y nuevo, vigencia y
+  resultado (guardado o error, con el motivo y la petición enviada). Tiene buscador y filtros por tipo, usuario y
+  resultado. Dirección directa: `https://ia-support-n8n.kw2y1s.easypanel.host/webhook/ayc-cambios` (pide el mismo
+  usuario y contraseña que el chat).
+- **⬇ Exportar a hoja de cálculo** descarga un Excel (`cambios-ayc-AAAAMMDD-HHMM.xlsx`) con los cambios que se ven
+  en pantalla, es decir, con la búsqueda y los filtros aplicados. Lleva una columna por dato, incluida la petición.
+- Se guarda **un año**: cada día a las 3:00 se borran los cambios de más de 12 meses.
+- El usuario es siempre `revision`, el único que entra al chat. El chat de n8n no pasa al flujo quién se ha
+  identificado, así que si un día hay más usuarios habrá que cambiar cómo se apunta.
+
 ### Lo que todavía no hace
 
 - **Consultar pedidos, facturas, albaranes o stock.**
@@ -181,6 +207,15 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
     cada cambio se apuntan la fecha, el usuario (`revision`), la tabla, el producto, la operación, los valores, las
     fechas, el resultado y la petición. Si el registro falla, el cambio ya está hecho y se avisa. El módulo Data
     Table está desactivado en `n8n execute`, así que el registro solo funciona desde el chat real.
+  - **Página de cambios** (otra entrada del mismo flujo): `Cambios realizados` (Webhook GET `ayc-cambios`, Basic Auth
+    `AlbIaBasicAuth01`; en la copia 02, `ayc-cambios-02`) → `Leer cambios` (Data Table, `fecha` del último año, más
+    recientes primero) → `Página cambios` (`n8n/cambios.js`) → `¿Exportar?`. Sin `?formato=xlsx`: HTML con filtros en
+    el navegador → `Responder cambios`. Con `?formato=xlsx` (y `q`, `tipo`, `usuario`, `resultado`, que el botón copia
+    de los filtros): una fila por cambio → `Hoja de cálculo` (Convert to File, xlsx) → `Descargar hoja` (adjunto).
+    El botón es el enlace del final del mensaje de bienvenida: el CSS del chat (`customCss`) lo fija en la cabecera, y
+    el widget abre los enlaces en otra pestaña.
+  - **Histórico de un año:** `Cada día` (3:00, hora del servidor) → `Borrar cambios de más de 1 año` (Data Table,
+    borra las filas con `fecha` de hace más de 12 meses).
   - **El nodo `Sin ejecutar`** recoge la vista previa, las preguntas y los errores. El subflujo devuelve la salida
     del último nodo, y la rama "false" de un If no devolvería nada.
 
@@ -449,6 +484,109 @@ de los nodos Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo ha
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 03/12/2026: proveedores del artículo (articulos/listarProveedores), instalado el 03/12
+- Endpoint nuevo `GET /api/articulos/listarProveedores?codigoArticulo=&subEmpresa=AYC` →
+  `{codigoArticulo, proveedores[{codigoProveedor, nombreProveedor}]}`. Devuelve el código interno del artículo
+  (20020 → 6771, 10138 → 12881, 20120 → 19300); acepta ceros a la izquierda (129 → 0129); artículo inexistente o vacío → 400
+  ("Artículo inexistente: ZZZ.", "admite como máximo 10 caracteres"); FINDESERVI → sin proveedores; algún artículo tiene
+  varios (14175: 0592, 0738 y 0766).
+- Explica el 400 del 30/11: el 6771 es el código interno del 20020, que es de GALVAN FERNANDEZ (4000000440), y 4000000554 es el
+  proveedor del subdistribuidor 4400000554 (JESUS NAVARRO, Especias Carmencita). Regla comprobada con los surtidos 190, 50 y 160:
+  proveedor del subdistribuidor = su código con 40 en vez de 44 (`proveedorCf` en comun.js).
+- Cambios: nodos `¿Proveedores?` + `API proveedores act` (si hay artículo) entre API líneas act y Plan actualización;
+  `plan_actualizacion.js`: artículo inexistente → error antes de la vista previa; la vista previa da el proveedor y el código
+  interno si es distinto; alta con un cliente factura "solo sus productos" de un artículo que no es suyo → pregunta (sin vista
+  previa) con los clientes factura que sí pueden; en la pregunta de cliente factura marca cuáles pueden y no ofrece los que no.
+  Marcas y grupos (sin artículo) siguen con el aviso de antes, y el 400 de la API se sigue explicando. SYSTEM: conceptos y paso 9c.
+- Subflujo (solo vistas previas, nada escrito): 20020 con 0554 en la 190 → pregunta; 9531 con 0554 → vista previa sin aviso;
+  0129 sin cliente factura → 0554 y 0159 marcados "no se puede" y fuera de las opciones; ZZZ → no existe; precio 14403 tabla 14 →
+  vista previa con proveedor; marca AMALUR con 0159 → aviso de antes; consulta del surtido 190 sin cambios.
+- Instalado y publicado por CLI el 03/12 16:25 (copia previa `/root/backups/ChatIaClienAYC01_20261203_1625.json`).
+  Alta real (autorizada por el usuario) con el subflujo: 9531 (EXPOSITOR CARMENCITA) con 4400000554 en la 190, desde el
+  03/12/2026 sin fin → guardado, 1 alta (queda en la 190 con el genérico y con 0554; el registro no se apunta en CLI).
+  Agente: "añade el 20020 al surtido 190 con 4400000554" → dice que no se puede (código interno 6771, GALVAN FERNANDEZ) y
+  ofrece genérico, Vicky y 0555. Hay que republicar el chat desde la UI.
+
+### 30/11/2026: subdistribuidores que solo venden sus productos (filtrarProveedorSN), instalado el 30/11
+- `surtidos/listarProductos` trae `filtrarProveedorSN` en cada línea; va por cliente factura. Con "S", el subdistribuidor solo vende
+  sus propios productos y la API da 400 ("no se compra a ese proveedor") al añadir con él un artículo que no está en su lista. No hay
+  endpoint para consultar esa lista: n8n solo avisa antes y explica el 400 (desde el 03/12, con listarProveedores, se comprueba antes: ver arriba).
+- Con "S" a 30/11: 4400000554, 4400000660 y 4400000159 (tablas 50, 110, 160, 166, 190-192, 210-212).
+- Cambios: `comun.js` (cfSoloSuyos, AVISO_SOLO_SUYOS, cfTxt); `normalizar_surtido.js` (aviso en la cabecera del cliente factura);
+  `plan_actualizacion.js` (en surtidos lee la tabla entera: el nodo API líneas act ya no filtra por producto en surtidos; la
+  pregunta de cliente factura lista los de la tabla marcando "solo sus productos"; `aviso_proveedor` en la vista previa del alta);
+  `resultado_actualizacion.js` (`motivo` si la API rechaza el alta); SYSTEM (conceptos de surtido, pasos 9c y 9f).
+- Probado con el subflujo en la tabla 190: consulta con el aviso en 0159 y 0554; alta del 20020 con 0554 → vista previa con
+  aviso_proveedor; alta del 0129 sin cliente factura → pregunta con los 5 de la tabla; precios (14403, tabla 14) sin cambios.
+- Instalado y publicado por CLI el 30/11 17:10 (copia previa `/root/backups/ChatIaClienAYC01_20261130_1710.json`).
+  400 real probado con el subflujo: alta confirmada del 20020 con 4400000554 en la 190 → guardado false, mensaje de la API
+  "Línea 1: el artículo 6771 no pertenece al proveedor del subdistribuidor (4000000554 / 4000000554); no se puede añadir al
+  surtido con FiltrarProveedor = S." y el motivo de n8n. La 190 sigue igual (20020 solo con 4400000555). La API da el
+  artículo como 6771 (¿código interno?) y el proveedor como 4000000554.
+- Agente (30/11, tras publicar el usuario): vista previa con aviso_proveedor OK; confirmación → explica el rechazo y ofrece el
+  genérico u otro OK. En la consulta de la 190 metió el 0555 entre los "solo sus productos": arreglado con una línea final
+  explícita en normalizar_surtido.js (quiénes sí y quiénes NO), reinstalado 17:17 (copia `/root/backups/ChatIaClienAYC01_20261130_1717.json`)
+  y vuelto a probar: OK. Hay que republicar el chat desde la UI.
+
+### 19/11/2026: página de cambios realizados
+
+- Backup antes de instalar: `/root/backups/ChatIaClienAYC01_20261119_0707.json`. El primer import lo rechazó n8n
+  (ids de nodo repetidos) sin tocar nada; con ids nuevos se importó y publicó.
+- Prueba local de `cambios.js` con las 14 filas reales (exportadas en solo lectura) y con la tabla vacía; captura
+  del chat con el widget `@n8n/chat` y el CSS: el botón sale en la cabecera y el enlace lleva `target="_blank"`.
+- Publicado: `ayc-cambios` (GET) registrado; sin credenciales responde 401, igual que el chat.
+- Exportación a xlsx (07:15; backup `/root/backups/ChatIaClienAYC01_20261119_0715.json`): filtros probados en local
+  (14 filas; surtido con error, 2; "panric", 1; sin resultados, una fila que lo dice). En un flujo temporal, el nodo
+  Convert to File generó un xlsx válido de 28 KB con las 14 filas. Flujo temporal borrado.
+- El usuario lo probó desde el chat real: la página y la exportación funcionan.
+
+### 18/11/2026: ampliación de endpoints (copia ChatIaClienAYC02)
+
+- Backup del flujo publicado: `/root/backups/ChatIaClienAYC01_20261118_1518.json`.
+- Endpoints nuevos de la API (Swagger `/swagger/docs/v1`): `listarClientes` de precios, descuentos y surtidos
+  (`{codigoTabla, descripcion, numeroClientes, clientes[]}`; 404 si la tabla no existe); `listarProductos` de precios
+  y descuentos sin `codigoTabla` (todas las tablas, también caducadas: 9141 líneas de precios, 3,5 MB, ~2,6 s; 7019 de
+  descuentos, ~2 s); `consultarClientes` busca también por cliente factura, cadena y descripción del surtido, y añade
+  `codigoTablaSurtido` y `descripcionSurtido`. Las fuentes locales de AcisaAPI no tienen estos cambios.
+- `build_workflow.py 02` genera la copia (`chat-ia-clientes-ayc-02.json`, otro id y otra URL de chat).
+- Nodos nuevos: consultar_clientes_tabla y buscar_lineas (herramientas), Preparar/API/Normalizar clientes tabla,
+  Preparar/API/Normalizar líneas, Ver artículo → API artículo (marca y grupo de un artículo sin línea propia) y API
+  clientes act (vista previa). Arreglado: las líneas de grupo SIN marca del surtido se perdían.
+- Prioridad (usuario, 18/11): artículo > grupo de su marca > marca > grupo sin marca > general.
+- Subflujos probados: clientes de la tabla de descuentos 14 filtrando "cartagena" (30 de 211); surtido 999 → no se
+  lista; precios que vencen hasta el 30/11/2026 → 2 líneas (806 NOCILLA PISTACHO, 810 grupo PVP FLASH 1E de
+  DULCESOL); descuentos del 4300016289 con el 14403 → AYC / GRANEH, se aplica el general del 6 %; "vicky foods" → 297
+  (292 por factura a); vista previa del 0129 de precios 14 (sin confirmar) → 211 clientes con los 5 primeros.
+  `n8n execute` corta la salida hacia los 4 MB: la búsqueda por palabras (descarga todo) se prueba con el agente.
+- **Instalado sobre ChatIaClienAYC01** el 18/11/2026 15:48 (el usuario prefirió la misma URL de chat a la copia 02,
+  que no se ha instalado): 51 nodos, publicado con la CLI. Agente: "descuento del 4300016289 en los triangulos cab" →
+  5 artículos sin línea propia, general 6 % (búsqueda por palabras en todas las tablas OK); "precios que vencen el
+  30/11/2026" → las 2 líneas; "tabla de surtido 390, solo Murcia" → 38 de 48.
+- 18/11/2026 17:30: la API admite ya surtidos/listarProductos sin codigoTabla (28.661 líneas, con codigoTabla y
+  descripcionTabla): buscar_lineas acepta surtidos (cliente factura por línea; clase aviso = marca especial).
+  Instalado sin copia (lo pidió el usuario). Agente: "surtidos que vencen el 30/11/2026" → ninguna (comprobado en los
+  datos: los primeros vencimientos son el 24/12 y el 31/12/2026); "hasta el 31/12/2026" → 86 líneas en 16 tablas.
+  Para ver salidas de más de 4 MB, `n8n execute ... > /tmp/o.txt` dentro del contenedor y leerlo en el servidor.
+- 18/11/2026 17:49: optimización de tokens (copia previa `/root/backups/ChatIaClienAYC01_20261118_1749.json`).
+  1) Las herramientas de precios, descuentos y surtido aceptan en codigo_cliente el nombre o el CIF: n8n lo resuelve
+     (resolver_cliente.js: Ver cliente → API resolver cliente → Resolver cliente → Entrada); con varios clientes
+     devuelve la lista con recuentos por surtido, cadena y población. Los nodos leen `Entrada` (no `Consulta`).
+  2) Los Normalizar devuelven `texto` ya preparado (subtotales por tabla y marca hechos en n8n) en vez de listas JSON;
+     prompt de 15.413 a 7.795 caracteres y descripciones de herramientas de 4.872 a 3.300.
+  Medido con el agente (mismas preguntas, antes → después): CUDAL + Hermanos Juan 7 llamadas / 110.870 tokens de
+  entrada → 2 / 19.013; descuentos de Agrubuen 25.929 → 18.145; surtidos de la tabla 621 que vencen hasta el
+  31/12/2026 32.650 + 3.949 de salida → 19.702 + 1.412 (subtotales ya correctos: AYC 5, DULCESOL 23); "¿puedo
+  venderle triangulos cab al 4300016289?" 26.453 → 18.223. Cada llamada al modelo baja de ~12.550 a ~8.860 tokens.
+  `pruebas/resultado_tmp.py` muestra ahora los tokens de cada llamada y el campo texto.
+- 18/11/2026 18:05: en consultas de surtido con varios clientes, Resolver cliente añade al texto los surtidos que
+  comparten varios de ellos (hasta 3, con 2 o más clientes) y el agente ofrece consultarlos directamente. Solo con el
+  prompt no lo hacía. CUDAL + Hermanos Juan: ofrece 455 CUDAL FRANQUICIADOS (26), 456 (4) y 452 (4).
+- 18/11/2026 17:45: buscar_lineas con páginas de 150 líneas (entrada pagina; "muestra las siguientes" = pagina + 1) y
+  filtro codigo_tabla (se filtra en n8n: con tabla, la API solo da las vigentes). Instalado y probado: "surtidos que
+  vencen hasta el 31/01/2027" → 404 líneas, página 1 de 3; "hasta el 31/12/2026 de la tabla 621" → 34. La primera
+  prueba de la 621, lanzada justo después de publicar, dio un error que no se repitió. Ojo: el modelo contó mal los
+  subtotales por marca (puso AYC 6 y DULCESOL 22 con 5 y 23 artículos listados; el total, 34, sí cuadra).
 
 
 - Importados la credencial `AycApiKeyHeader1` y el flujo `ChatIaClienAYC01` (nuevo; los de contactos tienen el mismo

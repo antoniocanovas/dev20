@@ -2,7 +2,7 @@
 // comun.js). Decide la tabla de precios especiales, de descuentos o de surtido, tanto para consultar como para
 // actualizar: la que da el usuario o la que devuelve "consultar" para el cliente (API tabla).
 // Devuelve { tabla: { codigo, descripcion, num_clientes } } o { error }.
-const e = $('Consulta').first().json;
+const e = $('Entrada').first().json;
 const tipo = TIPOS[e.accion];
 
 if (!tipo) return fallo(`Acción desconocida: ${e.accion}.`);

@@ -15,7 +15,8 @@ import os
 import sys
 from pathlib import Path
 
-FLUJO = Path(__file__).resolve().parent.parent / 'n8n' / 'chat-ia-clientes-ayc.json'
+# COPIA=02 usa la copia de pruebas (sus herramientas llaman al flujo ChatIaClienAYC02).
+FLUJO = Path(__file__).resolve().parent.parent / 'n8n' / ('chat-ia-clientes-ayc-02.json' if os.environ.get('COPIA') == '02' else 'chat-ia-clientes-ayc.json')
 TMP_ID = os.environ.get('TMP_ID', 'TmpSurtidoAYC01')
 AGENTE = ('Agente clientes', 'OpenRouter', 'Memoria')
 
