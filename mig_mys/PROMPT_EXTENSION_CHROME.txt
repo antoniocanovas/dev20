@@ -1,0 +1,43 @@
+Prompt para la extensión Claude de Chrome: importar los contactos de Mysair en una instancia de Odoo 20
+========================================================================================================
+
+Antes de usarlo:
+- Abrir en Chrome la pestaña https://erp.mysair.es/odoo/contacts?debug=1 (o la instancia que toque).
+- Los CSV están en ~/Documents/Proyectos/mysair/contactos/importar/:
+    1_contactos_principales.csv  (5.900 filas)
+    2_contactos_direcciones.csv  (657 filas)
+  La extensión no puede abrir el selector de archivos: el CSV lo elige el usuario al pulsar "Cargar archivo".
+- Hacer copia de la base antes de la fase 2.
+- Si mig_mys no está instalado, parar: lleva código Python y hay que copiarlo a los addons del servidor
+  (erp.mysair.es está en 20.107.199.160, no es el VPS 212) y reiniciar Odoo.
+- Si la verificación de NIF en VIES está activada, desactivarla a mano durante la importación (va muy lenta).
+- Se puede volver a importar el mismo CSV sin duplicar: los ids externos mysair_import.* actualizan los mismos registros.
+
+Guía completa: ~/Documents/Proyectos/mysair/IMPORTAR_CONTACTOS_PRODUCCION.md
+
+----- PEGAR DESDE AQUÍ -----
+
+Trabajas en esta pestaña de Odoo 20 (erp.mysair.es, modo debug). Vamos a importar los contactos de Mysair con dos CSV que preparé yo. Ve por fases y PARA donde te lo indico. No borres nada ni cambies ajustes sin preguntarme.
+
+FASE 1 – Comprobaciones (solo leer, no cambies nada):
+1. Dime en qué base estás (selector de base o menú de usuario) y la empresa activa.
+2. En Aplicaciones, quita el filtro y busca "mig_mys" o "Mysair: datos de migración de contactos". Dime si está INSTALADO. Si no lo está, para y avísame: sin ese módulo la importación falla.
+3. Dime si están instalados Contabilidad (account) y la localización española (l10n_es).
+4. En Contactos, quita filtros e incluye los archivados. Dime cuántos contactos hay en total, cuántos son clientes y cuántos proveedores, y pon algún ejemplo de nombre. Si ya hay clientes o proveedores reales, avísame, porque la importación los duplicaría.
+5. En Contabilidad > Configuración > Plazos de pago, comprueba que existen "Pago inmediato", "15 días", "30 días", "45 días" y, si mig_mys está instalado, también "60 días" y "30-60-90 días".
+6. En Ajustes > Contabilidad, dime si la verificación de NIF en VIES está activada (no la cambies).
+Hazme un resumen y PARA. Espera a que te diga que tengo la copia de la base.
+
+FASE 2 – Importar principales (solo cuando te lo diga):
+1. En Contactos, abre Acciones/engranaje > Importar registros. Yo pulsaré "Cargar archivo" y elegiré 1_contactos_principales.csv (5.900 filas). Espera a que te diga que está cargado.
+2. Comprueba que todas las columnas están mapeadas a su campo, que el separador es la coma y la codificación UTF-8. Dime las columnas que no se hayan mapeado solas (id, parent_id/id, state_id/id, country_id/id, property_payment_term_id/id, property_supplier_payment_term_id/id y los mig_*).
+3. En las opciones avanzadas, pon el tamaño de lote en 500.
+4. Pulsa "Probar" y dime el resultado. Si hay errores, copia los primeros literalmente y PARA. Si no hay errores, pulsa "Importar" y espera a que termine todos los lotes sin cerrar la pestaña.
+
+FASE 3 – Importar direcciones:
+Igual que la fase 2 con 2_contactos_direcciones.csv (657 filas): mapeo, lote 500, Probar y, si está limpio, Importar.
+
+FASE 4 – Comprobar:
+En Contactos, con los archivados incluidos y filtrando por el campo "Origen de migración" (mig_origen) puesto, dime cuántos hay por origen y si están activos o archivados. En total deberían salir unos 6.557, más o menos así: cliente 1.884 archivados y 2.051 activos; cliente_proveedor 140; contacto 628; dirección 12 archivados y 645 activos; proveedor 2 archivados y 1.195 activos. Abre un cliente cualquiera y dime si es empresa, qué plazo de pago tiene en Ventas y compras y qué pone su pestaña Migración.
+
+----- HASTA AQUÍ -----

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Plazos de pago de las formas de pago del ERP anterior que Odoo no trae
+         (Pago inmediato, 15, 30 y 45 días son los de account). -->
+    <record id="pt_5" model="account.payment.term">
+        <field name="name">5 días</field>
+        <field name="note">Condiciones de pago: 5 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 5})]"/>
+    </record>
+    <record id="pt_10" model="account.payment.term">
+        <field name="name">10 días</field>
+        <field name="note">Condiciones de pago: 10 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 10})]"/>
+    </record>
+    <record id="pt_40" model="account.payment.term">
+        <field name="name">40 días</field>
+        <field name="note">Condiciones de pago: 40 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 40})]"/>
+    </record>
+    <record id="pt_50" model="account.payment.term">
+        <field name="name">50 días</field>
+        <field name="note">Condiciones de pago: 50 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 50})]"/>
+    </record>
+    <record id="pt_60" model="account.payment.term">
+        <field name="name">60 días</field>
+        <field name="note">Condiciones de pago: 60 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 60})]"/>
+    </record>
+    <record id="pt_70" model="account.payment.term">
+        <field name="name">70 días</field>
+        <field name="note">Condiciones de pago: 70 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 70})]"/>
+    </record>
+    <record id="pt_75" model="account.payment.term">
+        <field name="name">75 días</field>
+        <field name="note">Condiciones de pago: 75 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 75})]"/>
+    </record>
+    <record id="pt_85" model="account.payment.term">
+        <field name="name">85 días</field>
+        <field name="note">Condiciones de pago: 85 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 85})]"/>
+    </record>
+    <record id="pt_90" model="account.payment.term">
+        <field name="name">90 días</field>
+        <field name="note">Condiciones de pago: 90 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 90})]"/>
+    </record>
+    <record id="pt_120" model="account.payment.term">
+        <field name="name">120 días</field>
+        <field name="note">Condiciones de pago: 120 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 120})]"/>
+    </record>
+    <record id="pt_180" model="account.payment.term">
+        <field name="name">180 días</field>
+        <field name="note">Condiciones de pago: 180 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 180})]"/>
+    </record>
+    <record id="pt_30_60" model="account.payment.term">
+        <field name="name">30-60 días</field>
+        <field name="note">Condiciones de pago: 30-60 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 30}), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 60})]"/>
+    </record>
+    <record id="pt_60_85" model="account.payment.term">
+        <field name="name">60-85 días</field>
+        <field name="note">Condiciones de pago: 60-85 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 60}), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 85})]"/>
+    </record>
+    <record id="pt_60_90" model="account.payment.term">
+        <field name="name">60-90 días</field>
+        <field name="note">Condiciones de pago: 60-90 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 60}), Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 90})]"/>
+    </record>
+    <record id="pt_30_60_85" model="account.payment.term">
+        <field name="name">30-60-85 días</field>
+        <field name="note">Condiciones de pago: 30-60-85 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 30}), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 60}), Command.create({'value': 'percent', 'value_amount': 33.34, 'nb_days': 85})]"/>
+    </record>
+    <record id="pt_30_60_90" model="account.payment.term">
+        <field name="name">30-60-90 días</field>
+        <field name="note">Condiciones de pago: 30-60-90 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 30}), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 60}), Command.create({'value': 'percent', 'value_amount': 33.34, 'nb_days': 90})]"/>
+    </record>
+    <record id="pt_60_90_120" model="account.payment.term">
+        <field name="name">60-90-120 días</field>
+        <field name="note">Condiciones de pago: 60-90-120 días</field>
+        <field name="line_ids" eval="[Command.clear(), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 60}), Command.create({'value': 'percent', 'value_amount': 33.33, 'nb_days': 90}), Command.create({'value': 'percent', 'value_amount': 33.34, 'nb_days': 120})]"/>
+    </record>
+</odoo>

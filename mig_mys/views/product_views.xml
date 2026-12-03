@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vale para el formulario de producto y para el de variante (product_normal_form_view la hereda). -->
+    <record id="product_template_form_view_mig_mys" model="ir.ui.view">
+        <field name="name">product.template.form.mig_mys</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="mig_mys" string="Migración" invisible="not mig_migrado">
+                    <group>
+                        <group name="mig_origen" string="ERP anterior">
+                            <field name="mig_migrado"/>
+                            <field name="mig_id_familia"/>
+                            <field name="mig_id_subfamilia"/>
+                            <field name="mig_comision_venta"/>
+                            <field name="mig_precio_neto_especial"/>
+                            <field name="mig_notas_precio" invisible="not mig_notas_precio"/>
+                            <field name="mig_articulo_web"/>
+                            <field name="mig_garantia"/>
+                            <field name="mig_garantia_unidad"/>
+                        </group>
+                        <group name="mig_rejilla" string="Etiqueta y rejilla">
+                            <field name="mig_codigo_etiqueta"/>
+                            <field name="mig_fijacion"/>
+                            <field name="mig_color"/>
+                            <field name="mig_medida_rejilla"/>
+                            <field name="mig_peso_plastico_embalaje"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- PVP propio en la lista de variantes (en el formulario de variante ya se edita con Precio de venta). -->
+    <record id="product_product_tree_view_mig_mys" model="ir.ui.view">
+        <field name="name">product.product.list.mig_mys</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_product_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="lst_price" position="after">
+                <field name="pvp_variante" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- También en la búsqueda de variantes (product_search_form_view la hereda). -->
+    <record id="product_template_search_view_mig_mys" model="ir.ui.view">
+        <field name="name">product.template.search.mig_mys</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_to_purchase']" position="after">
+                <separator/>
+                <filter string="Migrado" name="mig_migrado" domain="[('mig_migrado', '=', True)]"/>
+            </xpath>
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="mig_codigo_etiqueta"/>
+                <field name="mig_medida_rejilla"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

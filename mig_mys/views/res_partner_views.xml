@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_mig_mys" model="ir.ui.view">
+        <field name="name">res.partner.form.mig_mys</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='internal_notes']" position="after">
+                <page name="mig_mys" string="Migración" invisible="not mig_origen">
+                    <group>
+                        <group name="mig_ident" string="Identificación">
+                            <field name="mig_origen"/>
+                            <field name="mig_id_contacto"/>
+                            <field name="mig_id_cliente" invisible="not mig_id_cliente"/>
+                            <field name="mig_id_proveedor" invisible="not mig_id_proveedor"/>
+                            <field name="mig_nombre_comercial" invisible="not mig_nombre_comercial"/>
+                            <field name="mig_nif_original"/>
+                            <field name="mig_fecha_alta"/>
+                            <field name="mig_bloqueado"/>
+                            <field name="mig_motivo_bloqueo" invisible="not mig_motivo_bloqueo"/>
+                        </group>
+                        <group name="mig_contacto" string="Contacto">
+                            <field name="mig_movil"/>
+                            <field name="mig_telefonos_otros"/>
+                            <field name="mig_fax"/>
+                            <field name="mig_email_original"/>
+                            <field name="mig_pais_original"/>
+                            <field name="mig_provincia_original"/>
+                            <field name="mig_con_id_pais"/>
+                            <field name="mig_con_id_provincia"/>
+                            <field name="mig_con_id_poblacion"/>
+                            <field name="mig_zona"/>
+                            <field name="mig_con_departamento" invisible="not mig_con_departamento"/>
+                            <field name="mig_con_envio_informacion"/>
+                        </group>
+                        <group name="mig_cliente" string="Cliente" invisible="not mig_id_cliente">
+                            <field name="mig_cli_forma_pago"/>
+                            <field name="mig_cli_dias_pago"/>
+                            <field name="mig_cli_riesgo"/>
+                            <field name="mig_cli_cesce"/>
+                            <field name="mig_cli_cuenta"/>
+                            <field name="mig_cli_tarifa"/>
+                            <field name="mig_cli_descuento"/>
+                            <field name="mig_cli_descuento_pp"/>
+                            <field name="mig_cli_tipo"/>
+                            <field name="mig_cli_otro_tipo"/>
+                            <field name="mig_cli_id_iva"/>
+                            <field name="mig_cli_id_domiciliacion"/>
+                            <field name="mig_cli_portes"/>
+                            <field name="mig_cli_serie_factura"/>
+                            <field name="mig_cli_representante"/>
+                            <field name="mig_cli_id_compania"/>
+                        </group>
+                        <group name="mig_proveedor" string="Proveedor" invisible="not mig_id_proveedor">
+                            <field name="mig_prov_forma_pago"/>
+                            <field name="mig_prov_dia_pago"/>
+                            <field name="mig_prov_cuenta"/>
+                            <field name="mig_prov_descuento_pp"/>
+                            <field name="mig_prov_ambito"/>
+                            <field name="mig_prov_iva"/>
+                            <field name="mig_prov_moneda"/>
+                            <field name="mig_prov_portes"/>
+                            <field name="mig_prov_tipo"/>
+                            <field name="mig_prov_tipo_suministro"/>
+                            <field name="mig_prov_id_transportista"/>
+                            <field name="mig_prov_id_domiciliacion"/>
+                            <field name="mig_prov_serie_factura"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_mig_mys" model="ir.ui.view">
+        <field name="name">res.partner.select.mig_mys</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <separator/>
+                <filter string="Bloqueado (migración)" name="mig_bloqueado" domain="[('mig_bloqueado', '=', True)]"/>
+                <filter string="Migrado" name="mig_migrado" domain="[('mig_origen', '!=', False)]"/>
+            </xpath>
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="mig_id_cliente"/>
+                <field name="mig_id_proveedor"/>
+                <field name="mig_id_contacto"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
