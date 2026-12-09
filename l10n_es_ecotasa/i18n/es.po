@@ -1,0 +1,855 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_es_ecotasa
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 07:58+0000\n"
+"PO-Revision-Date: 2026-12-03 17:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_invoice_document_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_saleorder_document_ecotasa
+msgid "/ unit"
+msgstr "/ ud"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__amount
+msgid "Amount (EUR)"
+msgstr "Importe (EUR)"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__res_partner__l10n_es_ecotasa_invoice_mode__auto
+msgid "Automatic (by VAT number)"
+msgstr "Automático (según NIF)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__flow__batteries
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Batteries"
+msgstr "Pilas y baterías"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_battery_category_id
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_template__ecotasa_battery_category_id
+msgid "Batteries ecotasa category, for products that carry batteries (emergency or solar luminaires, remote controls, alarms...). A variant may have its own type."
+msgstr "Categoría de ecotasa de pilas y baterías, para productos que las llevan (luminarias de emergencia o solares, mandos, alarmas...). Una variante puede tener su propio tipo."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_variant_battery_category_id
+msgid "Batteries ecotasa type of this variant. Empty: the one of the product."
+msgstr "Tipo de ecotasa de pilas de esta variante. Vacío: el del producto."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_battery_qty
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_template__ecotasa_battery_qty
+msgid "Batteries or accumulators that each unit carries. Empty: 1."
+msgstr "Pilas o baterías que lleva cada unidad. Vacío: 1."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_battery_qty
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_battery_qty
+msgid "Batteries per unit"
+msgstr "Baterías por unidad"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_battery_category_id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_battery_category_id
+msgid "Battery ecotasa type"
+msgstr "Tipo de ecotasa pilas"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_variant_battery_category_id
+msgid "Battery ecotasa type of the variant"
+msgstr "Tipo de ecotasa pilas de la variante"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__battery_type
+msgid "Battery type"
+msgstr "Tipo de batería"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__calc_type
+msgid "Calculation"
+msgstr "Cálculo"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__category_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Category"
+msgstr "Categoría"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__code
+msgid "Category code of the SCRAP, e.g. 5.1."
+msgstr "Código de la categoría en el SCRAP, p. ej. 5.1."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__channel
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__channel
+msgid "Channel"
+msgstr "Canal"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__code
+msgid "Code"
+msgstr "Código"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__scrap_partner_id
+msgid "Collective scheme (Ambilamp, Ecolum...)."
+msgstr "Sistema colectivo (Ambilamp, Ecolum...)."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_res_company
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__company_currency_id
+msgid "Company currency"
+msgstr "Moneda de la compañía"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: l10n_es_ecotasa
+#: model:ir.module.module,description:base.module_l10n_es_ecotasa
+msgid "Contribución al SCRAP (RD 110/2015) como líneas de producto en pedidos y facturas. Ver README.md."
+msgstr "Contribución al SCRAP (RD 110/2015) como líneas de producto en pedidos y facturas. Ver README.md."
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.actions.act_window,help:l10n_es_ecotasa.action_ecotasa_category
+msgid "Create the ecotasa categories of your SCRAP"
+msgstr "Crea las categorías de ecotasa de tu SCRAP"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__create_uid
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__create_uid
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__create_date
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__create_date
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__current_rate
+msgid "Current rate"
+msgstr "Tarifa vigente"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__partner_id
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__weight
+msgid "Declarable kg, negative in refunds."
+msgstr "Kg declarables, en negativo en las rectificativas."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__units
+msgid "Declarable units, negative in refunds."
+msgstr "Unidades declarables, en negativo en las rectificativas."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__weight
+msgid "Declared kg"
+msgstr "Kg declarados"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__units
+msgid "Declared units"
+msgstr "Unidades declaradas"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__country_id
+msgid "Delivery country"
+msgstr "País de entrega"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_declaration_line__destination__eu
+msgid "Delivery to the EU"
+msgstr "Entrega a la UE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__destination
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Destination"
+msgstr "Destino"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_mixin__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_partner__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order__display_name
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__channel__domestic
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Domestic"
+msgstr "Doméstico"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.actions.act_window,help:l10n_es_ecotasa.action_ecotasa_category
+msgid "Each category (e.g. 5 small equipment, domestic, or portable batteries) has its flow, its LER code and its rates by date, per unit or per kg."
+msgstr "Cada categoría (p. ej. 5 pequeños aparatos, doméstico, o pilas portátiles) tiene su flujo, su código LER y sus tarifas por fecha, por unidad o por kg."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__ecotasa_amount
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__ecotasa_amount
+#: model:ir.ui.menu,name:l10n_es_ecotasa.menu_ecotasa_configuration
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.view_order_form_ecotasa
+msgid "Ecotasa"
+msgstr "Ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.res_config_settings_view_form_ecotasa
+msgid "Ecotasa (RAEE)"
+msgstr "Ecotasa (RAEE)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__ecotasa_amount_unit
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__ecotasa_amount_unit
+msgid "Ecotasa / unit"
+msgstr "Ecotasa / ud"
+
+#. module: l10n_es_ecotasa
+#: model:product.template,name:l10n_es_ecotasa.product_ecotasa_product_template
+msgid "Ecotasa RAEE"
+msgstr "Ecotasa RAEE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.module.module,summary:base.module_l10n_es_ecotasa
+msgid "Ecotasa RAEE y pilas: líneas automáticas en pedidos y facturas, desglose en el PDF y declaración al SCRAP"
+msgstr "Ecotasa RAEE y pilas: líneas automáticas en pedidos y facturas, desglose en el PDF y declaración al SCRAP"
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_mixin.py:0
+msgid "Ecotasa RAEE – Cat. %(code)s %(channel)s (%(kind)s)"
+msgstr "Ecotasa RAEE – Cat. %(code)s %(channel)s (%(kind)s)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__amount
+msgid "Ecotasa amount"
+msgstr "Importe ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_bank_statement_line__ecotasa_separate_line
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move__ecotasa_separate_line
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_mixin__ecotasa_separate_line
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order__ecotasa_separate_line
+msgid "Ecotasa as separate lines"
+msgstr "Ecotasa en línea aparte"
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_mixin.py:0
+msgid "Ecotasa batteries – Cat. %(code)s %(channel)s (%(kind)s)"
+msgstr "Ecotasa pilas – Cat. %(code)s %(channel)s (%(kind)s)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.actions.act_window,name:l10n_es_ecotasa.action_ecotasa_category
+#: model:ir.ui.menu,name:l10n_es_ecotasa.menu_ecotasa_category
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_list
+msgid "Ecotasa categories"
+msgstr "Categorías de ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_l10n_es_ecotasa_category
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__ecotasa_category_id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__category_id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__ecotasa_category_id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__ecotasa_category_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_form
+msgid "Ecotasa category"
+msgstr "Categoría de ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.actions.act_window,name:l10n_es_ecotasa.action_ecotasa_declaration
+#: model:ir.ui.menu,name:l10n_es_ecotasa.menu_ecotasa_declaration
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_pivot
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Ecotasa declaration"
+msgstr "Declaración ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_l10n_es_ecotasa_declaration_line
+msgid "Ecotasa declaration line"
+msgstr "Línea de declaración de ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_l10n_es_ecotasa_mixin
+msgid "Ecotasa document"
+msgstr "Documento con ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_l10n_es_ecotasa_line_mixin
+msgid "Ecotasa document line"
+msgstr "Línea de documento con ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__amount
+msgid "Ecotasa in EUR at the rate of the invoice, only in the Spanish market; negative in refunds."
+msgstr "Ecotasa en EUR a la tarifa de la factura, solo en el mercado español; en negativo en las rectificativas."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_bank_statement_line__ecotasa_amount_total
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move__ecotasa_amount_total
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order__ecotasa_amount_total
+msgid "Ecotasa included"
+msgstr "Ecotasa incluida"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_move_line__ecotasa_amount_unit
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_sale_order_line__ecotasa_amount_unit
+msgid "Ecotasa included in each unit of the line."
+msgstr "Ecotasa incluida en cada unidad de la línea."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_move_line__ecotasa_amount
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_sale_order_line__ecotasa_amount
+msgid "Ecotasa included in the line."
+msgstr "Ecotasa incluida en la línea."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_bank_statement_line__ecotasa_amount_total
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_move__ecotasa_amount_total
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_sale_order__ecotasa_amount_total
+msgid "Ecotasa included in the product lines of the document (informative)."
+msgstr "Ecotasa incluida en las líneas de producto del documento (informativo)."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__ecotasa_weight
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__ecotasa_weight
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__ecotasa_weight
+msgid "Ecotasa kg"
+msgstr "Kg ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__is_ecotasa_line
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__is_ecotasa_line
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__is_ecotasa_line
+msgid "Ecotasa line"
+msgstr "Línea de ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_partner__l10n_es_ecotasa_invoice_mode
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_users__l10n_es_ecotasa_invoice_mode
+msgid "Ecotasa on documents"
+msgstr "Ecotasa en documentos"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_config_settings__l10n_es_ecotasa_product_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.res_config_settings_view_form_ecotasa
+msgid "Ecotasa product"
+msgstr "Producto ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_l10n_es_ecotasa_rate
+msgid "Ecotasa rate"
+msgstr "Tarifa de ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__ecotasa_units
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__ecotasa_units
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__ecotasa_units
+msgid "Ecotasa units"
+msgstr "Unidades ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_invoice_document_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_saleorder_document_ecotasa
+msgid "Ecotasa:"
+msgstr "Ecotasa:"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__battery_type__ev
+msgid "Electric vehicle"
+msgstr "Vehículo eléctrico"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__ler_code
+msgid "European List of Waste code of the waste (informative), e.g. 20 01 36-52 for small domestic equipment or 20 01 34 for portable batteries."
+msgstr "Código de la Lista Europea de Residuos (informativo), p. ej. 20 01 36-52 para pequeños aparatos domésticos o 20 01 34 para pilas portátiles."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_declaration_line__destination__export
+msgid "Export"
+msgstr "Exportación"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__flow
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__flow
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Flow"
+msgstr "Flujo"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_res_partner__l10n_es_ecotasa_invoice_mode
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_res_users__l10n_es_ecotasa_invoice_mode
+msgid ""
+"How the ecotasa appears on the quotations and invoices of this customer:\n"
+"- Automatic: separate line if the customer has a VAT number; included in the price if not (final buyers, RD 110/2015 art. 7.4).\n"
+"- Separate line: always as ECOTASA lines at the end of the document.\n"
+"- Included in the price: no ECOTASA lines nor ecotasa per unit in the PDF; the price of the product must already include it. The units are declared all the same."
+msgstr ""
+"Cómo aparece la ecotasa en los presupuestos y facturas de este cliente:\n"
+"- Automático: en línea aparte si el cliente tiene NIF; incluida en el precio si no lo tiene (compradores finales, RD 110/2015, art. 7.4).\n"
+"- Línea aparte: siempre como líneas ECOTASA al final del documento.\n"
+"- Incluida en el precio: sin líneas ECOTASA ni ecotasa por unidad en el PDF; el precio del producto ya debe incluirla. Las unidades se declaran igual."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_account_move_line__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_line_mixin__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_mixin__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_partner__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order__id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_sale_order_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__res_partner__l10n_es_ecotasa_invoice_mode__included
+msgid "Included in the price"
+msgstr "Incluida en el precio"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__battery_type__industrial
+msgid "Industrial"
+msgstr "Industrial"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__move_id
+msgid "Invoice"
+msgstr "Factura"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__date
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Invoice date"
+msgstr "Fecha de factura"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__move_line_id
+msgid "Invoice line"
+msgstr "Línea de factura"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Invoices"
+msgstr "Facturas"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__ler_code
+msgid "LER code"
+msgstr "Código LER"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__write_uid
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__write_uid
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__write_date
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__write_date
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__battery_type__lmt
+msgid "Light means of transport (LMT)"
+msgstr "Medios de transporte ligeros (LMT)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_net_weight
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_net_weight
+msgid "Net WEEE weight"
+msgstr "Peso neto RAEE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_declaration_line__destination__unknown
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "No country"
+msgstr "Sin país"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.actions.act_window,help:l10n_es_ecotasa.action_ecotasa_declaration
+msgid "No ecotasa in posted invoices yet"
+msgstr "Aún no hay ecotasa en facturas validadas"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.res_config_settings_view_form_ecotasa
+msgid "Number of the company in the register of producers of electrical and electronic equipment (RD 110/2015, art. 9). Printed on quotations and invoices; required to post invoices with WEEE delivered in Spain."
+msgstr "Número de la compañía en el registro de productores de aparatos eléctricos y electrónicos (RD 110/2015, art. 9). Se imprime en presupuestos y facturas; es obligatorio para validar facturas con aparatos entregados en España."
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_invoice_document_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.report_saleorder_document_ecotasa
+msgid "Nº Registro Productores AEE (RII-AEE):"
+msgstr "Nº Registro Productores AEE (RII-AEE):"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Out of Spain (exported)"
+msgstr "Fuera de España (exportado)"
+
+#. module: l10n_es_ecotasa
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__calc_type__weight
+msgid "Per kg"
+msgstr "Por kg"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__calc_type__unit
+msgid "Per unit"
+msgstr "Por unidad"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__calc_type
+msgid "Per unit: the rate is € per declarable unit. Per kg: the rate is € per kg."
+msgstr "Por unidad: la tarifa es € por unidad declarable. Por kg: la tarifa es € por kg."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__battery_type__portable
+msgid "Portable"
+msgstr "Portátil"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_res_company__l10n_es_ecotasa_rii_aee
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_res_config_settings__l10n_es_ecotasa_rii_aee
+msgid "Producer identification number in the Registro Integrado Industrial of producers of electrical and electronic equipment. RD 110/2015 art. 9 requires it on the invoices of the company: it is printed on quotations and invoices, and a customer invoice with WEEE delivered in Spain cannot be posted without it."
+msgstr "Número de identificación de productor en el Registro Integrado Industrial de productores de aparatos eléctricos y electrónicos. El RD 110/2015 (art. 9) lo exige en las facturas de la compañía: se imprime en presupuestos y facturas, y no se puede validar sin él una factura de cliente con aparatos entregados en España."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_product_template
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__product_id
+msgid "Product"
+msgstr "Producto"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_product_product
+msgid "Product Variant"
+msgstr "Variante de producto"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.res_config_settings_view_form_ecotasa
+msgid "Product of the ecotasa lines of quotations and invoices. Instance setting: the same for all the companies."
+msgstr "Producto de las líneas de ecotasa de presupuestos y facturas. Ajuste de instancia: el mismo para todas las compañías."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_res_config_settings__l10n_es_ecotasa_product_id
+msgid "Product of the ecotasa lines. It is an instance setting: the same for all the companies."
+msgstr "Producto de las líneas de ecotasa. Es un ajuste de instancia: el mismo para todas las compañías."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__channel__professional
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Professional"
+msgstr "Profesional"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Quarter"
+msgstr "Trimestre"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_company__l10n_es_ecotasa_rii_aee
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_res_config_settings__l10n_es_ecotasa_rii_aee
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.res_config_settings_view_form_ecotasa
+msgid "RII-AEE number"
+msgstr "Nº RII-AEE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__rate_ids
+msgid "Rates"
+msgstr "Tarifas"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.view_move_form_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.view_order_form_ecotasa
+msgid "Recompute ecotasa"
+msgstr "Recalcular ecotasa"
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Refunds"
+msgstr "Rectificativas"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__scrap_partner_id
+msgid "SCRAP"
+msgstr "SCRAP"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model,name:l10n_es_ecotasa.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Línea del pedido de venta"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__separate_line
+msgid "Separate ecotasa line"
+msgstr "Línea de ecotasa aparte"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__res_partner__l10n_es_ecotasa_invoice_mode__line
+msgid "Separate line"
+msgstr "Línea aparte"
+
+#. module: l10n_es_ecotasa
+#: model:ir.module.module,shortdesc:base.module_l10n_es_ecotasa
+msgid "Spain - Ecotasa (RAEE)"
+msgstr "España - Ecotasa (RAEE)"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_declaration_line__destination__es
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "Spanish market"
+msgstr "Mercado español"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__destination
+msgid "Spanish market: put on the market in Spain, with ecotasa. EU and export: out of the Spanish market, without ecotasa (declared as exported)."
+msgstr "Mercado español: puesto en el mercado en España, con ecotasa. UE y exportación: fuera del mercado español, sin ecotasa (se declara como exportado)."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__battery_type__sli
+msgid "Starting, lighting and ignition (SLI)"
+msgstr "Arranque, iluminación y encendido (SLI)"
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_category.py:0
+msgid "The ecotasa category %(category)s has no rate in force on %(date)s. Add it in Invoicing > Configuration > Ecotasa."
+msgstr "La categoría de ecotasa %(category)s no tiene tarifa vigente el %(date)s. Añádela en Facturación > Configuración > Ecotasa."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_bank_statement_line__ecotasa_separate_line
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_account_move__ecotasa_separate_line
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_mixin__ecotasa_separate_line
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_sale_order__ecotasa_separate_line
+msgid "The ecotasa goes in ECOTASA lines at the end of the document (customers with a VAT number, or chosen in the customer). If not, it is included in the price and not shown (RD 110/2015 art. 7.4)."
+msgstr "La ecotasa va en líneas ECOTASA al final del documento (clientes con NIF, o si se elige en el cliente). Si no, va incluida en el precio y no se muestra (RD 110/2015, art. 7.4)."
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/product.py:0
+msgid "The ecotasa type %(category)s is not of the flow of the field %(field)s."
+msgstr "El tipo de ecotasa %(category)s no es del flujo del campo %(field)s."
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/product.py:0
+msgid "The ecotasa type %(category)s is per kg: set the weight of the product %(product)s."
+msgstr "El tipo de ecotasa %(category)s es por kg: indica el peso del producto %(product)s."
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/product.py:0
+msgid "The ecotasa weights and number of batteries cannot be negative."
+msgstr "Los pesos de ecotasa y el número de baterías no pueden ser negativos."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__separate_line
+msgid "The ecotasa went as separate lines; if not, it was included in the price."
+msgstr "La ecotasa fue en líneas aparte; si no, iba incluida en el precio."
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/account_move.py:0
+msgid "The invoice %(invoice)s has electrical and electronic equipment and the company %(company)s has no RII-AEE number, which RD 110/2015 (art. 9) requires on its invoices. Set it in Invoicing > Settings > Ecotasa (RAEE)."
+msgstr "La factura %(invoice)s lleva aparatos eléctricos y electrónicos y la compañía %(company)s no tiene nº RII-AEE, que el RD 110/2015 (art. 9) exige en sus facturas. Indícalo en Facturación > Ajustes > Ecotasa (RAEE)."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.constraint,message:l10n_es_ecotasa.constraint_l10n_es_ecotasa_rate_category_date_unique
+msgid "There is already a rate for this category starting on that date."
+msgstr "Ya hay una tarifa de esta categoría que empieza esa fecha."
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_mixin.py:0
+msgid "There is no ecotasa product: choose one in Invoicing > Settings > Ecotasa (RAEE)."
+msgstr "No hay producto de ecotasa: elige uno en Facturación > Ajustes > Ecotasa (RAEE)."
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__move_type
+msgid "Type"
+msgstr "Tipo"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__battery_type
+msgid "Type of battery of Regulation (EU) 2023/1542 (art. 3), for the batteries flow. Luminaires usually carry portable batteries."
+msgstr "Tipo de batería del Reglamento (UE) 2023/1542 (art. 3), para el flujo de pilas. Las luminarias suelen llevar baterías portátiles."
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.actions.act_window,help:l10n_es_ecotasa.action_ecotasa_declaration
+msgid ""
+"Units and kg of the products with ecotasa invoiced, by destination, flow, category and quarter, for the\n"
+"                quarterly declaration to the register and to the SCRAP. Sales outside Spain are declared as exported.\n"
+"                Refunds subtract."
+msgstr ""
+"Unidades y kg de los productos con ecotasa facturados, por destino, flujo, categoría y trimestre, para la\n"
+"                declaración trimestral al registro y al SCRAP. Las ventas fuera de España se declaran como exportadas.\n"
+"                Las rectificativas restan."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__date_from
+msgid "Valid from"
+msgstr "Válida desde"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields.selection,name:l10n_es_ecotasa.selection__l10n_es_ecotasa_category__flow__raee
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.ecotasa_declaration_view_search
+msgid "WEEE (RAEE)"
+msgstr "RAEE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_category__flow
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_declaration_line__flow
+msgid "Waste stream of the category: WEEE (RAEE) or batteries. Packaging is not an ecotasa: it goes in a separate module."
+msgstr "Flujo de residuos de la categoría: RAEE o pilas y baterías. Los envases no son ecotasa: van en un módulo aparte."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_category_id
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_template__ecotasa_category_id
+msgid "WEEE (RAEE) ecotasa category of the product: each unit sold is one declarable unit (or its weight, for per kg categories). A variant may have its own type."
+msgstr "Categoría de ecotasa RAEE del producto: cada unidad vendida es una unidad declarable (o su peso, en las categorías por kg). Una variante puede tener su propio tipo."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_category_id
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_category_id
+msgid "WEEE ecotasa type"
+msgstr "Tipo de ecotasa RAEE"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_variant_category_id
+msgid "WEEE ecotasa type of the variant"
+msgstr "Tipo de ecotasa RAEE de la variante"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_variant_category_id
+msgid "WEEE ecotasa type of this variant. Empty: the one of the product."
+msgstr "Tipo de ecotasa RAEE de esta variante. Vacío: el del producto."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_battery_weight
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_template__ecotasa_battery_weight
+msgid "Weight in kg of each battery, for the batteries declaration. Empty: the weight of the product."
+msgstr "Peso en kg de cada batería, para la declaración de pilas. Vacío: el peso del producto."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_net_weight
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_product_template__ecotasa_net_weight
+msgid "Weight in kg of the equipment as declared to the register: without packaging, instructions, accessories not needed to use it nor removable batteries (RD 110/2015, art. 3 s). Empty: the weight of the product."
+msgstr "Peso en kg del aparato tal como se declara al registro: sin embalaje, instrucciones, accesorios innecesarios para su uso ni pilas extraíbles (RD 110/2015, art. 3 s). Vacío: el peso del producto."
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_battery_weight
+#: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_battery_weight
+msgid "Weight per battery"
+msgstr "Peso por batería"
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_mixin.py:0
+msgid "kg"
+msgstr "kg"
+
+#. module: l10n_es_ecotasa
+#. odoo-python
+#: code:addons/l10n_es_ecotasa/models/ecotasa_mixin.py:0
+msgid "units"
+msgstr "unidades"
+
+#. module: l10n_es_ecotasa
+#: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__amount
+msgid "€ per unit or € per kg, depending on the category."
+msgstr "€ por unidad o € por kg, según la categoría."

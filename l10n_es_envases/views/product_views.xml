@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_envases" model="ir.ui.view">
+        <field name="name">product.template.form.envases</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='taxes_div']" position="after">
+                <field name="envases_type_id" invisible="type != 'consu'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_normal_form_view_envases" model="ir.ui.view">
+        <field name="name">product.product.form.envases</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <field name="envases_type_id" position="after">
+                <field name="envases_variant_type_id" invisible="type != 'consu'" groups="product.group_product_variant"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="product_template_search_view_envases" model="ir.ui.view">
+        <field name="name">product.template.search.envases</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="envases_type_id"/>
+                <filter name="no_envases_type" string="Goods without packaging type"
+                        domain="[('type', '=', 'consu'), ('envases_type_id', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

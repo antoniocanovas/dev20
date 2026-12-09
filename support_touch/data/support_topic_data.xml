@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Topics of departure: one per category of the applications of Odoo Community and
+         Enterprise (manifests with application=True), linked to their ir.module.category by
+         support.topic._link_module_categories (SUPPORT_TOPIC_CATEGORIES) -->
+
+    <record id="topic_sales" model="support.topic">
+        <field name="name">Sales</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="topic_crm" model="support.topic">
+        <field name="name">CRM</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="topic_point_of_sale" model="support.topic">
+        <field name="name">Point of Sale</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="topic_subscriptions" model="support.topic">
+        <field name="name">Subscriptions</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="topic_sign" model="support.topic">
+        <field name="name">Sign</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="topic_accounting" model="support.topic">
+        <field name="name">Accounting</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="topic_inventory" model="support.topic">
+        <field name="name">Inventory</field>
+        <field name="sequence">70</field>
+    </record>
+
+    <record id="topic_purchase" model="support.topic">
+        <field name="name">Purchase</field>
+        <field name="sequence">80</field>
+    </record>
+
+    <record id="topic_manufacturing" model="support.topic">
+        <field name="name">Manufacturing</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <record id="topic_plm" model="support.topic">
+        <field name="name">Product Lifecycle Management (PLM)</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="topic_quality" model="support.topic">
+        <field name="name">Quality</field>
+        <field name="sequence">110</field>
+    </record>
+
+    <record id="topic_maintenance" model="support.topic">
+        <field name="name">Maintenance</field>
+        <field name="sequence">120</field>
+    </record>
+
+    <record id="topic_project" model="support.topic">
+        <field name="name">Project</field>
+        <field name="sequence">130</field>
+    </record>
+
+    <record id="topic_timesheets" model="support.topic">
+        <field name="name">Timesheets</field>
+        <field name="sequence">140</field>
+    </record>
+
+    <record id="topic_helpdesk" model="support.topic">
+        <field name="name">Helpdesk</field>
+        <field name="sequence">150</field>
+    </record>
+
+    <record id="topic_appointment" model="support.topic">
+        <field name="name">Appointment</field>
+        <field name="sequence">160</field>
+    </record>
+
+    <record id="topic_databases" model="support.topic">
+        <field name="name">Databases</field>
+        <field name="sequence">170</field>
+    </record>
+
+    <record id="topic_employees" model="support.topic">
+        <field name="name">Employees</field>
+        <field name="sequence">180</field>
+    </record>
+
+    <record id="topic_recruitment" model="support.topic">
+        <field name="name">Recruitment</field>
+        <field name="sequence">190</field>
+    </record>
+
+    <record id="topic_time_off" model="support.topic">
+        <field name="name">Time Off</field>
+        <field name="sequence">200</field>
+    </record>
+
+    <record id="topic_attendances" model="support.topic">
+        <field name="name">Attendances</field>
+        <field name="sequence">210</field>
+    </record>
+
+    <record id="topic_expenses" model="support.topic">
+        <field name="name">Expenses</field>
+        <field name="sequence">220</field>
+    </record>
+
+    <record id="topic_payroll" model="support.topic">
+        <field name="name">Payroll</field>
+        <field name="sequence">230</field>
+    </record>
+
+    <record id="topic_planning" model="support.topic">
+        <field name="name">Planning</field>
+        <field name="sequence">240</field>
+    </record>
+
+    <record id="topic_appraisals" model="support.topic">
+        <field name="name">Appraisals</field>
+        <field name="sequence">250</field>
+    </record>
+
+    <record id="topic_approvals" model="support.topic">
+        <field name="name">Approvals</field>
+        <field name="sequence">260</field>
+    </record>
+
+    <record id="topic_referrals" model="support.topic">
+        <field name="name">Referrals</field>
+        <field name="sequence">270</field>
+    </record>
+
+    <record id="topic_fleet" model="support.topic">
+        <field name="name">Fleet</field>
+        <field name="sequence">280</field>
+    </record>
+
+    <record id="topic_lunch" model="support.topic">
+        <field name="name">Lunch</field>
+        <field name="sequence">290</field>
+    </record>
+
+    <record id="topic_frontdesk" model="support.topic">
+        <field name="name">Frontdesk</field>
+        <field name="sequence">300</field>
+    </record>
+
+    <record id="topic_email_marketing" model="support.topic">
+        <field name="name">Email Marketing</field>
+        <field name="sequence">310</field>
+    </record>
+
+    <record id="topic_marketing_automation" model="support.topic">
+        <field name="name">Marketing Automation</field>
+        <field name="sequence">320</field>
+    </record>
+
+    <record id="topic_social_marketing" model="support.topic">
+        <field name="name">Social Marketing</field>
+        <field name="sequence">330</field>
+    </record>
+
+    <record id="topic_events" model="support.topic">
+        <field name="name">Events</field>
+        <field name="sequence">340</field>
+    </record>
+
+    <record id="topic_surveys" model="support.topic">
+        <field name="name">Surveys</field>
+        <field name="sequence">350</field>
+    </record>
+
+    <record id="topic_marketing_card" model="support.topic">
+        <field name="name">Marketing Card</field>
+        <field name="sequence">360</field>
+    </record>
+
+    <record id="topic_website" model="support.topic">
+        <field name="name">Website</field>
+        <field name="sequence">370</field>
+    </record>
+
+    <record id="topic_elearning" model="support.topic">
+        <field name="name">eLearning</field>
+        <field name="sequence">380</field>
+    </record>
+
+    <record id="topic_live_chat" model="support.topic">
+        <field name="name">Live Chat</field>
+        <field name="sequence">390</field>
+    </record>
+
+    <record id="topic_discuss" model="support.topic">
+        <field name="name">Discuss</field>
+        <field name="sequence">400</field>
+    </record>
+
+    <record id="topic_calendar" model="support.topic">
+        <field name="name">Calendar</field>
+        <field name="sequence">410</field>
+    </record>
+
+    <record id="topic_documents" model="support.topic">
+        <field name="name">Documents</field>
+        <field name="sequence">420</field>
+    </record>
+
+    <record id="topic_knowledge" model="support.topic">
+        <field name="name">Knowledge</field>
+        <field name="sequence">430</field>
+    </record>
+
+    <record id="topic_todo" model="support.topic">
+        <field name="name">To-Do</field>
+        <field name="sequence">440</field>
+    </record>
+
+    <record id="topic_data_cleaning" model="support.topic">
+        <field name="name">Data Cleaning</field>
+        <field name="sequence">450</field>
+    </record>
+
+    <record id="topic_phone" model="support.topic">
+        <field name="name">Phone</field>
+        <field name="sequence">460</field>
+    </record>
+
+    <record id="topic_room" model="support.topic">
+        <field name="name">Room</field>
+        <field name="sequence">470</field>
+    </record>
+
+    <record id="topic_whatsapp" model="support.topic">
+        <field name="name">WhatsApp</field>
+        <field name="sequence">480</field>
+    </record>
+
+    <record id="topic_studio" model="support.topic">
+        <field name="name">Studio</field>
+        <field name="sequence">490</field>
+    </record>
+
+    <record id="topic_iot" model="support.topic">
+        <field name="name">IoT</field>
+        <field name="sequence">500</field>
+    </record>
+
+    <record id="topic_esg" model="support.topic">
+        <field name="name">ESG</field>
+        <field name="sequence">510</field>
+    </record>
+
+    <function model="support.topic" name="_link_module_categories"/>
+
+</odoo>

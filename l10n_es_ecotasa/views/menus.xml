@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ecotasa_configuration" name="Ecotasa" parent="account.menu_finance_configuration"
+              sequence="60" groups="account.group_account_manager"/>
+    <menuitem id="menu_ecotasa_category" action="action_ecotasa_category" parent="menu_ecotasa_configuration" sequence="10"/>
+    <menuitem id="menu_ecotasa_declaration" name="Ecotasa declaration" action="action_ecotasa_declaration"
+              parent="account.menu_finance_reports" sequence="90"/>
+</odoo>

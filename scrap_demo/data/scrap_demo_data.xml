@@ -150,6 +150,7 @@
             <field name="weight">1100</field>
             <!-- GAIA: % estimado de su peso de cada material; lo que falta (vidrio, fluidos, textil...) no se informa -->
             <field name="scrap_material_line_ids" eval="[Command.create({'scrap_material_id': ref('scrap_gaia.material_ferrous'), 'percent': 65}), Command.create({'scrap_material_id': ref('scrap_gaia.material_non_ferrous'), 'percent': 5}), Command.create({'scrap_material_id': ref('scrap_gaia.material_metals'), 'percent': 3}), Command.create({'scrap_material_id': ref('scrap_gaia.material_plastic'), 'percent': 12}), Command.create({'scrap_material_id': ref('scrap_gaia.material_tyres'), 'percent': 4})]"/>
+            <field name="description" type="html"><p><strong>Datos a pedir al cliente:</strong></p><ul><li>Marca, modelo y versión (en la ficha técnica)</li><li>Año de matriculación y bastidor</li><li>Combustible y código de motor</li><li>Número de puertas y código de color de la pintura</li><li>Para piezas de carrocería: lado (izquierdo / derecho) y si las quiere pintadas</li></ul><p>Las piezas se entregan desmontadas y revisadas, con 3 meses de garantía.</p></field>
         </record>
         <record id="template_van" model="product.template">
             <field name="name">Furgoneta</field>
@@ -164,6 +165,7 @@
             <field name="weight">1900</field>
             <!-- GAIA: % estimado de su peso de cada material; lo que falta (vidrio, fluidos, textil...) no se informa -->
             <field name="scrap_material_line_ids" eval="[Command.create({'scrap_material_id': ref('scrap_gaia.material_ferrous'), 'percent': 70}), Command.create({'scrap_material_id': ref('scrap_gaia.material_non_ferrous'), 'percent': 4}), Command.create({'scrap_material_id': ref('scrap_gaia.material_metals'), 'percent': 3}), Command.create({'scrap_material_id': ref('scrap_gaia.material_plastic'), 'percent': 10}), Command.create({'scrap_material_id': ref('scrap_gaia.material_tyres'), 'percent': 4})]"/>
+            <field name="description" type="html"><p><strong>Datos a pedir al cliente:</strong></p><ul><li>Marca, modelo y versión (en la ficha técnica)</li><li>Año de matriculación y bastidor</li><li>Batalla y altura (corta / larga, techo normal / elevado)</li><li>Puertas: lateral corredera a uno o a ambos lados, traseras de batiente o portón</li><li>Combustible y código de motor</li></ul><p>Las piezas se entregan desmontadas y revisadas, con 3 meses de garantía.</p></field>
         </record>
         <record id="template_motorbike" model="product.template">
             <field name="name">Motocicleta</field>
@@ -178,6 +180,7 @@
             <field name="weight">200</field>
             <!-- GAIA: % estimado de su peso de cada material; lo que falta (vidrio, fluidos, textil...) no se informa -->
             <field name="scrap_material_line_ids" eval="[Command.create({'scrap_material_id': ref('scrap_gaia.material_ferrous'), 'percent': 50}), Command.create({'scrap_material_id': ref('scrap_gaia.material_non_ferrous'), 'percent': 15}), Command.create({'scrap_material_id': ref('scrap_gaia.material_metals'), 'percent': 5}), Command.create({'scrap_material_id': ref('scrap_gaia.material_plastic'), 'percent': 18}), Command.create({'scrap_material_id': ref('scrap_gaia.material_tyres'), 'percent': 6})]"/>
+            <field name="description" type="html"><p><strong>Datos a pedir al cliente:</strong></p><ul><li>Marca, modelo y cilindrada</li><li>Año de matriculación y bastidor</li><li>Color y si quiere los carenados pintados</li><li>Para piezas de motor: número de motor (grabado en el cárter)</li></ul><p>Las piezas se entregan desmontadas y revisadas, con 3 meses de garantía.</p></field>
         </record>
 
         <!-- Plantilla de subproducto: el motor de los vehículos (al desmontarlo, cada uno es un
@@ -196,6 +199,7 @@
             <field name="weight">150</field>
             <!-- GAIA: % estimado de su peso de cada material; lo que falta (vidrio, fluidos, textil...) no se informa -->
             <field name="scrap_material_line_ids" eval="[Command.create({'scrap_material_id': ref('scrap_gaia.material_ferrous'), 'percent': 70}), Command.create({'scrap_material_id': ref('scrap_gaia.material_non_ferrous'), 'percent': 25}), Command.create({'scrap_material_id': ref('scrap_gaia.material_metals'), 'percent': 3}), Command.create({'scrap_material_id': ref('scrap_gaia.material_plastic'), 'percent': 2})]"/>
+            <field name="description" type="html"><p><strong>Datos a pedir al cliente:</strong></p><ul><li>Código de motor (en la placa del bloque o en la ficha técnica)</li><li>Cilindrada y potencia (kW / CV)</li><li>Combustible: gasolina o diésel</li><li>Año de matriculación y bastidor del vehículo</li><li>¿Con o sin accesorios? (turbo, alternador, bomba de inyección)</li></ul><p>Se entrega probado, con 3 meses de garantía.</p></field>
         </record>
 
         <!-- Piezas con datos CAT: se encuentran por su Ref. OEM, Ref. visible o referencias -->
@@ -320,6 +324,7 @@
             <field name="weight">20</field>
             <!-- GAIA: % estimado de su peso de cada material; lo que falta (vidrio, fluidos, textil...) no se informa -->
             <field name="scrap_material_line_ids" eval="[Command.create({'scrap_material_id': ref('scrap_gaia.material_ferrous'), 'percent': 15}), Command.create({'scrap_material_id': ref('scrap_gaia.material_non_ferrous'), 'percent': 85})]"/>
+            <field name="description" type="html"><p><strong>Datos a pedir al cliente:</strong></p><ul><li>Código de motor y bastidor del vehículo</li><li>¿Completa (con árbol de levas y válvulas) o desnuda?</li><li>Medidas del plano de la junta, si la quiere comprobar antes de montarla</li></ul><p>Se entrega con prueba de estanqueidad y planitud, con 3 meses de garantía.</p></field>
         </record>
         <record id="comp_valve" model="product.product">
             <field name="name">Válvula</field>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_partner_view_form_support_touch" model="ir.ui.view">
+        <field name="name">res.partner.form.support_touch</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="support_touch" string="Support" invisible="not is_company"
+                      groups="support_touch.group_support_consultant">
+                    <group>
+                        <group string="Content">
+                            <field name="support_auto_validate"/>
+                        </group>
+                        <group string="Context of the customer">
+                            <field name="support_sector"/>
+                            <field name="support_activity"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

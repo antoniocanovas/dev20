@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_envases" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//td[@name='td_product_name']//div[hasclass('o_product_name_cell')]" position="inside">
+            <div t-if="line.envases_amount_unit and not line.is_envases_line" class="text-muted small o_envases_unit">
+                Packaging:
+                <span t-field="line.envases_amount_unit" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/> / unit
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <p t-if="doc.company_id.l10n_es_envases_rpp_number" class="text-muted small mt-2" name="envases_rpp_number">
+                Nº Registro Productores de Producto (envases): <span t-field="doc.company_id.l10n_es_envases_rpp_number"/>
+            </p>
+        </xpath>
+    </template>
+
+    <template id="report_invoice_document_envases" inherit_id="account.report_invoice_document">
+        <xpath expr="//td[@name='account_invoice_line_name']" position="inside">
+            <div t-if="line.envases_amount_unit and not line.is_envases_line" class="text-muted small o_envases_unit">
+                Packaging:
+                <span t-field="line.envases_amount_unit" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> / unit
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='comment']" position="after">
+            <p t-if="o.company_id.l10n_es_envases_rpp_number and o.move_type in ('out_invoice', 'out_refund')" class="text-muted small" name="envases_rpp_number">
+                Nº Registro Productores de Producto (envases): <span t-field="o.company_id.l10n_es_envases_rpp_number"/>
+            </p>
+        </xpath>
+    </template>
+</odoo>

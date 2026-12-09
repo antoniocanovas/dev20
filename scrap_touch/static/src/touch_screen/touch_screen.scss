@@ -5,6 +5,51 @@
         max-width: 36rem;
     }
 
+    // The mode of the main menu chosen with the arrows of the keyboard (see onModeMenuKeydown)
+    .o_scrap_touch_mode:focus {
+        box-shadow: 0 0 0 0.25rem rgba($primary, 0.5);
+        filter: brightness(1.15);
+    }
+
+    // The tile, item or button chosen with the arrows of the keyboard (see onGridKeydown)
+    .o_scrap_touch_tile:focus, .o_scrap_touch_product:focus, .o_scrap_touch_filters .btn:focus,
+    .o_scrap_touch_new_draft:focus, .o_scrap_touch_new_partner:focus,
+    .o_scrap_touch_location:focus, .o_scrap_touch_extra_product:focus,
+    .o_scrap_touch_part_options .btn:focus, .o_scrap_touch_done .btn:focus,
+    .o_scrap_touch_close_dismantle:focus, .o_scrap_touch_change_location:focus,
+    .o_scrap_touch_confirm_part:focus, .o_scrap_touch_cancel_edit:focus,
+    .o_scrap_touch_parts .btn:focus, .o_scrap_touch_delete_part:focus {
+        border-color: $primary;
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.35);
+    }
+
+    // The function keys of the header, with what they open in small under them
+    .o_scrap_touch_tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.1;
+        padding: 0.25rem 0.5rem;
+        min-width: 3.5rem;
+    }
+
+    .o_scrap_touch_tab_label {
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    // The line of the ticket chosen with the keyboard (F8, see onTicketKeydown)
+    .o_scrap_touch_line_info:focus {
+        outline: 0;
+        border-radius: $border-radius;
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.35);
+    }
+
+    .o_scrap_touch_remove_line:focus {
+        box-shadow: 0 0 0 0.2rem rgba($danger, 0.35);
+    }
+
     .o_scrap_touch_search {
         max-width: 40rem;
     }
@@ -49,8 +94,10 @@
         }
     }
 
+    // Three columns of digits and one of operators
     .o_scrap_touch_numpad {
-        grid-template-columns: repeat(3, 5rem);
+        grid-template-columns: repeat(4, minmax(3.5rem, 5rem));
+        max-width: 100%;
         grid-auto-rows: 4.5rem;
         align-self: flex-start;
 

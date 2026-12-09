@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_mys_bom_fijacion_user,mys.bom.fijacion user,mys.bom.fijacion,base.group_user,r,
+access_mys_bom_fijacion_mrp_manager,mys.bom.fijacion mrp manager,mys.bom.fijacion,mrp.group_mrp_manager,crud,
+access_mys_bom_fijacion_product_manager,mys.bom.fijacion product manager,mys.bom.fijacion,product.group_product_manager,crud,

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="support_menu_root" name="Support" action="support_touch_action"
+              web_icon="support_touch,static/description/icon.png"
+              groups="group_support_consultant" sequence="40"/>
+
+    <menuitem id="support_menu_touch" name="Home" parent="support_menu_root"
+              action="support_touch_action" sequence="1"/>
+
+    <menuitem id="support_menu_content" name="Content" parent="support_menu_root"
+              groups="group_support_consultant" sequence="10"/>
+    <menuitem id="support_menu_topic" name="Topics" parent="support_menu_content" action="support_topic_action" sequence="10"/>
+    <menuitem id="support_menu_card" name="Cards" parent="support_menu_content" action="support_card_action" sequence="20"/>
+    <menuitem id="support_menu_exam" name="Exams" parent="support_menu_content" action="support_exam_action" sequence="30"/>
+    <menuitem id="support_menu_exam_attempt" name="Exam attempts" parent="support_menu_content" action="support_exam_attempt_action" sequence="35"/>
+    <menuitem id="support_menu_video" name="Videos" parent="support_menu_content" action="support_video_action" sequence="40"/>
+    <menuitem id="support_menu_podcast" name="Podcasts" parent="support_menu_content" action="support_podcast_action" sequence="50"/>
+    <menuitem id="support_menu_progress" name="Progress of the users" parent="support_menu_content" action="support_progress_action" sequence="60"/>
+
+    <menuitem id="support_menu_chat" name="Chats" parent="support_menu_root" action="support_chat_action" sequence="20"/>
+    <menuitem id="support_menu_ticket" name="Tickets" parent="support_menu_root" action="support_ticket_action" sequence="30"/>
+
+    <menuitem id="support_menu_config" name="Configuration" parent="support_menu_root"
+              groups="group_support_consultant" sequence="90"/>
+    <menuitem id="support_menu_glossary" name="Glossary" parent="support_menu_config" action="support_glossary_action" sequence="10"/>
+
+</odoo>

@@ -1,0 +1,921 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_es_envases
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 09:18+0000\n"
+"PO-Revision-Date: 2026-12-09 09:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_invoice_document_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_saleorder_document_envases
+msgid "/ unit"
+msgstr "/ ud."
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_type
+msgid ""
+"A packaging type (e.g. \"Small downlight box\") lists the elements of the "
+"packaging, by category, with their kg per unit. Then choose it in each "
+"product, as the ecotasa type."
+msgstr "Un tipo de envase (p. ej. «Caja downlight pequeño») lista los elementos del envase, por categoría, con sus kg por unidad. Después se elige en cada producto, como el tipo de ecotasa."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__active
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__aluminium
+msgid "Aluminium"
+msgstr "Aluminio"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__amount
+msgid "Amount (EUR)"
+msgstr "Importe (EUR)"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_type_line__name
+msgid "Box, bag, pallet wrap, filling... (informative)."
+msgstr "Caja, bolsa, film de palé, relleno... (informativo)."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__calc_type
+msgid "Calculation"
+msgstr "Cálculo"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__category_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Category"
+msgstr "Categoría"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__ceramic
+msgid "Ceramic"
+msgstr "Cerámica"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__code
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__code
+msgid "Code"
+msgstr "Código"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_category__code
+msgid "Code of the SCRAP tariff, e.g. PL-DOM."
+msgstr "Código de la tarifa del SCRAP, p. ej. PL-DOM."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_category__scrap_partner_id
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__scrap_partner_id
+msgid "Collective scheme (Ecoembes, Cartón Circular...)."
+msgstr "Sistema colectivo (Ecoembes, Cartón Circular...)."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__packaging_class__commercial
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Commercial"
+msgstr "Comercial"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_res_company
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__company_currency_id
+msgid "Company currency"
+msgstr "Moneda de la compañía"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__composite
+msgid "Composite / multimaterial"
+msgstr "Compuesto / multimaterial"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: l10n_es_envases
+#: model:ir.module.module,summary:base.module_l10n_es_envases
+msgid ""
+"Contribución a los SCRAP de envases (RD 1055/2022): composición del envase "
+"por producto, líneas diferenciadas en pedidos y facturas y declaración anual"
+msgstr ""
+
+#. module: l10n_es_envases
+#: model:ir.module.module,description:base.module_l10n_es_envases
+msgid ""
+"Contribución de envases (RD 1055/2022, art. 23.5) como líneas de producto en"
+" pedidos y facturas. Ver README.md."
+msgstr ""
+
+#. module: l10n_es_envases
+#: model:product.template,name:l10n_es_envases.product_envases_product_template
+msgid "Contribución envases"
+msgstr "Contribución envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__amount
+msgid "Contribution"
+msgstr "Contribución"
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_category
+msgid "Create the packaging categories of your SCRAP tariffs"
+msgstr "Cree las categorías de envases de las tarifas de su SCRAP"
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_type
+msgid "Create the packaging types of your products"
+msgstr "Cree los tipos de envase de sus productos"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__create_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__create_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__create_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__create_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__create_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__create_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__create_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__create_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__current_rate
+msgid "Current rate"
+msgstr "Tarifa vigente"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__partner_id
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__country_id
+msgid "Delivery country"
+msgstr "País de entrega"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_declaration_line__destination__eu
+msgid "Delivery to the EU"
+msgstr "Entrega en la UE"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__destination
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Destination"
+msgstr "Destino"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_mixin__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_product__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_template__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order__display_name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__packaging_class__domestic
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Domestic"
+msgstr "Doméstico"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_category__packaging_class
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__packaging_class
+msgid ""
+"Domestic: packaging that ends up in households. Commercial: in shops, "
+"offices, hotels, services... Industrial: in factories and warehouses (RD "
+"1055/2022, art. 2)."
+msgstr "Doméstico: envases que acaban en los hogares. Comercial: en comercios, oficinas, hoteles, servicios... Industrial: en fábricas y almacenes (RD 1055/2022, art. 2)."
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid "ENV/2023/000000000"
+msgstr "ENV/2023/000000000"
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_category
+msgid ""
+"Each category (e.g. domestic plastic, commercial paper and cardboard) has "
+"its packaging class, material and rates by date, per kg or per unit."
+msgstr "Cada categoría (p. ej. plástico doméstico, papel y cartón comercial) tiene su clase de envase, material y tarifas por fecha, por kg o por unidad."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__name
+msgid "Element"
+msgstr "Elemento"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__line_ids
+msgid "Elements"
+msgstr "Elementos"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_declaration_line__destination__export
+msgid "Export"
+msgstr "Exportación"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__glass
+msgid "Glass"
+msgstr "Vidrio"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.product_template_search_view_envases
+msgid "Goods without packaging type"
+msgstr "Bienes sin tipo de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_mixin__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_product__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_template__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order__id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__packaging_class__industrial
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Industrial"
+msgstr "Industrial"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__move_id
+msgid "Invoice"
+msgstr "Factura"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__date
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Invoice date"
+msgstr "Fecha de factura"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__move_line_id
+msgid "Invoice line"
+msgstr "Línea de factura"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Invoices"
+msgstr "Facturas"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_declaration
+msgid ""
+"Kg and units of packaging invoiced, by packaging class, material and year, for the annual declaration to\n"
+"                the Registro de Productores de Producto (before 31 March) and to the SCRAP. Refunds subtract; the\n"
+"                packaging sent outside Spain is shown apart."
+msgstr "Kg y unidades de envases facturados, por clase de envase, material y año, para la declaración anual al\n                Registro de Productores de Producto (antes del 31 de marzo) y al SCRAP. Las rectificativas restan; los\n                envases enviados fuera de España se muestran aparte."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__plastic_virgin_weight
+msgid ""
+"Kg of non-recycled plastic (base of the plastic tax, Ley 7/2022), negative "
+"in refunds."
+msgstr "Kg de plástico no reciclado (base del impuesto sobre envases de plástico, Ley 7/2022), negativos en rectificativas."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_type__weight
+msgid "Kg of packaging per unit of product."
+msgstr "Kg de envase por unidad de producto."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__weight
+msgid "Kg of packaging, negative in refunds."
+msgstr "Kg de envase, negativos en rectificativas."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_type_line__weight
+msgid ""
+"Kg of this packaging element per unit of the product (in its unit of "
+"measure). For packaging shared by several units (an outer box of 10), divide"
+" its weight by the units it holds."
+msgstr "Kg de este elemento de envase por unidad del producto (en su unidad de medida). Para envases compartidos por varias unidades (una caja exterior de 10), divida su peso entre las unidades que contiene."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__weight
+msgid "Kg per unit"
+msgstr "Kg por unidad"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__write_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__write_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__write_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__write_uid
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__write_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__write_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__write_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__write_date
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__material
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__material
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__material
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Material"
+msgstr "Material"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__name
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_declaration_line__destination__unknown
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "No country"
+msgstr "Sin país"
+
+#. module: l10n_es_envases
+#: model_terms:ir.actions.act_window,help:l10n_es_envases.action_envases_declaration
+msgid "No packaged products in posted invoices yet"
+msgstr "Aún no hay productos envasados en facturas validadas"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__plastic_virgin_weight
+msgid "Non-recycled plastic kg"
+msgstr "Kg plástico no reciclado"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid ""
+"Number of the company in the Registro de Productores de Producto, packaging "
+"section (RD 1055/2022, art. 15.3). Printed on quotations and invoices; "
+"required to post invoices with packaging contribution."
+msgstr "Número de la compañía en el Registro de Productores de Producto, sección envases (RD 1055/2022, art. 15.3). Se imprime en presupuestos y facturas; obligatorio para validar facturas con contribución de envases."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_res_company__l10n_es_envases_rpp_number
+#: model:ir.model.fields,help:l10n_es_envases.field_res_config_settings__l10n_es_envases_rpp_number
+msgid ""
+"Number of the company in the Registro de Productores de Producto, packaging "
+"section (format ENV/year/number). RD 1055/2022 art. 15.3 requires it on the "
+"invoices: it is printed on quotations and invoices, and a customer invoice "
+"with packaging contribution cannot be posted without it."
+msgstr "Número de la compañía en el Registro de Productores de Producto, sección envases (formato ENV/año/número). El RD 1055/2022 (art. 15.3) exige que figure en las facturas: se imprime en presupuestos y facturas, y sin él no se puede validar una factura de cliente con contribución de envases."
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_invoice_document_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_saleorder_document_envases
+msgid "Nº Registro Productores de Producto (envases):"
+msgstr "Nº Registro Productores de Producto (envases):"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__other
+msgid "Other"
+msgstr "Otros"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Out of Spain"
+msgstr "Fuera de España"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__envases_amount
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__envases_amount
+#: model:ir.ui.menu,name:l10n_es_envases.menu_envases_configuration
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.view_order_form_envases
+msgid "Packaging"
+msgstr "Envases"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid "Packaging (RAP)"
+msgstr "Envases (RAP)"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__envases_amount_unit
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__envases_amount_unit
+msgid "Packaging / unit"
+msgstr "Envases / ud."
+
+#. module: l10n_es_envases
+#: model:ir.actions.act_window,name:l10n_es_envases.action_envases_category
+#: model:ir.ui.menu,name:l10n_es_envases.menu_envases_category
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_list
+msgid "Packaging categories"
+msgstr "Categorías de envases"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_category
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__envases_category_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__category_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__envases_category_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__category_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__envases_category_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_search
+msgid "Packaging category"
+msgstr "Categoría de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__packaging_class
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__packaging_class
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Packaging class"
+msgstr "Clase de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_bank_statement_line__envases_amount_total
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move__envases_amount_total
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order__envases_amount_total
+msgid "Packaging contribution"
+msgstr "Contribución envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__amount
+msgid ""
+"Packaging contribution in EUR at the rate of the invoice, only in the "
+"Spanish market; negative in refunds."
+msgstr "Contribución de envases en EUR a la tarifa de la factura, solo en el mercado español; negativa en rectificativas."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_account_move_line__envases_amount_unit
+#: model:ir.model.fields,help:l10n_es_envases.field_sale_order_line__envases_amount_unit
+msgid "Packaging contribution of each unit of the line."
+msgstr "Contribución de envases de cada unidad de la línea."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_account_move_line__envases_amount
+#: model:ir.model.fields,help:l10n_es_envases.field_sale_order_line__envases_amount
+msgid "Packaging contribution of the line."
+msgstr "Contribución de envases de la línea."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_account_bank_statement_line__envases_amount_total
+#: model:ir.model.fields,help:l10n_es_envases.field_account_move__envases_amount_total
+#: model:ir.model.fields,help:l10n_es_envases.field_sale_order__envases_amount_total
+msgid "Packaging contribution of the product lines of the document."
+msgstr "Contribución de envases de las líneas de producto del documento."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_config_settings__l10n_es_envases_product_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid "Packaging contribution product"
+msgstr "Producto de contribución de envases"
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/envases_mixin.py:0
+msgid "Packaging contribution – %(category)s (%(kind)s)"
+msgstr "Contribución envases – %(category)s (%(kind)s)"
+
+#. module: l10n_es_envases
+#: model:ir.actions.act_window,name:l10n_es_envases.action_envases_declaration
+#: model:ir.ui.menu,name:l10n_es_envases.menu_envases_declaration
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_list
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_pivot
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Packaging declaration"
+msgstr "Declaración de envases"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_declaration_line
+msgid "Packaging declaration line"
+msgstr "Línea de declaración de envases"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_mixin
+msgid "Packaging document"
+msgstr "Documento con envases"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_line_mixin
+msgid "Packaging document line"
+msgstr "Línea de documento con envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__envases_weight
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__weight
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__envases_weight
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__envases_weight
+msgid "Packaging kg"
+msgstr "Kg envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__is_envases_line
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__is_envases_line
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__is_envases_line
+msgid "Packaging line"
+msgstr "Línea de envases"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_form
+msgid ""
+"Packaging of each unit of the products of this type. For packaging shared by several units\n"
+"                        (an outer box of 10), divide its kg and units by the units it holds."
+msgstr "Envase de cada unidad de los productos de este tipo. Para envases compartidos por varias unidades\n                        (una caja exterior de 10), divida sus kg y unidades entre las unidades que contiene."
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_rate
+msgid "Packaging rate"
+msgstr "Tarifa de envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_product_product__envases_type_id
+#: model:ir.model.fields,help:l10n_es_envases.field_product_template__envases_type_id
+msgid ""
+"Packaging that each unit of the product carries (Invoicing > Configuration >"
+" Packaging > Packaging types). A variant may have its own type."
+msgstr "Envase que lleva cada unidad del producto (Facturación > Configuración > Envases > Tipos de envase). Una variante puede tener su propio tipo."
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_type
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__envases_type_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__type_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_product__envases_type_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_template__envases_type_id
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_form
+msgid "Packaging type"
+msgstr "Tipo de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_type_line
+msgid "Packaging type element"
+msgstr "Elemento de tipo de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__envases_type_id
+msgid "Packaging type of the product when it was invoiced."
+msgstr "Tipo de envase del producto cuando se facturó."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_product_product__envases_variant_type_id
+msgid "Packaging type of the variant"
+msgstr "Tipo de envase de la variante"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_product_product__envases_variant_type_id
+msgid "Packaging type of this variant. Empty: the one of the product."
+msgstr "Tipo de envase de esta variante. Vacío: el del producto."
+
+#. module: l10n_es_envases
+#: model:ir.actions.act_window,name:l10n_es_envases.action_envases_type
+#: model:ir.ui.menu,name:l10n_es_envases.menu_envases_type
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_list
+msgid "Packaging types"
+msgstr "Tipos de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_account_move_line__envases_units
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__units
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_line_mixin__envases_units
+#: model:ir.model.fields,field_description:l10n_es_envases.field_sale_order_line__envases_units
+msgid "Packaging units"
+msgstr "Unidades de envase"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_type_line__units
+msgid ""
+"Packaging units of this element per unit of the product (0.1 for an outer "
+"box of 10). Used in per unit categories and in the declaration."
+msgstr "Unidades de este elemento de envase por unidad del producto (0,1 para una caja exterior de 10). Se usa en las categorías por unidad y en la declaración."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__units
+msgid "Packaging units per unit"
+msgstr "Unidades de envase por unidad"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__units
+msgid "Packaging units, negative in refunds."
+msgstr "Unidades de envase, negativas en rectificativas."
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_invoice_document_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.report_saleorder_document_envases
+msgid "Packaging:"
+msgstr "Envases:"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__paper
+msgid "Paper and cardboard"
+msgstr "Papel y cartón"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__calc_type__weight
+msgid "Per kg"
+msgstr "Por kg"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_category__calc_type
+msgid ""
+"Per kg: the rate is € per kg of packaging. Per unit: the rate is € per "
+"packaging unit."
+msgstr "Por kg: la tarifa es € por kg de envase. Por unidad: la tarifa es € por unidad de envase."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__calc_type__unit
+msgid "Per unit"
+msgstr "Por unidad"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_type_line__recycled_pct
+msgid ""
+"Percentage of recycled plastic of this element, for the plastic tax (Ley "
+"7/2022). Only plastic."
+msgstr "Porcentaje de plástico reciclado de este elemento, para el impuesto sobre envases de plástico (Ley 7/2022). Solo plástico."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__plastic
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Plastic"
+msgstr "Plástico"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_product_template
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__product_id
+msgid "Product"
+msgstr "Producto"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_product_product
+msgid "Product Variant"
+msgstr "Variante de producto"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid ""
+"Product of the packaging contribution lines of quotations and invoices. "
+"Instance setting: the same for all the companies."
+msgstr "Producto de las líneas de contribución de envases de presupuestos y facturas. Ajuste de instancia: el mismo para todas las compañías."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_res_config_settings__l10n_es_envases_product_id
+msgid ""
+"Product of the packaging contribution lines. It is an instance setting: the "
+"same for all the companies."
+msgstr "Producto de las líneas de contribución de envases. Es un ajuste de instancia: el mismo para todas las compañías."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__product_count
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_form
+msgid "Products"
+msgstr "Productos"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_company__l10n_es_envases_rpp_number
+#: model:ir.model.fields,field_description:l10n_es_envases.field_res_config_settings__l10n_es_envases_rpp_number
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.res_config_settings_view_form_envases
+msgid "RPP packaging number"
+msgstr "Nº RPP envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__rate_ids
+msgid "Rates"
+msgstr "Tarifas"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.view_move_form_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.view_order_form_envases
+msgid "Recompute packaging"
+msgstr "Recalcular envases"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__recycled_pct
+msgid "Recycled plastic %"
+msgstr "% plástico reciclado"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Refunds"
+msgstr "Rectificativas"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__reusable
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__reusable
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_category_view_search
+msgid "Reusable"
+msgstr "Reutilizable"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_category__reusable
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__reusable
+msgid ""
+"Reusable packaging is declared apart from single-use packaging (annex IV)."
+msgstr "Los envases reutilizables se declaran aparte de los de un solo uso (anexo IV)."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_category__scrap_partner_id
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__scrap_partner_id
+msgid "SCRAP"
+msgstr "SCRAP"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: l10n_es_envases
+#: model:ir.model,name:l10n_es_envases.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Línea de pedido de venta"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type_line__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: l10n_es_envases
+#: model:ir.module.module,shortdesc:base.module_l10n_es_envases
+msgid "Spain - Packaging contribution (RAP envases)"
+msgstr "España - Contribución de envases (RAP envases)"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_declaration_line__destination__es
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Spanish market"
+msgstr "Mercado español"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_declaration_line__destination
+msgid ""
+"Spanish market: put on the market in Spain, with contribution. EU and "
+"export: out of the Spanish market, without contribution."
+msgstr "Mercado español: puesto en el mercado en España, con contribución. UE y exportación: fuera del mercado español, sin contribución."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__steel
+msgid "Steel"
+msgstr "Acero"
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/account_move.py:0
+msgid ""
+"The invoice %(invoice)s has packaged products and the company %(company)s "
+"has no number in the Registro de Productores de Producto (packaging), which "
+"RD 1055/2022 (art. 15.3) requires on its invoices. Set it in Invoicing > "
+"Settings > Packaging."
+msgstr "La factura %(invoice)s tiene productos envasados y la compañía %(company)s no tiene número en el Registro de Productores de Producto (envases), que el RD 1055/2022 (art. 15.3) exige en sus facturas. Indíquelo en Facturación > Ajustes > Envases."
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/envases_category.py:0
+msgid ""
+"The packaging category %(category)s has no rate in force on %(date)s. Add it"
+" in Invoicing > Configuration > Packaging."
+msgstr "La categoría de envase %(category)s no tiene tarifa vigente el %(date)s. Añádala en Facturación > Configuración > Envases."
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/product.py:0
+msgid "The packaging category %(category)s is per kg: set the kg per unit."
+msgstr "La categoría de envase %(category)s es por kg: indique los kg por unidad."
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/product.py:0
+msgid "The packaging weights and units cannot be negative."
+msgstr "Los pesos y unidades de envase no pueden ser negativos."
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/product.py:0
+msgid "The recycled plastic percentage must be between 0 and 100."
+msgstr "El porcentaje de plástico reciclado debe estar entre 0 y 100."
+
+#. module: l10n_es_envases
+#: model:ir.model.constraint,message:l10n_es_envases.constraint_l10n_es_envases_rate_category_date_unique
+msgid "There is already a rate for this category starting on that date."
+msgstr "Ya hay una tarifa para esta categoría que empieza en esa fecha."
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/envases_mixin.py:0
+msgid ""
+"There is no packaging contribution product: choose one in Invoicing > "
+"Settings > Packaging."
+msgstr "No hay producto de contribución de envases: elija uno en Facturación > Ajustes > Envases."
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_type__weight
+msgid "Total kg"
+msgstr "Kg totales"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_declaration_line__move_type
+msgid "Type"
+msgstr "Tipo"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,field_description:l10n_es_envases.field_l10n_es_envases_rate__date_from
+msgid "Valid from"
+msgstr "Válida desde"
+
+#. module: l10n_es_envases
+#: model:ir.model.fields.selection,name:l10n_es_envases.selection__l10n_es_envases_category__material__wood
+msgid "Wood"
+msgstr "Madera"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_declaration_view_search
+msgid "Year"
+msgstr "Año"
+
+#. module: l10n_es_envases
+#: model_terms:ir.ui.view,arch_db:l10n_es_envases.envases_type_view_form
+msgid "e.g. Small downlight box"
+msgstr "p. ej. Caja downlight pequeño"
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/envases_mixin.py:0
+msgid "kg"
+msgstr "kg"
+
+#. module: l10n_es_envases
+#. odoo-python
+#: code:addons/l10n_es_envases/models/envases_mixin.py:0
+msgid "units"
+msgstr "uds."
+
+#. module: l10n_es_envases
+#: model:ir.model.fields,help:l10n_es_envases.field_l10n_es_envases_rate__amount
+msgid "€ per kg or € per unit, depending on the category."
+msgstr "€ por kg o € por unidad, según la categoría."

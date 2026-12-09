@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.mys_bom</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mrp.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='process_operations_setting_container']" position="after">
+                <block title="Rejillas" name="mys_bom_setting_container">
+                    <setting id="mys_bom_attributes" string="Medidas de las rejillas"
+                             help="Atributos de variante que dan el largo y el ancho (en mm) para calcular las listas de materiales">
+                        <div class="row mt-2">
+                            <label for="mys_largo_attribute_id" string="Largo" class="col-lg-3 o_light_label"/>
+                            <field name="mys_largo_attribute_id"/>
+                        </div>
+                        <div class="row">
+                            <label for="mys_ancho_attribute_id" string="Ancho" class="col-lg-3 o_light_label"/>
+                            <field name="mys_ancho_attribute_id"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

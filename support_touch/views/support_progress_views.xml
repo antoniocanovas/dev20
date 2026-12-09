@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="support_progress_view_list" model="ir.ui.view">
+        <field name="name">support.progress.list</field>
+        <field name="model">support.progress</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="write_date" string="Last change"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="res_model"/>
+                <field name="res_id"/>
+                <field name="archived"/>
+                <field name="date_archived" optional="hide"/>
+                <field name="position"/>
+                <field name="duration"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="support_progress_view_search" model="ir.ui.view">
+        <field name="name">support.progress.search</field>
+        <field name="model">support.progress</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="res_model"/>
+                <filter name="archived" string="Archived" domain="[('archived', '=', True)]"/>
+                <filter name="with_position" string="Media started" domain="[('position', '>', 0)]"/>
+                <group>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'res_model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="support_progress_action" model="ir.actions.act_window">
+        <field name="name">Progress of the users</field>
+        <field name="res_model">support.progress</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

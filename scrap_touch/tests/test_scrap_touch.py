@@ -65,6 +65,14 @@ class TestScrapTouch(TransactionCase):
         self.assertNotIn(self.tyres.id, ids, "Not tracked")
         self.assertNotIn(self.other.id, ids, "Not a scrap template")
 
+    def test_numpad_preference(self):
+        """ The keypad of the screen, automatic by default, chosen by each user in their
+        preferences. """
+        self.assertEqual(self.touch.get_screen_data()['numpad'], 'auto')
+        # The user changes it themselves, as in My Profile
+        self.user.with_user(self.user).write({'scrap_touch_numpad': 'hide'})
+        self.assertEqual(self.touch.get_screen_data()['numpad'], 'hide')
+
     def test_search_suppliers(self):
         partners = self.touch.search_partners('Scrap Supp')
         self.assertEqual([partner['id'] for partner in partners], [self.supplier.id])

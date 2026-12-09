@@ -1,6 +1,6 @@
 # Reciclaje de vehículos (CAT) en Odoo 20: estado para retomar
 
-Actualizado: 2026-11-15. Módulos en `dev20`: `scrap_base`, `scrap_touch`, `scrap_crm`, `scrap_repair`, `scrap_gaia` y `scrap_demo` (también `im_riocabo`, ya cerrado). El detalle funcional de cada uno está en su `README.md`; este fichero solo dice dónde estamos.
+Actualizado: 2026-12-03. Módulos en `dev20`: `scrap_base`, `scrap_touch`, `scrap_crm`, `scrap_repair`, `scrap_gaia` y `scrap_demo` (también `im_riocabo`, ya cerrado). El detalle funcional de cada uno está en su `README.md`; este fichero solo dice dónde estamos.
 
 ## Hecho (con tests en verde: 54 tests, incluido el recorrido táctil)
 
@@ -50,6 +50,7 @@ Actualizado: 2026-11-15. Módulos en `dev20`: `scrap_base`, `scrap_touch`, `scra
   - peso y % GAIA de las cinco plantillas, y de los vehículos y motores hechos de ellas, con los valores de la demo (también la plantilla Furgoneta y sus tres furgonetas, donde el usuario había probado otros valores);
   - parámetro del sistema `report.url` = `http://127.0.0.1:8069`, necesario en el Mac para que wkhtmltopdf genere los PDF.
   - Los vehículos que ya estaban en cat20 no tienen la línea *Carrocería / chatarra* (se copia de la plantilla al comprar).
+- **Oportunidad y plantilla (2026-11-15):** `scrap_crm` copia la descripción de la plantilla a *Datos de la pieza* (`scrap_template_description`, primera pestaña, editable) y muestra su imagen como en la ficha del producto. Visto en el navegador. La demo pone una descripción de ejemplo a todas las plantillas (Turismo, Furgoneta, Motocicleta, Motor usado y Culata); en cat20 se puso a mano junto con las dos oportunidades que usan esa plantilla. 84 tests OK.
 - **Vencimientos:** app genérica `deadline_touch` (ver su README), con su demo en `deadline_touch_demo`; `scrap_demo` ya no depende de ella. Todo instalado en cat20.
 
 ## Cómo probar
@@ -62,10 +63,18 @@ PYTHONPATH=<scratchpad>/pylib /Users/acanovas/pycharmprojects/venv312/bin/python
   --stop-after-init --http-port 8079 --gevent-port 8084
 ```
 
-- Último resultado (2026-11-15): **83 tests, 0 fallos**, con todos los módulos `scrap_*` (scrap_gaia 10).
+- Último resultado (2026-12-03): **86 tests, 0 fallos**, con todos los módulos `scrap_*` y la demo (incluye el tour `scrap_touch_keyboard_tour`).
 - El tour necesita `websocket-client`. En la sesión anterior estaba en `PYTHONPATH=<scratchpad>/pylib`; si falta, instalarlo en un directorio temporal y añadirlo a `PYTHONPATH`.
 - Para borrar una base de prueba, antes hay que cortar sus conexiones con `pg_terminate_backend`, porque el servidor del usuario mantiene conexiones del bus.
 - **Traducciones:** se exportan con `odoo-bin i18n export ... -o <m>.pot <m>` y se rellena `i18n/es.po` (había un script `make_es_po.py` en el scratchpad que ya no existirá: rehacerlo o editar el `.po` a mano). Un `-u` no sobrescribe una traducción que ya está en la base.
+
+## Teclado en scrap_touch (mejoras traídas de mercas_touch, dev19)
+
+- **Fase 1 hecha (2026-12-03), sin commit y sin instalar en cat20:** foco en el primer campo de cada pantalla (no en pantalla táctil), inicio con flechas, rejillas y listas con flechas e Intro, filtros y *Nueva compra* con flechas, Intro en los buscadores (elige el único resultado o la matrícula/referencia exacta), coma decimal con el punto del bloque numérico. Además, las listas descartan respuestas atrasadas (`listRequest`), una carrera que ya existía. Detalle en *Criterio* del README de scrap_touch. Para verlo en cat20: `-u scrap_touch` y recargar.
+- **Fase 2 hecha (2026-12-03), sin commit y sin instalar en cat20:** Intro de la matrícula al precio y del precio a *Añadir* (Mayús+Intro atrás), ticket con F8 (filas vehículo/papelera, Supr con confirmación), Ctrl+Intro (*Comprar y recibir*, *Confirmar* pieza), resúmenes con flechas, F7 *Nueva compra* y F8 *Líneas* en la cabecera con el destino bajo cada tecla F. Owl 3 no tiene `this.render()`: `focusAfterRender` solo anota el foco y lo aplica el `onPatched` del cambio de estado siguiente.
+- **Fase 3 hecha (2026-12-03), sin commit y sin instalar en cat20:** opciones de la pieza con flechas (dos por fila), Intro elige y pasa a *Confirmar*; ↓ a *Cambiar*/*Confirmar*; +/− en la cantidad; Intro/↓ en la cantidad del residuo sin opción pasa a las opciones; el foco vuelve a la pieza dejada; piezas o residuos marcados como filas (flechas, Supr con confirmación). En los tours, «press +» se lee como combinación: se lanza el keydown a mano.
+- **Fase 4 hecha (2026-12-03), sin commit y sin instalar en cat20:** campo `scrap_touch_numpad` en el usuario (Automático/Mostrar/Ocultar, `user_writeable=True`, que es como Odoo 20 deja cambiarlo en *Mi perfil*), en preferencias y en la ficha del usuario; calculadora en el teclado numérico (÷ × − + =) y operaciones escritas en el precio y en la cantidad del residuo, calculadas con Intro o al salir. Versión 20.0.1.4.0 (sin migración). Los tours fijan *Mostrar* al usuario de pruebas, porque el Chrome de los tests no es táctil; el de teclado usa *Automático*. 86 tests OK con demo.
+- **Teclado terminado:** las cuatro fases propuestas están hechas. Para verlo en cat20: `-u scrap_touch`, reiniciar el servidor (campo nuevo) y recargar.
 
 ## Pendiente (no empezar sin que lo pida el usuario)
 

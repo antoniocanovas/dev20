@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Clientes del portal: contactos de empresa, no compañías -->
+
+    <!-- Valida el contenido nuevo automáticamente -->
+    <record id="customer_a" model="res.partner">
+        <field name="name">Frutas Levante (demo soporte)</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Murcia</field>
+        <field name="support_auto_validate" eval="True"/>
+        <field name="support_sector">Distribución alimentaria</field>
+        <field name="support_activity">Mayorista de fruta y verdura: compra a agricultores y venta a tiendas y hostelería.</field>
+    </record>
+
+    <!-- El contenido nuevo nace en borrador: lo valida el consultor -->
+    <record id="customer_b" model="res.partner">
+        <field name="name">Talleres Segura (demo soporte)</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Cartagena</field>
+        <field name="support_auto_validate" eval="False"/>
+        <field name="support_sector">Automoción</field>
+        <field name="support_activity">Taller mecánico y venta de recambios.</field>
+    </record>
+
+    <!-- Usuarios de portal de cada cliente (como con "Conceder acceso al portal") -->
+    <record id="contact_client_a" model="res.partner">
+        <field name="name">Lucía Martínez</field>
+        <field name="parent_id" ref="customer_a"/>
+        <field name="email">lucia.martinez@example.com</field>
+    </record>
+
+    <record id="user_client_a" model="res.users">
+        <field name="partner_id" ref="contact_client_a"/>
+        <field name="login">cliente_a</field>
+        <field name="password">soporte</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="contact_client_b" model="res.partner">
+        <field name="name">Javier Ruiz</field>
+        <field name="parent_id" ref="customer_b"/>
+        <field name="email">javier.ruiz@example.com</field>
+    </record>
+
+    <record id="user_client_b" model="res.users">
+        <field name="partner_id" ref="contact_client_b"/>
+        <field name="login">cliente_b</field>
+        <field name="password">soporte</field>
+        <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+    <!-- Consultora de Inforges: usuaria interna -->
+    <record id="user_consultant" model="res.users">
+        <field name="name">Marta Gómez (consultora)</field>
+        <field name="login">consultor</field>
+        <field name="password">soporte</field>
+        <field name="group_ids" eval="[Command.set([ref('support_touch.group_support_consultant')])]"/>
+    </record>
+
+</odoo>

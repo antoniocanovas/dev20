@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Cliente Talleres Segura: no valida automáticamente, su contenido está en borrador para validarlo -->
+
+    <record id="b_card_1" model="support.card">
+        <field name="name">¿Cómo se hace un presupuesto de reparación?</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="sequence">10</field>
+        <field name="question" type="html"><p>Un cliente pide precio para cambiar las pastillas de freno. ¿Cómo le preparas el presupuesto?</p></field>
+        <field name="answer" type="html"><p>Ventas &gt; Nuevo: elige el cliente, añade el recambio y la mano de obra y pulsa <b>Enviar</b>.</p></field>
+    </record>
+
+    <record id="b_card_2" model="support.card">
+        <field name="name">¿Cómo se pide un recambio al proveedor?</field>
+        <field name="topic_id" ref="support_touch.topic_purchase"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="sequence">20</field>
+        <field name="question" type="html"><p>Te falta un filtro de aceite. ¿Cómo lo pides?</p></field>
+        <field name="answer" type="html"><p>Compras &gt; Nuevo: elige el proveedor, añade el producto y pulsa <b>Confirmar pedido</b>.</p></field>
+    </record>
+
+    <record id="b_card_3" model="support.card">
+        <field name="name">¿Cómo se registra un cobro?</field>
+        <field name="topic_id" ref="support_touch.topic_accounting"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="sequence">30</field>
+        <field name="question" type="html"><p>El cliente paga la factura con tarjeta. ¿Cómo lo anotas?</p></field>
+        <field name="answer" type="html"><p>Abre la factura y pulsa <b>Registrar pago</b>; elige el diario de tarjeta.</p></field>
+    </record>
+
+    <record id="b_exam_1" model="support.exam">
+        <field name="name">Compras de recambios</field>
+        <field name="topic_id" ref="support_touch.topic_purchase"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="description">Cinco preguntas sobre pedidos de compra y recepciones.</field>
+        <field name="question_ids" eval="[
+            Command.create({'sequence': 1, 'name': '¿Qué botón envía el pedido de compra al proveedor?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Enviar por correo electrónico', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Validar', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Facturar', 'is_correct': False})]}),
+            Command.create({'sequence': 2, 'name': '¿Qué pasa al confirmar un pedido de compra de productos almacenables?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Se crea una recepción', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Se paga al proveedor', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Se crea una venta', 'is_correct': False})]}),
+            Command.create({'sequence': 3, 'name': '¿Dónde se registra que ha llegado el recambio?', 'option_ids': [Command.create({'sequence': 1, 'name': 'En la recepción, con Validar', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'En la factura', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'En el contacto', 'is_correct': False})]}),
+            Command.create({'sequence': 4, 'name': '¿Qué datos lleva una línea de compra? (varias)', 'option_ids': [Command.create({'sequence': 1, 'name': 'Producto', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Cantidad', 'is_correct': True}), Command.create({'sequence': 3, 'name': 'Color del vehículo', 'is_correct': False})]}),
+            Command.create({'sequence': 5, 'name': '¿Se puede facturar antes de recibir?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Depende de la política de control de facturas del producto', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Nunca', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Siempre', 'is_correct': False})]}),
+        ]"/>
+    </record>
+
+    <record id="b_video_1" model="support.video">
+        <field name="name">Pedido de compra de recambios</field>
+        <field name="topic_id" ref="support_touch.topic_purchase"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="sequence">10</field>
+        <field name="url">https://www.youtube.com/results?search_query=odoo+pedido+de+compra</field>
+        <field name="description">Cómo pedir recambios al proveedor.</field>
+    </record>
+
+    <record id="b_video_2" model="support.video">
+        <field name="name">Registrar un pago</field>
+        <field name="topic_id" ref="support_touch.topic_accounting"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="sequence">20</field>
+        <field name="url">https://www.youtube.com/results?search_query=odoo+registrar+pago+factura</field>
+        <field name="description">Cobro de una factura de cliente.</field>
+    </record>
+
+    <record id="b_podcast_1" model="support.podcast">
+        <field name="name">Facturación sin errores</field>
+        <field name="topic_id" ref="support_touch.topic_accounting"/>
+        <field name="partner_id" ref="customer_b"/>
+        <field name="state">draft</field>
+        <field name="url">https://example.com/podcast/facturacion.mp3</field>
+        <field name="description">Consejos para facturar reparaciones y recambios.</field>
+    </record>
+
+    <record id="b_glossary_1" model="support.glossary">
+        <field name="term">OR</field>
+        <field name="meaning">Orden de reparación: el trabajo que se hace en un vehículo.</field>
+        <field name="partner_id" ref="customer_b"/>
+    </record>
+
+    <record id="b_glossary_2" model="support.glossary">
+        <field name="term">Recambio</field>
+        <field name="meaning">Pieza que se sustituye en una reparación; en Odoo, un producto almacenable.</field>
+        <field name="partner_id" ref="customer_b"/>
+    </record>
+
+    <record id="b_chat_1" model="support.chat">
+        <field name="name">Factura rectificativa</field>
+        <field name="user_id" ref="user_client_b"/>
+        <field name="topic_id" ref="support_touch.topic_accounting"/>
+        <field name="message_ids" eval="[
+            Command.create({'role': 'user', 'body': '¿Cómo hago una factura rectificativa?', 'date': (DateTime.now() - timedelta(minutes=60)).strftime('%Y-%m-%d %H:%M:%S')}),
+            Command.create({'role': 'system', 'body': 'Chat en preparación: esta respuesta es un marcador de posición.', 'date': (DateTime.now() - timedelta(minutes=59)).strftime('%Y-%m-%d %H:%M:%S')}),
+        ]"/>
+    </record>
+
+    <record id="b_ticket_1" model="support.ticket">
+        <field name="name">La factura no sale con el IVA correcto</field>
+        <field name="user_id" ref="user_client_b"/>
+        <field name="topic_id" ref="support_touch.topic_accounting"/>
+        <field name="state">new</field>
+        <field name="description" type="html"><p>En las facturas de recambios aparece el IVA reducido.</p></field>
+    </record>
+
+    <record id="b_ticket_2" model="support.ticket">
+        <field name="name">Proveedor duplicado</field>
+        <field name="user_id" ref="user_client_b"/>
+        <field name="topic_id" ref="support_touch.topic_purchase"/>
+        <field name="state">closed</field>
+        <field name="consultant_id" ref="user_consultant"/>
+        <field name="description" type="html"><p>El proveedor Recambios Murcia aparece dos veces.</p></field>
+    </record>
+
+</odoo>

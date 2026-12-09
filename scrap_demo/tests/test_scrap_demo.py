@@ -142,6 +142,10 @@ class TestScrapDemo(TransactionCase):
         engine = leads.filtered(lambda lead: lead.name == 'Motor 1.5 dCi para Clio IV')
         self.assertEqual((engine.market_value, engine.quotation_value), (950.0, 780.0))
         self.assertEqual(engine.scrap_template_id, self.env.ref('scrap_demo.template_engine'))
+        # What to ask the customer, from the description of the template
+        self.assertIn('Código de motor', engine.scrap_template_description)
+        for xmlid in ('template_car', 'template_van', 'template_motorbike', 'template_engine', 'comp_cylinder_head'):
+            self.assertIn('Datos a pedir al cliente', self.env.ref(f'scrap_demo.{xmlid}').description, xmlid)
         self.assertEqual(engine.display_name, f"TL01 {engine.name}", "With the reference of the customer")
         self.assertEqual(engine.partner_tag_ids, self.env.ref('scrap_demo.partner_tag_workshop'))
         self.assertEqual(len(engine.task_ids), 2)

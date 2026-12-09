@@ -6,7 +6,7 @@ from PIL import Image
 
 from odoo import Command
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -136,3 +136,37 @@ class TestScrapCrmAvailable(TransactionCase):
         self.assertEqual(tile['image_count'], 3)
         with self.assertRaises(ValidationError):
             self.Available.get_product_images(False)
+
+    def test_template_details(self):
+        """ The description of the scrap template, copied to the opportunity to complete it, and
+        its image, shown in its form. """
+        head = self.env['product.template'].create({
+            'name': 'CRM Head', 'is_template': True, 'scrap_unbuild_type': 'subproduct',
+            'description': '<p>Ask: number of valves</p>',
+            'image_1920': self._image('blue'),
+        })
+        lead = self.env['crm.lead'].create({
+            'name': 'CRM Head asked', 'type': 'opportunity', 'brand_id': self.brand.id,
+            'scrap_template_id': head.id,
+        })
+        self.assertIn('number of valves', lead.scrap_template_description)
+        self.assertTrue(lead.scrap_template_image)
+        self.assertTrue(lead.scrap_template_image_1024, "Shown big beside the details")
+        # Completed with what the customer says: the template doesn't change
+        lead.scrap_template_description = '<p>Ask: number of valves</p><p>16 valves</p>'
+        self.assertNotIn('16 valves', head.description)
+        # Without template, what was written is kept; another template, its description
+        lead.scrap_template_id = False
+        self.assertIn('16 valves', lead.scrap_template_description)
+        self.assertFalse(lead.scrap_template_image)
+        lead.scrap_template_id = head
+        self.assertNotIn('16 valves', lead.scrap_template_description)
+
+        # In the form, as soon as the template is chosen
+        with Form(self.env['crm.lead'].with_context(default_type='opportunity')) as form:
+            form.name = 'CRM Form'
+            form.brand_id = self.brand
+            form.scrap_template_id = head
+            self.assertIn('number of valves', form.scrap_template_description)
+            form.scrap_template_description = '<p>8 valves</p>'
+        self.assertIn('8 valves', form.record.scrap_template_description)

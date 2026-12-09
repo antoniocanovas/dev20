@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="envases_category_view_list" model="ir.ui.view">
+        <field name="name">l10n_es_envases.category.list</field>
+        <field name="model">l10n_es_envases.category</field>
+        <field name="arch" type="xml">
+            <list string="Packaging categories">
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="packaging_class"/>
+                <field name="material"/>
+                <field name="reusable" optional="show"/>
+                <field name="calc_type"/>
+                <field name="current_rate"/>
+                <field name="scrap_partner_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="envases_category_view_form" model="ir.ui.view">
+        <field name="name">l10n_es_envases.category.form</field>
+        <field name="model">l10n_es_envases.category</field>
+        <field name="arch" type="xml">
+            <form string="Packaging category">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="scrap_partner_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="packaging_class"/>
+                            <field name="material"/>
+                            <field name="reusable"/>
+                            <field name="calc_type"/>
+                            <field name="current_rate"/>
+                        </group>
+                    </group>
+                    <field name="rate_ids">
+                        <list editable="bottom">
+                            <field name="date_from"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="envases_category_view_search" model="ir.ui.view">
+        <field name="name">l10n_es_envases.category.search</field>
+        <field name="model">l10n_es_envases.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="scrap_partner_id"/>
+                <filter name="domestic" string="Domestic" domain="[('packaging_class', '=', 'domestic')]"/>
+                <filter name="commercial" string="Commercial" domain="[('packaging_class', '=', 'commercial')]"/>
+                <filter name="industrial" string="Industrial" domain="[('packaging_class', '=', 'industrial')]"/>
+                <separator/>
+                <filter name="reusable" string="Reusable" domain="[('reusable', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_class" string="Packaging class" context="{'group_by': 'packaging_class'}"/>
+                <filter name="group_material" string="Material" context="{'group_by': 'material'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_envases_category" model="ir.actions.act_window">
+        <field name="name">Packaging categories</field>
+        <field name="res_model">l10n_es_envases.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the packaging categories of your SCRAP tariffs</p>
+            <p>Each category (e.g. domestic plastic, commercial paper and cardboard) has its packaging class, material and rates by date, per kg or per unit.</p>
+        </field>
+    </record>
+</odoo>

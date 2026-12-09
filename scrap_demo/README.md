@@ -12,7 +12,7 @@ Carga datos de ejemplo para probar `scrap_base`, `scrap_touch` y `scrap_crm`. De
 - **Aceite para reciclar** (categoría *Residuos*, en litros), puesto como producto de desecho de la compañía: lo ofrece la descontaminación de la pantalla táctil.
 - **Plantillas desguace**, almacenables y por número de serie, que ni se compran ni se venden (solo se copian para cada vehículo). Salen en la pantalla táctil:
   - *Turismo*, *Furgoneta* y *Motocicleta*, de tipo *Vehículo o Parte para desguace*.
-  - *Motor usado*, de tipo *Subproducto*: el motor de todas las listas de despiece de vehículos y el motor que se compra para despiezarlo.
+  - *Motor usado*, de tipo *Subproducto*: el motor de todas las listas de despiece de vehículos y el motor que se compra para despiezarlo. Su **descripción** lista lo que hay que preguntar al cliente (código de motor, cilindrada, combustible...), y la oportunidad *Motor 1.5 dCi para Clio IV* la recibe en *Datos de la pieza* (`scrap_crm`). Las demás plantillas (*Turismo*, *Furgoneta*, *Motocicleta* y *Culata*) también traen una descripción de ejemplo con lo que hay que preguntar en cada caso.
   - *Culata*, de tipo *Subproducto*: componente del motor que también se despieza, para probar el segundo nivel (vehículo → motor → culata).
 - **Listas de materiales de despiece**, con los centros de trabajo *Zona de descontaminación* y *Zona de despiece*:
   - *Despiece turismo* (plantilla Turismo): operación *Descontaminar* (batería y depósito de combustible) y *Desmontar piezas* (motor, 4 ruedas, volante, 2 puertas delanteras, 2 asientos delanteros y *Carrocería / chatarra*).

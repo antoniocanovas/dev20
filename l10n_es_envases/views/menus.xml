@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_envases_configuration" name="Packaging" parent="account.menu_finance_configuration"
+              sequence="61" groups="account.group_account_manager"/>
+    <menuitem id="menu_envases_type" action="action_envases_type" parent="menu_envases_configuration" sequence="5"/>
+    <menuitem id="menu_envases_category" action="action_envases_category" parent="menu_envases_configuration" sequence="10"/>
+    <menuitem id="menu_envases_declaration" name="Packaging declaration" action="action_envases_declaration"
+              parent="account.menu_finance_reports" sequence="91"/>
+</odoo>

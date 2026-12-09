@@ -1,6 +1,6 @@
 {
     'name': 'Scrap Touch',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'summary': "Pantalla táctil para el reciclaje de vehículos: entrada para desguace",
     'author': 'Antonio Cánovas',
     'license': 'LGPL-3',

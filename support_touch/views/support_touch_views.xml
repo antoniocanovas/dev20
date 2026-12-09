@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="support_touch_action" model="ir.actions.client">
+        <field name="name">Self-training</field>
+        <field name="tag">support_touch.screen</field>
+        <!-- Also the start of the Odoo app installed on a phone or a tablet -->
+        <field name="path">soporte</field>
+    </record>
+
+</odoo>

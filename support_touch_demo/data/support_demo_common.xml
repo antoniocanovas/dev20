@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Contenido común a todos los clientes (sin cliente) -->
+    <record id="common_card_1" model="support.card">
+        <field name="name">¿Cómo se busca un documento?</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="state">validated</field>
+        <field name="sequence">1</field>
+        <field name="question" type="html"><p>Quieres encontrar un pedido por el nombre del cliente. ¿Cómo lo buscas?</p></field>
+        <field name="answer" type="html"><p>Escribe el nombre en el <b>buscador</b> de la lista y elige <i>Buscar Cliente por</i>; puedes combinarlo con los filtros.</p></field>
+    </record>
+
+</odoo>

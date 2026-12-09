@@ -384,12 +384,6 @@ msgstr "Cambiar"
 #. module: scrap_touch
 #. odoo-javascript
 #: code:addons/scrap_touch/static/src/touch_screen/touch_screen.xml:0
-msgid "Change the line"
-msgstr "Modificar la línea"
-
-#. module: scrap_touch
-#. odoo-javascript
-#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.xml:0
 msgid "Chassis"
 msgstr "Bastidor"
 
@@ -1525,3 +1519,85 @@ msgstr "Elimina primero las piezas a desechar para un mejor reparto de costes."
 #: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
 msgid "The cost shares of the bill of materials add up to %s%%: they must add up to 100%% to dismantle."
 msgstr "El reparto del coste de la lista de materiales suma %s %%: debe sumar 100 %% para poder desguazar."
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
+msgid "%s results: keep typing until only one is left."
+msgstr "%s resultados: sigue escribiendo hasta que quede uno."
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Entry"
+msgstr "Entrada"
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Decontam."
+msgstr "Descontam."
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Lines"
+msgstr "Líneas"
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Lines of the purchase"
+msgstr "Líneas de la compra"
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Change the line (Enter); Delete removes it"
+msgstr "Modificar la línea (Intro); Supr la quita"
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Remove the line"
+msgstr "Quitar la línea"
+
+#. module: scrap_touch
+#. odoo-javascript
+#: code:addons/scrap_touch/static/src/touch_screen/touch_screen.js:0
+msgid "%s will be removed from the purchase."
+msgstr "%s se quitará de la compra."
+
+#. module: scrap_touch
+#: model:ir.model.fields,field_description:scrap_touch.field_res_users__scrap_touch_numpad
+msgid "CAT Screen Keypad"
+msgstr "Teclado numérico de la pantalla CAT"
+
+#. module: scrap_touch
+#: model:ir.model.fields,help:scrap_touch.field_res_users__scrap_touch_numpad
+msgid ""
+"Keypad and calculator on the CAT screen. Automatic: shown on a touch screen, "
+"hidden with a mouse and a keyboard."
+msgstr ""
+"Teclado numérico y calculadora en la pantalla CAT. Automático: se muestra en "
+"una pantalla táctil y se oculta con ratón y teclado."
+
+#. module: scrap_touch
+#: model:ir.model.fields.selection,name:scrap_touch.selection__res_users__scrap_touch_numpad__auto
+msgid "Automatic"
+msgstr "Automático"
+
+#. module: scrap_touch
+#: model:ir.model.fields.selection,name:scrap_touch.selection__res_users__scrap_touch_numpad__show
+msgid "Show"
+msgstr "Mostrar"
+
+#. module: scrap_touch
+#: model:ir.model.fields.selection,name:scrap_touch.selection__res_users__scrap_touch_numpad__hide
+msgid "Hide"
+msgstr "Ocultar"
+
+#. module: scrap_touch
+#: model:ir.model,name:scrap_touch.model_res_users
+msgid "User"
+msgstr "Usuario"

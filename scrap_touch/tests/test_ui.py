@@ -20,6 +20,9 @@ class TestScrapTouchUi(HttpCase):
             cls.env, login='scrap_tour', name='Scrap Tour',
             groups='base.group_partner_manager,purchase.group_purchase_user,stock.group_stock_user,stock.group_production_lot',
         )
+        # The tours tap the keypad: shown, although the browser of the tests isn't a touch screen
+        cls.user.scrap_touch_numpad = 'show'
+
 
     def test_scrap_entry(self):
         self.start_tour('/odoo/scrap-touch', 'scrap_touch_entry_tour', login='scrap_tour')
@@ -50,6 +53,47 @@ class TestScrapTouchUi(HttpCase):
         self.assertEqual(order.unbuild_type, 'refurbish')
         self.assertEqual(order.state, 'purchase')
         self.assertEqual(order.picking_ids.state, 'done')
+
+    def test_keyboard(self):
+        """ The focus on the first field of each screen, the arrows and Enter. """
+        # Automatic: without the keypad, as the browser of the tests isn't a touch screen
+        self.user.scrap_touch_numpad = 'auto'
+
+        self.env.company.scrap_waste_product_ids = self.env['product.product'].create({
+            'name': 'Tour Keyboard Oil', 'type': 'consu', 'is_storable': True,
+        })
+        # A vehicle received, to decontaminate (with the demo data the receipt may not set its
+        # discharge date, as in test_cat)
+        self.env['scrap.touch'].purchase_entry({
+            'uuid': str(uuid.uuid4()), 'partner_id': self.supplier.id, 'unbuild_type': 'main',
+            'lines': [{'product_id': self.vehicle.id, 'lot_name': 'TOURKB1', 'price_unit': 100.0}],
+        }, True)
+        vehicle = self.env['product.template'].search([('scrap_lot_name', '=', 'TOURKB1')])
+        vehicle.discharge_date = fields.Date.context_today(vehicle)
+        # A vehicle decontaminated, to dismantle: its bill of materials, of a wheel
+        self.env['scrap.touch'].purchase_entry({
+            'uuid': str(uuid.uuid4()), 'partner_id': self.supplier.id, 'unbuild_type': 'main',
+            'lines': [{'product_id': self.vehicle.id, 'lot_name': 'TOURKB2', 'price_unit': 100.0}],
+        }, True)
+        dismantle = self.env['product.template'].search([('scrap_lot_name', '=', 'TOURKB2')])
+        today = fields.Date.context_today(dismantle)
+        dismantle.write({'discharge_date': today, 'decontamination_date': today})
+        wheel = self.env['product.product'].create({'name': 'Tour KB Wheel', 'type': 'consu', 'is_storable': True})
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': dismantle.id,
+            'bom_line_ids': [fields.Command.create({'product_id': wheel.id, 'product_qty': 2, 'scrap_cost_share': 100})],
+        })
+        self.start_tour('/odoo/scrap-touch', 'scrap_touch_keyboard_tour', login='scrap_tour')
+        self.assertFalse(vehicle.scrap_dismantle_line_ids, "The waste marked, then deleted")
+        part = dismantle.scrap_dismantle_line_ids
+        self.assertEqual((part.product_id, part.quantity, part.result, part.condition),
+                         (wheel, 2, 'dismantled', 'functional'))
+        self.assertEqual(dismantle.scrap_date, today, "Nothing left: dismantled")
+        order = self.env['purchase.order'].search([('order_line.scrap_lot_name', '=', '1111AAA')])
+        self.assertEqual(order.state, 'purchase')
+        self.assertEqual(order.partner_id, self.supplier)
+        self.assertEqual(order.order_line.mapped('price_unit'), [120.0], "The second line removed, the first one changed")
+        self.assertTrue(all(picking.state == 'done' for picking in order.picking_ids), "Purchased and received with Ctrl+Enter")
 
     def test_cat(self):
         """ Decontamination, dismantling and vehicles. """

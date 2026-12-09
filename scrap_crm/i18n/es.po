@@ -493,3 +493,35 @@ msgstr "No hay fotos."
 #: code:addons/scrap_crm/static/src/available/available.xml:0
 msgid "New tab"
 msgstr "Pestaña nueva"
+
+#. module: scrap_crm
+#: model_terms:ir.ui.view,arch_db:scrap_crm.crm_lead_scrap_inh
+msgid "Details of the part and what to ask the customer..."
+msgstr "Datos de la pieza y qué preguntar al cliente..."
+
+#. module: scrap_crm
+#: model:ir.model.fields,field_description:scrap_crm.field_crm_lead__scrap_template_description
+#: model_terms:ir.ui.view,arch_db:scrap_crm.crm_lead_scrap_inh
+msgid "Part Details"
+msgstr "Datos de la pieza"
+
+#. module: scrap_crm
+#: model:ir.model.fields,field_description:scrap_crm.field_crm_lead__scrap_template_image
+msgid "Template Image"
+msgstr "Imagen de la plantilla"
+
+#. module: scrap_crm
+#: model:ir.model.fields,field_description:scrap_crm.field_crm_lead__scrap_template_image_1024
+msgid "Template Image 1024"
+msgstr "Imagen de la plantilla 1024"
+
+#. module: scrap_crm
+#: model:ir.model.fields,help:scrap_crm.field_crm_lead__scrap_template_description
+msgid ""
+"The description of the scrap template (the details of the part and what to "
+"ask the customer), copied when it is chosen, to complete with what the "
+"customer says."
+msgstr ""
+"La descripción de la plantilla desguace (los datos de la pieza y qué "
+"preguntar al cliente), copiada al elegirla, para completar con lo que dice "
+"el cliente."

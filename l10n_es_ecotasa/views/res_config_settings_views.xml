@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ecotasa" model="ir.ui.view">
+        <field name="name">res.config.settings.form.ecotasa</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='default_taxes_setting_container']" position="after">
+                <block title="Ecotasa (RAEE)" name="l10n_es_ecotasa_setting_container">
+                    <setting id="l10n_es_ecotasa_product" string="Ecotasa product"
+                             help="Product of the ecotasa lines of quotations and invoices. Instance setting: the same for all the companies.">
+                        <field name="l10n_es_ecotasa_product_id"/>
+                    </setting>
+                    <setting id="l10n_es_ecotasa_rii_aee" string="RII-AEE number" company_dependent="1"
+                             help="Number of the company in the register of producers of electrical and electronic equipment (RD 110/2015, art. 9). Printed on quotations and invoices; required to post invoices with WEEE delivered in Spain.">
+                        <field name="l10n_es_ecotasa_rii_aee"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

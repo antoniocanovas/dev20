@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="support_touch.TouchScreen">
+        <div t-attf-class="o_support_touch d-flex flex-column bg-body {{ this.isPortal ? 'o_support_touch_portal border rounded' : 'o_action h-100' }}">
+            <div class="o_support_touch_header d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+                <button t-if="this.state.section" class="btn btn-light btn-lg o_support_touch_back" title="Back (Esc)"
+                        aria-label="Back" t-att-disabled="this.state.sending" t-on-click="this.onBack">
+                    <i class="oi fs-2" data-icon="arrow_back"/>
+                </button>
+                <a t-elif="!this.isPortal" href="#" title="Odoo" aria-label="Odoo" class="oi fs-2 mx-2 text-body o_support_touch_odoo_home"
+                   data-icon="apps" t-on-click.prevent="this.onOdooHome"/>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fs-4 fw-bold text-truncate">
+                        <t t-if="this.state.section"><t t-out="this.currentSection.name"/></t>
+                        <t t-else="">Self-training</t>
+                        <t t-if="this.state.detail"> · <span class="o_support_touch_detail_name" t-out="this.state.detail.name"/></t>
+                    </div>
+                    <div t-if="!this.state.section" class="small text-muted text-truncate o_support_touch_customer" t-out="this.state.data.customer"/>
+                </div>
+                <a t-if="this.canInstall()" href="#" role="button"
+                   title="Install the app on this device" aria-label="Install the app on this device"
+                   class="btn btn-secondary btn-lg d-flex align-items-center oi o_support_touch_pwa_install"
+                   data-icon="download" t-on-click.prevent="this.onInstall"/>
+            </div>
+            <!-- The topics, on every screen but an element opened -->
+            <div t-if="!this.state.detail and !this.state.ticket and this.state.data.topics.length"
+                 class="d-flex gap-2 px-3 py-2 border-bottom overflow-auto o_support_touch_topics">
+                <button t-attf-class="btn text-nowrap o_support_touch_topic_all {{ !this.state.topicId ? 'btn-primary' : 'btn-outline-secondary' }}"
+                        t-on-click="() => this.onTopic(false)">All</button>
+                <button t-foreach="this.state.data.topics" t-as="topic" t-key="topic.id"
+                        t-attf-class="btn text-nowrap o_support_touch_topic {{ topic.id === this.state.topicId ? 'btn-primary' : 'btn-outline-secondary' }}"
+                        t-on-click="() => this.onTopic(topic.id)" t-out="topic.name"/>
+            </div>
+            <div class="flex-grow-1 overflow-auto p-3 o_support_touch_body">
+                <t t-if="!this.state.section" t-call="support_touch.TouchScreenHome"/>
+                <t t-elif="this.state.ticket" t-call="support_touch.TouchScreenTicketNew"/>
+                <t t-elif="this.state.detail" t-call="support_touch.TouchScreenDetail"/>
+                <t t-else="" t-call="support_touch.TouchScreenList"/>
+            </div>
+        </div>
+    </t>
+
+    <!-- Home: one big tile per section, then the elements opened lately -->
+    <t t-name="support_touch.TouchScreenHome">
+        <div class="o_support_touch_tiles mb-4">
+            <button t-foreach="this.sections" t-as="section" t-key="section.key"
+                    t-attf-class="btn btn-primary d-flex flex-column align-items-center justify-content-center gap-2 p-3 o_support_touch_tile o_support_touch_tile_{{ section.key }}"
+                    t-on-click="() => this.openSection(section.key)">
+                <i class="oi o_support_touch_tile_icon" t-att-data-icon="section.icon"/>
+                <span class="fs-4 fw-bold" t-out="section.name"/>
+                <span class="small d-none d-sm-block" t-out="section.help"/>
+            </button>
+        </div>
+        <t t-call="support_touch.TouchScreenRecent"/>
+    </t>
+
+    <t t-name="support_touch.TouchScreenRecent">
+        <div t-if="this.state.recent.length" class="o_support_touch_recent">
+            <h5 class="d-flex align-items-center gap-2"><i class="oi" data-icon="history"/> Recent</h5>
+            <div class="list-group">
+                <button t-foreach="this.state.recent" t-as="recent" t-key="recent.id"
+                        class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 o_support_touch_recent_item"
+                        t-on-click="() => this.onRecent(recent)">
+                    <i class="oi fs-3 text-primary" t-att-data-icon="this.sectionOf(recent.section).icon"/>
+                    <span class="d-flex flex-column min-w-0 me-auto">
+                        <span class="fw-bold text-truncate" t-out="recent.name"/>
+                        <span class="small text-muted">
+                            <t t-out="this.sectionOf(recent.section).name"/> · <t t-out="this.formatDate(recent.date)"/>
+                        </span>
+                    </span>
+                    <span class="small text-primary text-nowrap">Resume</span>
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <!-- The elements of a section -->
+    <t t-name="support_touch.TouchScreenList">
+        <div t-if="this.state.section === 'chats'" class="alert alert-warning o_support_touch_ai_warning">This is AI and I can be wrong.</div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <!-- In progress or archived by the user -->
+            <div t-if="this.hasProgress" class="btn-group o_support_touch_list_filter" role="group">
+                <button t-attf-class="btn btn-lg o_support_touch_in_progress {{ !this.state.archived ? 'btn-secondary' : 'btn-outline-secondary' }}"
+                        t-on-click="() => this.onListFilter(false)">In progress</button>
+                <button t-attf-class="btn btn-lg o_support_touch_archived {{ this.state.archived ? 'btn-secondary' : 'btn-outline-secondary' }}"
+                        t-on-click="() => this.onListFilter(true)">Archived items</button>
+            </div>
+            <button t-if="this.state.section === 'chats' and !this.state.archived" class="btn btn-primary btn-lg o_support_touch_new_chat" t-on-click="this.onNewChat">
+                <i class="oi" data-icon="add"/> New conversation
+            </button>
+            <button t-if="this.state.section === 'tickets'" class="btn btn-primary btn-lg o_support_touch_new_ticket" t-on-click="this.onNewTicket">
+                <i class="oi" data-icon="add"/> New ticket
+            </button>
+        </div>
+        <div t-if="!this.state.loading and !this.state.items.length" class="alert alert-info o_support_touch_empty">
+            <t t-if="this.state.archived">You have archived nothing here.</t>
+            <t t-elif="this.state.section === 'chats'">You have no conversations yet.</t>
+            <t t-elif="this.state.section === 'tickets'">You have no tickets.</t>
+            <t t-elif="this.state.topicId">There is no content for this topic yet.</t>
+            <t t-else="">There is no content here yet.</t>
+        </div>
+        <div class="o_support_touch_grid mb-4">
+            <button t-foreach="this.state.items" t-as="item" t-key="item.id"
+                    t-attf-class="btn btn-outline-secondary text-start d-flex flex-column gap-1 p-3 o_support_touch_item o_support_touch_item_{{ this.state.section }}"
+                    t-on-click="() => this.openItem(this.state.section, item.id)">
+                <span class="d-flex align-items-start gap-2 w-100">
+                    <i class="oi fs-3 text-primary" t-att-data-icon="this.currentSection.icon"/>
+                    <span class="fs-5 fw-bold me-auto o_support_touch_item_name" t-out="item.name"/>
+                    <span t-if="item.state === 'draft'" class="badge text-bg-warning flex-shrink-0 o_support_touch_draft">Draft</span>
+                    <span t-if="item.state_name" t-attf-class="badge flex-shrink-0 {{ this.ticketClass(item.state) }}" t-out="item.state_name"/>
+                </span>
+                <span t-if="item.topic or item.customer" class="small text-muted">
+                    <t t-out="item.topic"/><t t-if="item.topic and item.customer"> · </t>
+                    <span t-if="item.customer" class="o_support_touch_item_customer" t-out="item.customer"/>
+                </span>
+                <span t-if="item.description" class="small o_support_touch_item_description" t-out="item.description"/>
+                <span t-if="this.state.section === 'exams'" class="small o_support_touch_exam_summary" t-out="this.examSummary(item)"/>
+                <span t-if="this.resumeAt(item)" class="small text-primary o_support_touch_resume">
+                    <i class="oi" data-icon="play_circle"/> <t t-out="this.resumeText(item)"/>
+                </span>
+                <span t-if="item.date" class="small text-muted" t-out="this.formatDate(item.date)"/>
+                <span t-if="item.consultant" class="small text-muted" t-out="this.consultantText(item)"/>
+            </button>
+        </div>
+        <t t-call="support_touch.TouchScreenRecent"/>
+    </t>
+
+    <!-- An element opened -->
+    <t t-name="support_touch.TouchScreenDetail">
+        <t t-set="detail" t-value="this.state.detail"/>
+        <div class="o_support_touch_detail mx-auto">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span t-if="detail.topic" class="badge text-bg-secondary fs-6" t-out="detail.topic"/>
+                <!-- Archived by the user: not offered again until they bring it back -->
+                <div t-if="detail.id and detail.archived !== undefined" class="form-check form-switch ms-auto order-last mb-0 o_support_touch_archive">
+                    <input class="form-check-input" type="checkbox" role="switch" id="o_support_touch_archive"
+                           t-att-checked="detail.archived" t-att-disabled="this.state.sending" t-on-change="this.onToggleArchived"/>
+                    <label class="form-check-label" for="o_support_touch_archive">Archive</label>
+                </div>
+                <t t-if="detail.state and (detail.can_validate or detail.state === 'draft')">
+                    <span t-attf-class="badge fs-6 o_support_touch_state {{ detail.state === 'validated' ? 'text-bg-success' : 'text-bg-warning' }}"
+                          t-out="this.stateName(detail.state)"/>
+                    <t t-if="detail.can_validate">
+                        <button t-if="detail.state === 'draft'" class="btn btn-success o_support_touch_validate"
+                                t-att-disabled="this.state.sending" t-on-click="() => this.onSetState('validated')">
+                            <i class="oi" data-icon="check"/> Publish
+                        </button>
+                        <button t-else="" class="btn btn-secondary o_support_touch_to_draft"
+                                t-att-disabled="this.state.sending" t-on-click="() => this.onSetState('draft')">
+                            <i class="oi" data-icon="undo"/> Back to draft
+                        </button>
+                    </t>
+                </t>
+            </div>
+            <t t-if="detail.section === 'cards'" t-call="support_touch.TouchScreenCard"/>
+            <t t-elif="detail.section === 'exams'" t-call="support_touch.TouchScreenExam"/>
+            <t t-elif="detail.section === 'videos' or detail.section === 'podcasts'" t-call="support_touch.TouchScreenMedia"/>
+            <t t-elif="detail.section === 'chats'" t-call="support_touch.TouchScreenChat"/>
+            <t t-elif="detail.section === 'tickets'" t-call="support_touch.TouchScreenTicket"/>
+        </div>
+    </t>
+
+    <t t-name="support_touch.TouchScreenCard">
+        <div class="card mb-3">
+            <div class="card-body fs-5 o_support_touch_question" t-out="this.html(detail.question)"/>
+        </div>
+        <button t-if="!this.state.showAnswer" class="btn btn-primary btn-lg w-100 py-3 o_support_touch_show_answer"
+                t-on-click="this.onShowAnswer">
+            <i class="oi" data-icon="visibility"/> Show solution
+        </button>
+        <div t-else="" class="card border-success o_support_touch_answer">
+            <div class="card-header text-bg-success fw-bold">Solution</div>
+            <div class="card-body fs-5" t-out="this.html(detail.answer)"/>
+        </div>
+    </t>
+
+    <t t-name="support_touch.TouchScreenExam">
+        <p t-if="detail.description" class="text-muted" t-out="detail.description"/>
+        <div t-if="this.state.result" class="alert alert-info d-flex flex-wrap align-items-center gap-3 o_support_touch_exam_result">
+            <span class="fs-2 fw-bold o_support_touch_exam_score" t-out="this.formatScore(this.state.result.score)"/>
+            <span class="me-auto" t-out="this.resultText"/>
+            <button class="btn btn-primary btn-lg o_support_touch_exam_retry" t-on-click="this.onRetryExam">
+                <i class="oi" data-icon="undo"/> Try again
+            </button>
+        </div>
+        <div t-foreach="detail.questions" t-as="question" t-key="question.id" class="card mb-3 o_support_touch_exam_question">
+            <div class="card-body">
+                <div class="d-flex gap-2 mb-2">
+                    <span class="fw-bold"><t t-out="question_index + 1"/>.</span>
+                    <span class="fw-bold me-auto" t-out="question.name"/>
+                    <t t-set="questionResult" t-value="this.questionResult(question)"/>
+                    <i t-if="questionResult" t-attf-class="oi fs-3 {{ questionResult.right ? 'text-success' : 'text-danger' }}"
+                       t-att-data-icon="questionResult.right ? 'check_circle' : 'cancel'"/>
+                </div>
+                <div t-if="question.multiple" class="small text-muted mb-2">Choose all the right options.</div>
+                <div class="d-grid gap-2">
+                    <button t-foreach="question.options" t-as="option" t-key="option.id"
+                            t-attf-class="btn btn-lg text-start o_support_touch_exam_option {{ this.optionClass(question, option) }} {{ this.state.result ? 'pe-none' : '' }}"
+                            t-att-aria-pressed="this.isChosen(question, option) ? 'true' : 'false'"
+                            t-on-click="() => this.onChoose(question, option)">
+                        <t t-out="option.name"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <button t-if="!this.state.result" class="btn btn-primary btn-lg w-100 py-3 o_support_touch_exam_submit"
+                t-att-disabled="this.state.sending or !this.answeredCount" t-on-click="this.onSubmitExam">
+            <i class="oi" data-icon="check"/> <t t-out="this.submitText"/>
+        </button>
+    </t>
+
+    <t t-name="support_touch.TouchScreenMedia">
+        <p t-if="detail.description" class="fs-5" t-out="detail.description"/>
+        <t t-set="embed" t-value="this.embedUrl(detail)"/>
+        <div t-if="this.resumeAt(detail)" class="small text-primary mb-2 o_support_touch_resume">
+            <i class="oi" data-icon="play_circle"/> <t t-out="this.resumeText(detail)"/>
+        </div>
+        <div t-if="detail.section === 'videos' and embed" class="ratio ratio-16x9 mb-3 o_support_touch_video">
+            <iframe t-att-src="embed" allowfullscreen="1" referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    t-on-load="this.onEmbedLoad"/>
+        </div>
+        <video t-elif="detail.section === 'videos' and detail.file_url" class="w-100 mb-3 o_support_touch_video" controls="1"
+               preload="metadata" t-att-src="detail.file_url"
+               t-on-loadedmetadata="this.onMediaLoaded" t-on-timeupdate="this.onMediaTime"
+               t-on-pause="this.onMediaPause" t-on-ended="this.onMediaEnded"/>
+        <audio t-if="detail.section === 'podcasts' and (detail.file_url or detail.url)" class="w-100 mb-3 o_support_touch_audio"
+               controls="1" preload="metadata" t-att-src="detail.file_url or detail.url"
+               t-on-loadedmetadata="this.onMediaLoaded" t-on-timeupdate="this.onMediaTime"
+               t-on-pause="this.onMediaPause" t-on-ended="this.onMediaEnded"/>
+        <a t-if="detail.url" class="btn btn-secondary btn-lg o_support_touch_media_link" t-att-href="detail.url"
+           target="_blank" rel="noopener noreferrer">
+            <i class="oi" data-icon="open_in_new"/> Open the link
+        </a>
+    </t>
+
+    <t t-name="support_touch.TouchScreenChat">
+        <div class="alert alert-warning py-2 o_support_touch_ai_warning">This is AI and I can be wrong.</div>
+        <div class="d-flex flex-column gap-2 mb-3 o_support_touch_messages">
+            <div t-if="!detail.messages.length" class="text-muted text-center py-4">Write your question below.</div>
+            <div t-foreach="detail.messages" t-as="message" t-key="message.id"
+                 t-attf-class="o_support_touch_message o_support_touch_message_{{ message.role }} p-3 rounded {{ message.role === 'user' ? 'align-self-end text-bg-primary' : 'align-self-start bg-body-secondary border' }}">
+                <div class="o_support_touch_message_body" t-out="message.body"/>
+                <div class="small opacity-75 text-end" t-out="this.formatDate(message.date)"/>
+            </div>
+        </div>
+        <div class="d-flex gap-2 align-items-end bg-body o_support_touch_chat_input">
+            <textarea class="form-control form-control-lg o_support_touch_message_input" rows="2"
+                      placeholder="Write your question..." t-att-value="this.state.message"
+                      t-on-input="this.onMessageInput" t-on-keydown="this.onMessageKeydown"/>
+            <button class="btn btn-primary btn-lg o_support_touch_send" title="Send" aria-label="Send"
+                    t-att-disabled="this.state.sending or !this.state.message.trim()" t-on-click="this.onSendMessage">
+                <i class="oi" data-icon="send"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="support_touch.TouchScreenTicket">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span t-attf-class="badge fs-6 o_support_touch_ticket_state {{ this.ticketClass(detail.state) }}" t-out="detail.state_name"/>
+            <span class="small text-muted" t-out="this.formatDate(detail.date)"/>
+            <span t-if="detail.consultant" class="small text-muted" t-out="this.consultantText(detail)"/>
+        </div>
+        <div t-if="detail.description" class="card mb-3">
+            <div class="card-body o_support_touch_ticket_description" t-out="this.html(detail.description)"/>
+        </div>
+        <div class="d-flex flex-column gap-2 mb-3 o_support_touch_ticket_comments">
+            <div t-foreach="detail.comments" t-as="comment" t-key="comment.id"
+                 t-attf-class="p-3 rounded o_support_touch_ticket_comment {{ comment.mine ? 'align-self-end text-bg-primary' : 'align-self-start bg-body-secondary border' }}">
+                <div class="small fw-bold" t-out="comment.author"/>
+                <div class="o_support_touch_message_body" t-out="this.html(comment.body)"/>
+                <div class="small opacity-75 text-end" t-out="this.formatDate(comment.date)"/>
+            </div>
+        </div>
+        <div t-if="detail.state !== 'closed'" class="d-flex gap-2 align-items-end bg-body o_support_touch_chat_input">
+            <textarea class="form-control form-control-lg o_support_touch_ticket_message" rows="2"
+                      placeholder="Write a message to your consultant..." t-att-value="this.state.message"
+                      t-on-input="this.onMessageInput"/>
+            <button class="btn btn-primary btn-lg o_support_touch_ticket_message_send" title="Send" aria-label="Send"
+                    t-att-disabled="this.state.sending or !this.state.message.trim()" t-on-click="this.onSendTicketMessage">
+                <i class="oi" data-icon="send"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="support_touch.TouchScreenTicketNew">
+        <div class="o_support_touch_detail mx-auto">
+            <h4>New ticket</h4>
+            <div class="mb-3">
+                <label class="form-label" for="o_support_touch_ticket_name">Subject</label>
+                <input id="o_support_touch_ticket_name" type="text" class="form-control form-control-lg o_support_touch_ticket_name"
+                       maxlength="200" t-att-value="this.state.ticket.name" t-on-input="(ev) => this.onTicketInput('name', ev)"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="o_support_touch_ticket_description">What happens?</label>
+                <textarea id="o_support_touch_ticket_description" class="form-control form-control-lg o_support_touch_ticket_description"
+                          rows="6" t-att-value="this.state.ticket.description" t-on-input="(ev) => this.onTicketInput('description', ev)"/>
+            </div>
+            <button class="btn btn-primary btn-lg w-100 py-3 o_support_touch_ticket_send"
+                    t-att-disabled="this.state.sending" t-on-click="this.onCreateTicket">
+                <i class="oi" data-icon="send"/> Send
+            </button>
+        </div>
+    </t>
+
+</templates>

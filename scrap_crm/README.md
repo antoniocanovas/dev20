@@ -8,6 +8,8 @@ Depende de `crm`, `project`, `scrap_base`, `scrap_touch` (por el aspecto de la p
 
 - **Marca** (`brand_id`): la marca (fabricante) de Flota del vehículo para el que se piden piezas, la misma que la *Marca del vehículo* de los productos (`scrap_base`). Es obligatoria.
 - **Plantilla desguace** (`scrap_template_id`), debajo de *Cargo empresa*: lo que pide el cliente, como un *Motor usado*. Solo plantillas.
+- **Imagen de la plantilla**: al elegir la plantilla, su imagen principal sale a la derecha del nombre, del mismo tamaño y en el mismo sitio que en la ficha del producto, y se amplía al pasar el ratón. Sirve para enseñar una foto o un plano con las medidas. También sale en grande en la pestaña *Datos de la pieza*, a la derecha del texto y ocupando la mitad del ancho, como en la pestaña CAT del producto. Es la de la plantilla: se cambia en el producto.
+- **Datos de la pieza** (`scrap_template_description`), primera pestaña: al elegir la plantilla se copia su **descripción** (pestaña *General* del producto), con los datos de la pieza y lo que hay que preguntar al cliente. Se edita en la oportunidad para completarla con lo que dice el cliente, sin cambiar la plantilla. Al cambiar de plantilla se sustituye por la descripción de la nueva; al quitarla se conserva lo escrito.
 - **Precio de cliente o mercado** y **precio ofertado**, **horquilla de negociación**, **notas técnicas** y la **referencia del cliente**, que se antepone al nombre.
 - **Tareas** del proyecto SCRAP de la compañía, con marca, categoría, producto, procesos y fecha límite con hora. Están también en el menú *Parking*.
 - **Tipo de etapa** del CRM: Pendiente Gestión Comercial, Taller, Administrativa o del cliente, y Gestión positiva o negativa.
@@ -35,5 +37,3 @@ odoo-bin -c odoo20com.conf -d <bd> -i scrap_crm --test-tags /scrap_crm --stop-af
 ```
 
 Incluye un recorrido táctil, desde la oportunidad hasta Ensamblados y de vuelta.
-
-- **Fecha límite (20.0.1.2.0, 2026-11-11):** quitado `datetime_deadline` (de v17). En Odoo 20 la *Fecha límite* estándar (`date_deadline`) ya es fecha y hora, y es la que usan la kanban, la lista y sus colores. El formulario de la tarea vuelve a la estándar y la lista de tareas de la oportunidad también. La migración `20.0.1.2.0/post-migrate.py` copia `datetime_deadline` a `date_deadline` donde esta está vacía; Odoo borra la columna antigua.

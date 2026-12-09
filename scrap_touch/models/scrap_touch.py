@@ -61,6 +61,8 @@ class ScrapTouch(models.AbstractModel):
         products = self._get_entry_products()
         return {
             'currency_id': company.currency_id.id,
+            # The keypad of the screen: 'auto' (on a touch screen), 'show' or 'hide'
+            'numpad': self.env.user.scrap_touch_numpad,
             'can_create_partner': self.env['res.partner'].has_access('create'),
             'partner_view_id': self.env.ref('scrap_touch.res_partner_view_form_scrap_touch').id,
             'products': [self._get_product_data(product) for product in products],

@@ -1,8 +1,9 @@
-import { Component, onPatched, onWillStart, onWillUnmount, proxy, useListener, useProps } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillStart, onWillUnmount, proxy, useListener, useProps } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { isDisplayStandalone } from "@web/core/browser/feature_detection";
 import { formatCurrency } from "@web/core/currency";
+import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { deserializeDate, deserializeDateTime, formatDate, formatDateTime, serializeDate } from "@web/core/l10n/dates";
 import { normalize } from "@web/core/l10n/utils";
@@ -13,11 +14,27 @@ import { imageUrl } from "@web/core/utils/urls";
 import { parseFloat } from "@web/views/fields/parsers";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
-import { applyNumpadKey, TouchNumpad } from "./touch_numpad";
+import { applyNumpadKey, evalNumpadExpression, isNumpadExpression, resolveNumpadText, TouchNumpad } from "./touch_numpad";
 
 const MODEL = "scrap.touch";
 // Time to wait after typing before searching suppliers or drafts
 const SEARCH_DELAY = 300;
+// The search of the screen opened
+const SEARCH = ".o_scrap_touch_body .o_scrap_touch_search input";
+// The fields of numbers with decimals, where the point of the numeric keypad writes the decimal
+// point of the user
+const DECIMAL_INPUTS = ".o_scrap_touch_price, .o_scrap_touch_waste_quantity";
+
+/** A license plate as the server saves it: in capitals, without spaces nor hyphens. */
+function plateKey(text) {
+    return String(text || "").replace(/[\s-]+/g, "").toUpperCase();
+}
+
+/** A touch screen (the main pointer is a finger): the focus isn't moved there, as it would
+ * open the keyboard of the device. */
+function isTouch() {
+    return Boolean(browser.matchMedia?.("(pointer: coarse)").matches);
+}
 
 /** A random uuid (version 4); crypto.randomUUID() needs HTTPS, the screen may use plain HTTP. */
 function randomUuid() {
@@ -60,6 +77,8 @@ export class TouchScreen extends Component {
                 key: "entry",
                 fkey: "F1",
                 name: _t("Scrap entry"),
+                // Under its function key, in the header
+                short: _t("Entry"),
                 icon: "local_shipping",
                 help: _t("Buy and receive the vehicles to dismantle"),
                 // Kind of entry of its purchases (unbuild_type)
@@ -69,6 +88,7 @@ export class TouchScreen extends Component {
                 key: "resale",
                 fkey: "F2",
                 name: _t("Purchase/Sale entry"),
+                short: _t("Purchase/Sale"),
                 icon: "storefront",
                 help: _t("Buy and receive the vehicles to repair and sell whole"),
                 unbuildType: "refurbish",
@@ -77,6 +97,7 @@ export class TouchScreen extends Component {
                 key: "decontamination",
                 fkey: "F3",
                 name: _t("Decontamination"),
+                short: _t("Decontam."),
                 icon: "colorize",
                 help: _t("The vehicles to decontaminate, the nearest legal limit first"),
                 // A list of vehicles, of a stage of their legal deadlines (see scrap_base)
@@ -86,6 +107,7 @@ export class TouchScreen extends Component {
                 key: "dismantling",
                 fkey: "F4",
                 name: _t("Dismantling"),
+                short: _t("Dismantling"),
                 icon: "build",
                 help: _t("The vehicles decontaminated to dismantle, the nearest legal limit first"),
                 stage: "scrap",
@@ -94,6 +116,7 @@ export class TouchScreen extends Component {
                 key: "vehicles",
                 fkey: "F5",
                 name: _t("Vehicles"),
+                short: _t("Vehicles"),
                 icon: "inventory_2",
                 help: _t("Look up the vehicles bought, their deadlines and their location"),
                 stage: "vehicles",
@@ -162,6 +185,15 @@ export class TouchScreen extends Component {
         // The license plate is typed as soon as the line opens
         this.focusLotName = false;
         this.focusWasteQuantity = false;
+        // The screen of the last focus given (see focusFirstField), the mode left (focused
+        // back in the main menu) and the purchase or vehicle left (focused back in the list)
+        this.screenKey = null;
+        this.lastMode = null;
+        this.lastDraftId = null;
+        this.lastVehicleId = null;
+        // An element to focus once the screen is drawn again (see focusAfterRender)
+        this.pendingFocus = null;
+        onMounted(() => this.focusFirstField());
         onPatched(() => {
             if (this.focusLotName) {
                 this.focusLotName = false;
@@ -170,6 +202,15 @@ export class TouchScreen extends Component {
             if (this.focusWasteQuantity) {
                 this.focusWasteQuantity = false;
                 document.querySelector(".o_scrap_touch_waste_quantity")?.focus();
+            }
+            this.focusFirstField();
+            if (this.pendingFocus) {
+                // The first of the selectors found (or of the elements given by a function)
+                const element = this.pendingFocus
+                    .map((selector) => (typeof selector === "function" ? selector() : document.querySelector(selector)))
+                    .find(Boolean);
+                this.pendingFocus = null;
+                element?.focus();
             }
         });
 
@@ -195,15 +236,110 @@ export class TouchScreen extends Component {
 
     onKeydown(ev) {
         const mode = this.visibleModes.find((mode) => mode.fkey === ev.key);
-        if (mode) {
+        if (this.isNumpadDecimalPoint(ev)) {
+            // The point of the numeric keypad of the keyboard is the decimal comma, in Spain
+            ev.preventDefault();
+            const input = ev.target;
+            input.setRangeText(localization.decimalPoint, input.selectionStart, input.selectionEnd, "end");
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+        } else if (mode) {
             ev.preventDefault();
             ev.stopImmediatePropagation();
             this.openMode(mode.key);
+        } else if (ev.key === "F7" && this.canStartNew() && !document.querySelector(".modal")) {
+            // F7: a new purchase (also over the caret browsing of the browser)
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            this.onNewKey();
+        } else if (ev.key === "F8" && this.canFocusTicket() && !document.querySelector(".modal")) {
+            // F8: to the lines of the purchase (see onTicketKeydown)
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            this.focusTicket();
+        } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && !document.querySelector(".modal")) {
+            // Ctrl+Enter: the button that ends what is being done, from anywhere on the screen
+            const button = this.mainActionButton();
+            if (button) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                button.click();
+            }
+        } else if (ev.key?.startsWith("Arrow") && document.activeElement === document.body &&
+                   this.state.mode && !document.querySelector(".modal")) {
+            // The focus lost (its button gone, as Undo once undone): the first field or the
+            // main button of the screen
+            ev.preventDefault();
+            this.screenKey = null;
+            this.focusFirstField();
         } else if (ev.key === "Escape" && this.state.mode && !document.querySelector(".modal")) {
             ev.preventDefault();
             ev.stopImmediatePropagation();
             this.onBack();
         }
+    }
+
+    /** The purchase being made, with its catalog and its ticket. */
+    isOrderScreen() {
+        const state = this.state;
+        return Boolean(state.mode && !this.currentMode.stage && state.partner && !state.done && !state.vehicle);
+    }
+
+    /** A new purchase can be started (F7): in the entries. */
+    canStartNew() {
+        return Boolean(this.state.mode && !this.currentMode.stage && !this.state.sending);
+    }
+
+    /** The lines of the purchase can be reached (F8). */
+    canFocusTicket() {
+        return this.isOrderScreen() && this.state.lines.length > 0;
+    }
+
+    /** F7: a new purchase, from anywhere in the entry; the one being made is kept in draft. */
+    async onNewKey() {
+        if (!this.canStartNew()) {
+            return;
+        }
+        await this.flushSave();
+        this.state.vehicle = null;
+        this.state.partner = null;
+        await this.onNewDraft();
+    }
+
+    /** The button that ends what is being done (Ctrl+Enter), if it can be pressed: Purchase and
+     * receive, or Confirm (or Update) the part or waste being marked. */
+    mainActionButton() {
+        const state = this.state;
+        let selector = null;
+        if (this.isOrderScreen()) {
+            selector = ".o_scrap_touch_purchase";
+        } else if (state.dismantle && state.part && !state.choosingLocation) {
+            selector = ".o_scrap_touch_confirm_part";
+        }
+        return selector && document.querySelector(`${selector}:not(:disabled)`);
+    }
+
+    /** Focus `selectors` (the first one found) once the screen is drawn again, after the
+     * change of the state that follows. Not on a touch screen, as the focus there would open
+     * the keyboard of the device. */
+    focusAfterRender(...selectors) {
+        if (isTouch()) {
+            return;
+        }
+        this.pendingFocus = selectors;
+    }
+
+    /** The decimal key of the numeric keypad of the keyboard in a field of numbers, when it
+     * doesn't write the decimal point of the user (a point, with a comma as decimal point). */
+    isNumpadDecimalPoint(ev) {
+        const input = ev.target;
+        return (
+            ev.code === "NumpadDecimal" &&
+            ev.key !== localization.decimalPoint &&
+            !ev.ctrlKey && !ev.metaKey && !ev.altKey &&
+            input instanceof HTMLInputElement &&
+            !input.readOnly &&
+            input.matches(DECIMAL_INPUTS)
+        );
     }
 
     async openMode(mode) {
@@ -264,6 +400,7 @@ export class TouchScreen extends Component {
             this.state.entry = null;
         } else if (this.state.partner || this.state.choosingPartner) {
             // The draft is saved: back to the list, to resume it or another one later
+            this.lastDraftId = this.state.order?.id || this.state.done?.id || null;
             await this.flushSave();
             this.resetOperation();
             this.state.partner = null;
@@ -306,6 +443,630 @@ export class TouchScreen extends Component {
     }
 
     // ------------------------------------------------------------------
+    // Keyboard
+    // ------------------------------------------------------------------
+
+    /** What identifies the screen shown: a new one gets the focus (see focusFirstField). */
+    currentScreenKey() {
+        const state = this.state;
+        const part = state.part;
+        return JSON.stringify([
+            state.mode, state.choosingPartner, state.partner?.id || false,
+            state.entry ? [state.entry.product.id, state.entry.line?.key || false] : false,
+            // Received or invoiced, the focus goes to the next button
+            state.done ? [state.done.id, Boolean(state.done.to_receive), state.done.invoice_status] : false,
+            state.vehicle?.id || false, state.dismantle?.stage || false,
+            part ? [part.marked?.id || false, part.line.id || part.line.product_id, Boolean(part.extra)] : false,
+            state.choosingLocation, state.choosingExtra,
+        ]);
+    }
+
+    /**
+     * The first field of a screen that opens gets the focus (the search of the purchases, of
+     * the suppliers, of the products or of the vehicles, the license plate of the line...), to
+     * go on with the keyboard; a screen without fields, its main button. Not on a touch screen:
+     * it would open the keyboard of the device.
+     */
+    focusFirstField() {
+        const key = this.currentScreenKey();
+        // A dialog open (as the new supplier): once it closes
+        if (key === this.screenKey || document.querySelector(".modal")) {
+            return;
+        }
+        this.screenKey = key;
+        if (isTouch()) {
+            return;
+        }
+        const state = this.state;
+        if (!state.mode) {
+            // The main menu: the mode left (back from it), or the first one
+            const modes = document.querySelector(".o_scrap_touch_home_menu");
+            ((this.lastMode && modes?.querySelector(`.o_scrap_touch_mode_${this.lastMode}`)) ||
+                modes?.querySelector(".o_scrap_touch_mode"))?.focus();
+            return;
+        }
+        this.lastMode = state.mode;
+        const body = document.querySelector(".o_scrap_touch_body");
+        if (!body) {
+            return;
+        }
+        const first = (...selectors) => {
+            for (const selector of selectors) {
+                const element = body.querySelector(selector);
+                if (element) {
+                    return element;
+                }
+            }
+            return null;
+        };
+        let target = null;
+        // Back from choosing the destination of the part: on to confirm it
+        const fromLocation = this.wasChoosingLocation;
+        this.wasChoosingLocation = state.choosingLocation;
+        if (state.dismantle) {
+            const part = state.part;
+            if (state.choosingLocation || state.choosingExtra) {
+                target = first(".o_scrap_touch_ticket .o_scrap_touch_search input");
+            } else if (part && fromLocation) {
+                target = first(".o_scrap_touch_confirm_part:not(:disabled)") || this.partOptionButton();
+            } else if (part && this.isDecontamination) {
+                target = first(".o_scrap_touch_waste_quantity");
+            } else if (part) {
+                target = this.partOptionButton();
+            } else {
+                // The part left (marked or not), the one that took its place, or the first one;
+                // or back to the vehicle
+                const tiles = [...body.querySelectorAll(".o_scrap_touch_part:not(:disabled)")];
+                target = tiles.find((tile) => tile.dataset.id === String(this.lastPartLineId)) ||
+                    (this.lastPartIndex >= 0 && tiles[Math.min(this.lastPartIndex, tiles.length - 1)]) ||
+                    tiles[0] || first(".o_scrap_touch_add_part", ".o_scrap_touch_close_dismantle");
+            }
+            // The part chosen, focused back when it is left
+            if (part && !part.marked && !part.extra) {
+                this.lastPartLineId = part.line.id;
+                this.lastPartIndex = state.dismantle.pending.findIndex((line) => line.id === part.line.id);
+            } else if (!part) {
+                this.lastPartLineId = null;
+                this.lastPartIndex = -1;
+            }
+        } else if (state.vehicle) {
+            // The stage of the mode opened, if it can be marked; or back to the list
+            target = first(
+                `.o_scrap_touch_stage_${this.currentMode.stage} .btn-primary:not(:disabled)`,
+                ".o_scrap_touch_back_to_vehicles"
+            );
+        } else if (state.done) {
+            // What is left to do (receive, invoice), or a new purchase, or back to the list
+            target = first(
+                ".o_scrap_touch_receive:not(:disabled)", ".o_scrap_touch_invoice:not(:disabled)",
+                ".o_scrap_touch_new", ".o_scrap_touch_back_to_list"
+            );
+        } else {
+            // Back to a list: the purchase or the vehicle left
+            const draftId = this.lastDraftId;
+            const vehicleId = this.lastVehicleId;
+            this.lastDraftId = this.lastVehicleId = null;
+            target = (draftId && first(`.o_scrap_touch_draft[data-id="${draftId}"]`)) ||
+                (vehicleId && first(`.o_scrap_touch_vehicle[data-id="${vehicleId}"]`)) ||
+                first("input:not([type=checkbox]):not([type=radio]):not([type=date]):not([readonly]):not([disabled])");
+        }
+        if (target && document.activeElement !== target) {
+            target.focus();
+            if (target.matches("input")) {
+                target.select?.();
+            }
+        }
+    }
+
+    /** The modes of the main menu with the arrows, going round; Enter opens the one focused. */
+    onModeMenuKeydown(ev) {
+        const moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+        if (!(ev.key in moves)) {
+            return;
+        }
+        ev.preventDefault();
+        const modes = [...ev.currentTarget.querySelectorAll(".o_scrap_touch_mode")];
+        const index = modes.indexOf(document.activeElement);
+        modes[index < 0 ? 0 : (index + moves[ev.key] + modes.length) % modes.length]?.focus();
+    }
+
+    /**
+     * The tiles of a grid, or the items of a list, chosen with the keyboard: the arrows move the
+     * focus between them (up and down by a row of the grid) and Enter chooses the one focused
+     * (it is a button). Up from the first row goes to what is above (`above`): the search, or
+     * the filters of the list.
+     *
+     * @param {KeyboardEvent} ev on the grid
+     * @param {string} selector the tiles of the grid
+     * @param {string|null} above the element above the grid
+     */
+    onGridKeydown(ev, selector, above = SEARCH, below = null) {
+        const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: "row", ArrowUp: "-row" };
+        if (!(ev.key in moves)) {
+            return;
+        }
+        const tiles = [...ev.currentTarget.querySelectorAll(`${selector}:not(:disabled)`)];
+        if (!tiles.length) {
+            return;
+        }
+        ev.preventDefault();
+        // Tiles in a row of the grid: those as high as the first one
+        const columns = tiles.filter((tile) => tile.offsetTop === tiles[0].offsetTop).length || 1;
+        const move = { row: columns, "-row": -columns }[moves[ev.key]] ?? moves[ev.key];
+        const index = tiles.indexOf(document.activeElement);
+        if (index >= 0 && index + move < 0 && moves[ev.key] === "-row" && above) {
+            const element = document.querySelector(above);
+            if (element) {
+                element.focus();
+                if (element.matches("input")) {
+                    element.select?.();
+                }
+                return;
+            }
+        }
+        if (index >= 0 && moves[ev.key] === "row" && below &&
+            tiles[index].offsetTop === tiles[tiles.length - 1].offsetTop) {
+            // Down from the last row: what is under the grid
+            const element = typeof below === "function" ? below() : document.querySelector(below);
+            if (element) {
+                element.focus();
+                return;
+            }
+        }
+        tiles[index < 0 ? 0 : Math.min(tiles.length - 1, Math.max(0, index + move))].focus();
+    }
+
+    /** Down from a search to the first tile (or item) of the results (see onGridKeydown). */
+    focusFirstTile(selector) {
+        document.querySelector(`.o_scrap_touch_body ${selector}:not(:disabled)`)?.focus();
+    }
+
+    /**
+     * Right at the end of the text of a search goes to the button on its right (`selector`):
+     * New purchase, or New supplier.
+     *
+     * @returns {boolean} whether the key was handled
+     */
+    searchToButton(ev, selector) {
+        const input = ev.target;
+        if (ev.key !== "ArrowRight" || input.selectionStart !== input.value.length ||
+            input.selectionEnd !== input.value.length) {
+            return false;
+        }
+        const button = document.querySelector(`.o_scrap_touch_body ${selector}`);
+        if (!button) {
+            return false;
+        }
+        ev.preventDefault();
+        button.focus();
+        return true;
+    }
+
+    /** Back to the search of the screen, with the cursor at the end of its text. */
+    focusSearchEnd(selector = SEARCH) {
+        const search = document.querySelector(selector);
+        search?.focus();
+        search?.setSelectionRange?.(search.value.length, search.value.length);
+    }
+
+    /**
+     * Enter in a search chooses the only record found (`records`, the result of the search),
+     * or the one whose license plate or reference is the text typed (`exact`); with several,
+     * it asks to narrow the search.
+     */
+    chooseOnEnter(records, choose, exact = null) {
+        const record = records.length === 1 ? records[0] : exact;
+        if (record) {
+            choose(record);
+        } else if (records.length > 1) {
+            this.notification.add(_t("%s results: keep typing until only one is left.", records.length), {
+                type: "info",
+            });
+        }
+    }
+
+    /** The only vehicle whose license plate (or that of its origin) or reference is `text`. */
+    exactVehicle(vehicles, text) {
+        const key = plateKey(text);
+        const found = key
+            ? vehicles.filter((vehicle) => [vehicle.plate, vehicle.origin_plate, vehicle.ref].some((value) => value && plateKey(value) === key))
+            : [];
+        return found.length === 1 ? found[0] : null;
+    }
+
+    /** The search typed, searched now (not after the delay of typing). */
+    searchNow(load) {
+        browser.clearTimeout(this.searchTimeout);
+        return load();
+    }
+
+    /**
+     * The buttons under the search of a list (New purchase and the filters) with the keyboard:
+     * left and right between them (left from the first one, back to the search), Enter presses
+     * the one focused, up goes back to the search and down to the results.
+     */
+    onListButtonsKeydown(ev) {
+        const buttons = [...document.querySelectorAll(
+            ".o_scrap_touch_body .o_scrap_touch_new_draft, .o_scrap_touch_body .o_scrap_touch_filters .btn"
+        )];
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0) {
+            return;
+        }
+        if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+            ev.preventDefault();
+            if (ev.key === "ArrowLeft" && index === 0) {
+                this.focusSearchEnd();
+            } else {
+                const step = ev.key === "ArrowRight" ? 1 : -1;
+                buttons[(index + step + buttons.length) % buttons.length].focus();
+            }
+        } else if (ev.key === "ArrowUp") {
+            ev.preventDefault();
+            this.focusSearchEnd();
+        } else if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusFirstTile(".o_scrap_touch_grid .o_scrap_touch_tile");
+        }
+    }
+
+    /** The filter chosen of the list (see filterClass). */
+    focusActiveFilter() {
+        document.querySelector(".o_scrap_touch_body .o_scrap_touch_filter_active")?.focus();
+    }
+
+    async onDraftSearchKeydown(ev) {
+        if (this.searchToButton(ev, ".o_scrap_touch_new_draft")) {
+            return;
+        }
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusActiveFilter();
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            const text = this.state.draftSearch;
+            const records = (await this.searchNow(() => this.loadDrafts())) || [];
+            if (this.state.draftFilter === "on_sale") {
+                this.chooseOnEnter(records, (vehicle) => this.onOpenVehicle(vehicle), this.exactVehicle(records, text));
+            } else {
+                this.chooseOnEnter(records, (draft) => this.onResumeDraft(draft));
+            }
+        }
+    }
+
+    async onPartnerSearchKeydown(ev) {
+        if (this.searchToButton(ev, ".o_scrap_touch_new_partner")) {
+            return;
+        }
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusFirstTile(".o_scrap_touch_partner");
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            const partners = await this.searchNow(() => this.searchPartners());
+            if (this.state.choosingPartner) {
+                this.chooseOnEnter(partners, (partner) => this.onSelectPartner(partner));
+            }
+        }
+    }
+
+    onProductSearchKeydown(ev) {
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusFirstTile(".o_scrap_touch_product");
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            // Or its internal reference, typed whole
+            const text = normalize(this.state.productSearch.trim());
+            const products = this.visibleProducts();
+            const exact = text ? products.filter((product) => normalize(product.default_code) === text) : [];
+            this.chooseOnEnter(products, (product) => this.onSelectProduct(product), exact.length === 1 ? exact[0] : null);
+        }
+    }
+
+    async onVehicleSearchKeydown(ev) {
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusActiveFilter();
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            const text = this.state.vehicleSearch;
+            const vehicles = await this.searchNow(() => this.loadVehicles());
+            if (vehicles && !this.state.vehicle) {
+                this.chooseOnEnter(vehicles, (vehicle) => this.onOpenVehicle(vehicle), this.exactVehicle(vehicles, text));
+            }
+        }
+    }
+
+    async onLocationSearchKeydown(ev) {
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusFirstTile(".o_scrap_touch_location");
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            const locations = await this.searchNow(() => this.loadLocations());
+            if (locations && this.state.choosingLocation) {
+                this.chooseOnEnter(locations, (location) => this.onSelectLocation(location));
+            }
+        }
+    }
+
+    async onExtraSearchKeydown(ev) {
+        if (ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.focusFirstTile(".o_scrap_touch_extra_product");
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            const products = await this.searchNow(() => this.loadExtraProducts());
+            if (products && this.state.choosingExtra) {
+                this.chooseOnEnter(products, (product) => this.onSelectExtraProduct(product));
+            }
+        }
+    }
+
+    /**
+     * The license plate and the price of the line with the keyboard: Enter goes from the plate
+     * to the price, and in the price adds the line (as Add); Shift+Enter goes back to the plate.
+     */
+    onEntryKeydown(ev, field) {
+        if (ev.key !== "Enter" || ev.ctrlKey || ev.metaKey || ev.altKey) {
+            return;
+        }
+        ev.preventDefault();
+        if (field === "price") {
+            // The operation typed, worked out first
+            this.onPriceChange();
+        }
+        if (field === "lotName" && !ev.shiftKey) {
+            const price = document.querySelector(".o_scrap_touch_price");
+            price?.focus();
+            price?.select();
+        } else if (field === "price" && ev.shiftKey) {
+            document.querySelector(".o_scrap_touch_lot_name")?.focus();
+        } else if (field === "price") {
+            this.onAddEntry();
+        }
+    }
+
+    /** The ticket with the keyboard (F8): the line being changed, or else the last one. */
+    focusTicket() {
+        const infos = [...document.querySelectorAll(".o_scrap_touch_lines .o_scrap_touch_line_info")];
+        const index = this.state.entry?.line ? this.state.lines.indexOf(this.state.entry.line) : -1;
+        (infos[index] || infos[infos.length - 1])?.focus();
+    }
+
+    /** The elements of a line of the ticket that can be focused, in a row: the vehicle (the
+     * line itself) and its trash. */
+    ticketLineItems(row) {
+        return [...row.querySelectorAll(".o_scrap_touch_line_info, .o_scrap_touch_remove_line:not(:disabled)")];
+    }
+
+    /**
+     * The arrows in rows of elements (`items` of each row): left and right along the row, up
+     * and down to the row before or after, at the same place.
+     *
+     * @returns {boolean|string} true if the focus moved; the key, if there was nowhere to go
+     */
+    moveInRows(ev, rows, items) {
+        if (!ev.key?.startsWith("Arrow")) {
+            return false;
+        }
+        const row = rows.find((other) => other.contains(ev.target));
+        const rowItems = row ? items(row) : [];
+        const index = rowItems.indexOf(ev.target);
+        if (index < 0) {
+            return false;
+        }
+        ev.preventDefault();
+        let next = null;
+        if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+            next = rowItems[index + (ev.key === "ArrowRight" ? 1 : -1)];
+        } else {
+            const other = rows[rows.indexOf(row) + (ev.key === "ArrowDown" ? 1 : -1)];
+            const otherItems = other ? items(other) : [];
+            next = otherItems[Math.min(index, otherItems.length - 1)];
+        }
+        if (next) {
+            next.focus();
+            return true;
+        }
+        return ev.key;
+    }
+
+    /**
+     * A line of the ticket with the keyboard, as a row: the vehicle and the trash. Left and
+     * right go along the row (left from the vehicle, back to the product search or the line
+     * being edited), up and down to the line before or after, at the same place. Enter on the
+     * vehicle changes the line and on the trash removes it, as a tap. From anywhere on the line,
+     * Delete removes it, once confirmed.
+     */
+    onTicketKeydown(ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+            return;
+        }
+        const rows = [...ev.currentTarget.querySelectorAll(".o_scrap_touch_line")];
+        const row = rows.find((other) => other.contains(ev.target));
+        const line = this.state.lines[rows.indexOf(row)];
+        if (!line || !this.ticketLineItems(row).includes(ev.target)) {
+            return;
+        }
+        if (ev.key === "Enter" && ev.target.matches(".o_scrap_touch_line_info")) {
+            ev.preventDefault();
+            this.onEditLine(line);
+        } else if (ev.key === "Delete") {
+            ev.preventDefault();
+            this.confirmRemoveLine(line);
+        } else if (this.moveInRows(ev, rows, (other) => this.ticketLineItems(other)) === "ArrowLeft") {
+            const field = document.querySelector(".o_scrap_touch_body .o_scrap_touch_lot_name") ||
+                document.querySelector(SEARCH);
+            field?.focus();
+            field?.select?.();
+        }
+    }
+
+    /** Remove a line with the keyboard, once confirmed: the focus goes to the line after (or
+     * before), or to the product search. */
+    confirmRemoveLine(line) {
+        if (this.state.sending) {
+            return;
+        }
+        const index = this.state.lines.indexOf(line);
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Remove the line"),
+            body: _t("%s will be removed from the purchase.", line.lotName),
+            confirmLabel: _t("Remove"),
+            cancelLabel: _t("Keep it"),
+            confirm: () => {
+                this.onRemoveLine(line);
+                this.focusAfterRender(() => {
+                    const infos = document.querySelectorAll(".o_scrap_touch_lines .o_scrap_touch_line_info");
+                    return infos[Math.min(index, infos.length - 1)] || document.querySelector(SEARCH);
+                });
+            },
+            cancel: () => {},
+        });
+    }
+
+    /** Removed from the ticket with the keyboard (its trash focused): on with the same place of
+     * the line after (or before), or the product search. */
+    keepTicketFocus(line) {
+        const focused = document.activeElement?.closest?.(".o_scrap_touch_line");
+        if (!focused) {
+            return;
+        }
+        const index = this.state.lines.indexOf(line);
+        const column = this.ticketLineItems(focused).indexOf(document.activeElement);
+        this.focusAfterRender(() => {
+            const rows = document.querySelectorAll(".o_scrap_touch_lines .o_scrap_touch_line");
+            const row = rows[Math.min(index, rows.length - 1)];
+            const items = row ? this.ticketLineItems(row) : [];
+            return items[Math.min(column, items.length - 1)] || document.querySelector(SEARCH);
+        });
+    }
+
+    /**
+     * The buttons of a summary (of a purchase done or looked up, or of a vehicle) with the
+     * arrows: from one to the next (right, down) or the one before (left, up), going round.
+     * Enter presses the one focused.
+     */
+    onSummaryKeydown(ev) {
+        const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (!(ev.key in moves) || ev.ctrlKey || ev.metaKey || ev.altKey) {
+            return;
+        }
+        const buttons = [...ev.currentTarget.querySelectorAll("button:not(:disabled)")];
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0) {
+            return;
+        }
+        ev.preventDefault();
+        buttons[(index + moves[ev.key] + buttons.length) % buttons.length].focus();
+    }
+
+    /** The button of the option chosen for the part being marked, or of the first one. */
+    partOptionButton() {
+        const options = [...document.querySelectorAll(".o_scrap_touch_body .o_scrap_touch_part_options .btn")];
+        return options.find((option, index) => this.isPartOption(this.partOptions[index])) || options[0];
+    }
+
+    /** The buttons under the options of the part: its destination, the buttons to cancel or
+     * delete the waste being edited, and Confirm. */
+    partStops() {
+        return [...document.querySelectorAll(
+            ".o_scrap_touch_body .o_scrap_touch_change_location, .o_scrap_touch_body .o_scrap_touch_cancel_edit, " +
+            ".o_scrap_touch_body .o_scrap_touch_delete_part, .o_scrap_touch_body .o_scrap_touch_confirm_part"
+        )].filter((button) => !button.disabled);
+    }
+
+    /**
+     * The part being marked with the keyboard: + and − change its quantity; the arrows go
+     * along the options (two in a row; up from the first row, to the quantity of the waste;
+     * down from the last one, to the buttons under them, as its destination and Confirm), and
+     * Enter on an option chooses it and goes on to Confirm.
+     */
+    onPartPanelKeydown(ev) {
+        const part = this.state.part;
+        if (!part || this.state.choosingLocation || this.state.choosingExtra || ev.ctrlKey || ev.metaKey || ev.altKey) {
+            return;
+        }
+        const target = ev.target;
+        if (["+", "-", "−"].includes(ev.key) && !target.matches("input") && !this.isDecontamination) {
+            ev.preventDefault();
+            this.onPartQuantity(ev.key === "+" ? 1 : -1);
+            return;
+        }
+        const options = [...ev.currentTarget.querySelectorAll(".o_scrap_touch_part_options .btn")];
+        const option = options.indexOf(target);
+        if (option >= 0) {
+            if (ev.key === "Enter") {
+                ev.preventDefault();
+                this.onPartOption(this.partOptions[option]);
+                this.focusAfterRender(".o_scrap_touch_confirm_part:not(:disabled)");
+                return;
+            }
+            const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 };
+            if (!(ev.key in moves)) {
+                return;
+            }
+            ev.preventDefault();
+            const next = option + moves[ev.key];
+            if (next >= options.length && ev.key === "ArrowDown") {
+                this.partStops()[0]?.focus();
+            } else if (next < 0 && ev.key === "ArrowUp") {
+                ev.currentTarget.querySelector(".o_scrap_touch_waste_quantity")?.focus();
+            } else {
+                options[Math.min(options.length - 1, Math.max(0, next))].focus();
+            }
+            return;
+        }
+        const stops = this.partStops();
+        const stop = stops.indexOf(target);
+        const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (stop >= 0 && ev.key in moves) {
+            ev.preventDefault();
+            const next = stop + moves[ev.key];
+            if (next < 0) {
+                this.partOptionButton()?.focus();
+            } else {
+                stops[Math.min(next, stops.length - 1)].focus();
+            }
+        }
+    }
+
+    /**
+     * The parts or waste marked with the keyboard, as rows of their buttons (Edit, Delete or
+     * Undo): left and right along the row, up and down to the row before or after (up from
+     * the first one, back to the parts to mark). Delete undoes the part (or deletes the waste)
+     * of the row, once confirmed.
+     */
+    onMarkedPartsKeydown(ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+            return;
+        }
+        const items = (row) => [...row.querySelectorAll("button:not(:disabled)")];
+        const rows = [...ev.currentTarget.querySelectorAll("tr")].filter((row) => items(row).length);
+        const row = rows.find((other) => other.contains(ev.target));
+        if (!row) {
+            return;
+        }
+        if (ev.key === "Delete") {
+            const marked = this.state.dismantle.parts.find((part) => String(part.id) === row.dataset.id);
+            if (marked?.can_undo) {
+                ev.preventDefault();
+                this.onUndoPart(marked);
+            }
+        } else if (this.moveInRows(ev, rows, items) === "ArrowUp") {
+            const tiles = document.querySelectorAll(".o_scrap_touch_body .o_scrap_touch_grid .o_scrap_touch_tile:not(:disabled)");
+            tiles[tiles.length - 1]?.focus();
+        }
+    }
+
+    /** The first row of the parts marked that has buttons (see onMarkedPartsKeydown). */
+    firstMarkedPartButton() {
+        return document.querySelector(".o_scrap_touch_body .o_scrap_touch_parts tr button:not(:disabled)");
+    }
+
+    // ------------------------------------------------------------------
     // Drafts
     // ------------------------------------------------------------------
 
@@ -329,7 +1090,7 @@ export class TouchScreen extends Component {
     /** The class of a filter button: of its color, if it has one. */
     filterClass(filter, active) {
         if (filter.key === active) {
-            return `btn-${filter.color || "primary"}`;
+            return `btn-${filter.color || "primary"} o_scrap_touch_filter_active`;
         }
         return filter.color ? `btn-outline-${filter.color}` : "btn-secondary";
     }
@@ -341,21 +1102,24 @@ export class TouchScreen extends Component {
 
     async loadDrafts() {
         const mode = this.state.mode;
+        // Only the answer of the last search counts: an earlier one may arrive later
+        const request = (this.listRequest = (this.listRequest || 0) + 1);
         if (this.state.draftFilter === "on_sale") {
             const vehicles = await this.orm.call(MODEL, "get_vehicles", [this.state.draftSearch, "on_sale", "vehicles"]);
-            if (this.state.mode === mode && !this.state.vehicle && this.state.draftFilter === "on_sale") {
+            if (request === this.listRequest && this.state.mode === mode && !this.state.vehicle && this.state.draftFilter === "on_sale") {
                 this.state.vehicles = vehicles;
             }
-            return;
+            return vehicles;
         }
         const drafts = await this.orm.call(MODEL, "get_drafts", [
             this.state.draftSearch,
             this.state.draftFilter,
             this.currentMode.unbuildType,
         ]);
-        if (this.state.mode === mode && !this.state.partner && !this.state.choosingPartner) {
+        if (request === this.listRequest && this.state.mode === mode && !this.state.partner && !this.state.choosingPartner) {
             this.state.drafts = drafts;
         }
+        return drafts;
     }
 
     async onNewDraft() {
@@ -497,6 +1261,7 @@ export class TouchScreen extends Component {
         if (this.state.choosingPartner) {
             this.state.partners = partners;
         }
+        return partners;
     }
 
     onSelectPartner(partner) {
@@ -587,6 +1352,23 @@ export class TouchScreen extends Component {
         this.state.entry.price = ev.target.value;
     }
 
+    /** An operation typed in the price (50*2-3) is worked out when leaving the field. */
+    onPriceChange() {
+        if (this.state.entry) {
+            this.state.entry.price = resolveNumpadText(this.state.entry.price);
+        }
+    }
+
+    /** The keypad on the screen, as chosen by the user: automatic (on a touch screen, where
+     * the main pointer is a finger), shown or hidden. */
+    showNumpad() {
+        const numpad = this.state.data.numpad;
+        if (numpad === "auto") {
+            return isTouch();
+        }
+        return numpad !== "hide";
+    }
+
     onNumpadKey(key) {
         const entry = this.state.entry;
         if (entry) {
@@ -594,7 +1376,11 @@ export class TouchScreen extends Component {
         }
     }
 
+    /** The number of a field, also of an operation typed in it (12,5×3); NaN if it isn't one. */
     parseNumber(value) {
+        if (isNumpadExpression(value)) {
+            return evalNumpadExpression(value);
+        }
         try {
             return parseFloat(String(value || "").trim() || "0");
         } catch {
@@ -664,6 +1450,7 @@ export class TouchScreen extends Component {
         if (this.state.sending) {
             return;
         }
+        this.keepTicketFocus(line);
         this.state.lines = this.state.lines.filter((other) => other !== line);
         if (this.state.entry?.line === line) {
             this.state.entry = null;
@@ -764,6 +1551,7 @@ export class TouchScreen extends Component {
     }
 
     async onBackToList() {
+        this.lastDraftId = this.state.done?.id || null;
         this.resetOperation();
         this.state.partner = null;
         await this.loadDrafts();
@@ -842,14 +1630,16 @@ export class TouchScreen extends Component {
             return this.loadDrafts();
         }
         const mode = this.state.mode;
+        const request = (this.listRequest = (this.listRequest || 0) + 1);
         const vehicles = await this.orm.call(MODEL, "get_vehicles", [
             this.state.vehicleSearch,
             this.state.vehicleFilter,
             this.currentMode.stage,
         ]);
-        if (this.state.mode === mode && !this.state.vehicle) {
+        if (request === this.listRequest && this.state.mode === mode && !this.state.vehicle) {
             this.state.vehicles = vehicles;
         }
+        return vehicles;
     }
 
     async onOpenVehicle(vehicle) {
@@ -870,6 +1660,7 @@ export class TouchScreen extends Component {
     }
 
     async onBackToVehicles() {
+        this.lastVehicleId = this.state.vehicle?.id || null;
         this.state.vehicle = null;
         this.closeDismantle();
         await this.loadVehicles();
@@ -996,6 +1787,7 @@ export class TouchScreen extends Component {
         if (this.state.vehicle === vehicle && this.state.choosingExtra) {
             this.state.extraProducts = products;
         }
+        return products;
     }
 
     onSelectExtraProduct(product) {
@@ -1043,10 +1835,25 @@ export class TouchScreen extends Component {
     }
 
     /** Enter confirms, once an option is chosen. */
+    /** Enter confirms, once an option is chosen; without one, it goes to the options, as Down. */
     async onWasteQuantityKeydown(ev) {
-        if (ev.key === "Enter") {
+        if (ev.key === "Enter" || ev.key === "ArrowDown") {
+            // The operation typed, worked out first
+            this.onWasteQuantityChange();
+        }
+        if ((ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey && !this.canConfirmPart) || ev.key === "ArrowDown") {
+            ev.preventDefault();
+            this.partOptionButton()?.focus();
+        } else if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
             ev.preventDefault();
             await this.onConfirmPart();
+        }
+    }
+
+    /** An operation typed in the quantity (2*5) is worked out when leaving the field. */
+    onWasteQuantityChange() {
+        if (this.state.part) {
+            this.state.part.quantityText = resolveNumpadText(this.state.part.quantityText);
         }
     }
 
@@ -1056,6 +1863,10 @@ export class TouchScreen extends Component {
 
     /** The quantity of waste typed, or 0 if it isn't a number. */
     get wasteQuantity() {
+        if (isNumpadExpression(this.state.part.quantityText)) {
+            const quantity = evalNumpadExpression(this.state.part.quantityText);
+            return Number.isNaN(quantity) ? 0 : quantity;
+        }
         try {
             return parseFloat(this.state.part.quantityText || "0");
         } catch {
@@ -1095,6 +1906,7 @@ export class TouchScreen extends Component {
         if (this.state.vehicle === vehicle && this.state.choosingLocation) {
             this.state.locations = locations;
         }
+        return locations;
     }
 
     onCancelLocation() {
@@ -1197,8 +2009,16 @@ export class TouchScreen extends Component {
             confirmLabel: decontamination ? _t("Delete") : _t("Undo"),
             cancelLabel: _t("Keep it"),
             confirm: async () => {
+                const index = this.state.dismantle.parts.indexOf(part);
                 const data = await this.run("undo_dismantle_part", [vehicle.id, part.id]);
                 if (data && this.state.vehicle === vehicle && this.state.dismantle) {
+                    // With the keyboard: the row that took its place, or the parts to mark
+                    this.focusAfterRender(() => {
+                        const rows = [...document.querySelectorAll(".o_scrap_touch_body .o_scrap_touch_parts tr")]
+                            .filter((row) => row.querySelector("button:not(:disabled)"));
+                        return rows[Math.min(index, rows.length - 1)]?.querySelector("button:not(:disabled)") ||
+                            document.querySelector(".o_scrap_touch_body .o_scrap_touch_part:not(:disabled)");
+                    });
                     this.applyDismantle(data);
                     const message = decontamination ? _t("%s deleted.", part.product) : _t("%s undone.", part.product);
                     this.notification.add(message, { type: "success" });

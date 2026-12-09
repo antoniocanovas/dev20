@@ -11,6 +11,16 @@ class CrmLead(models.Model):
     scrap_template_id = fields.Many2one(
         'product.template', string="Scrap Template", domain=[('is_template', '=', True)],
         help="Scrap template of what the customer asks for, as a vehicle or a used engine.")
+    # The description of the template: the details of the part and what to ask the customer,
+    # to complete in the opportunity. Copied when the template is set or changed
+    scrap_template_description = fields.Html(
+        "Part Details", compute='_compute_scrap_template_description', store=True, readonly=False,
+        help="The description of the scrap template (the details of the part and what to ask "
+             "the customer), copied when it is chosen, to complete with what the customer says.")
+    # Its image, as on the form of the product: a picture or a drawing with its measures
+    scrap_template_image = fields.Image(related='scrap_template_id.image_1920', string="Template Image")
+    # Lighter, shown big beside the details, as on the CAT page of the product
+    scrap_template_image_1024 = fields.Image(related='scrap_template_id.image_1024', string="Template Image 1024")
     scrap_available_count = fields.Integer(
         "Available Parts", compute='_compute_scrap_available_count',
         help="Vehicles and parts of the brand in stock.")
@@ -38,6 +48,15 @@ class CrmLead(models.Model):
                                        related = 'partner_id.parent_id.category_id',
                                        readonly=False, store=True, string='Parent Tags')
 
+
+    @api.depends('scrap_template_id')
+    def _compute_scrap_template_description(self):
+        for lead in self:
+            # Without template, what was written is kept
+            if lead.scrap_template_id:
+                lead.scrap_template_description = lead.scrap_template_id.description
+            else:
+                lead.scrap_template_description = lead.scrap_template_description
 
     def _get_scrap_available_domain(self):
         self.ensure_one()

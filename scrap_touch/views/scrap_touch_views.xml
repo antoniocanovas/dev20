@@ -46,6 +46,29 @@
         </field>
     </record>
 
+    <!-- The keypad of the screen, chosen by each user in their preferences -->
+    <record id="view_users_form_simple_modif_scrap_touch" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.scrap_touch</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="inside">
+                <field name="scrap_touch_numpad" readonly="0"/>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_users_form_scrap_touch" model="ir.ui.view">
+        <field name="name">res.users.form.scrap_touch</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <group name="other_preferences" position="inside">
+                <field name="scrap_touch_numpad"/>
+            </group>
+        </field>
+    </record>
+
     <record id="purchase_order_form_inherit_scrap_touch" model="ir.ui.view">
         <field name="name">purchase.order.form.inherit.scrap_touch</field>
         <field name="model">purchase.order</field>

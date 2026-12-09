@@ -17,6 +17,32 @@
                     <field name="scrap_available_count" widget="statinfo" string="Available"/>
                 </button>
             </div>
+            <!-- The image of the scrap template, as the one of the form of the product: on the
+                 right of the name, 90x90, zoomed in on hover (a picture or a drawing) -->
+            <xpath expr="//div[hasclass('oe_title')]/.." position="inside">
+                <field name="scrap_template_image" widget="image" readonly="1"
+                       invisible="not scrap_template_image"
+                       options="{'size': [90, 90], 'zoom': True, 'img_class': 'border rounded h-100 object-fit-contain'}"/>
+            </xpath>
+            <!-- The details of the part, from the template, to complete: the first page -->
+            <page name="internal_notes" position="before">
+                <page string="Part Details" name="scrap_template_description"
+                      invisible="not scrap_template_id and not scrap_template_description">
+                    <!-- The details on the left and the image of the template on the right, half
+                         the width, as on the CAT page of the product -->
+                    <group>
+                        <group name="scrap_template_details">
+                            <field name="scrap_template_description" nolabel="1" colspan="2"
+                                   placeholder="Details of the part and what to ask the customer..."/>
+                        </group>
+                        <group name="scrap_template_image" invisible="not scrap_template_image">
+                            <field name="scrap_template_image_1024" invisible="1"/>
+                            <field name="scrap_template_image" widget="image" readonly="1" nolabel="1" colspan="2"
+                                   options="{'preview_image': 'scrap_template_image_1024', 'size': [0, 768]}"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
             <xpath expr="//div[hasclass('oe_title')]" position="before">
                 <h2>
                     <field name="brand_id" placeholder="Brand" required="1" options="{'no_quick_create':True, 'no_create_edit':True}"/>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- The card of the portal home (/my) that opens the self-training screen -->
+    <record id="portal_entry_support_touch" model="portal.entry">
+        <field name="name">Self-training</field>
+        <field name="description">Self-assessment, exams, video tutorials, podcasts, chat and tickets</field>
+        <field name="url">/my/soporte</field>
+        <field name="image" type="bytes" file="support_touch/static/description/icon.svg"/>
+        <field name="category">common_category</field>
+        <field name="is_config_card" eval="True"/>
+        <field name="sequence" eval="5"/>
+    </record>
+
+</odoo>

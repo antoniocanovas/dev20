@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="support_glossary_view_list" model="ir.ui.view">
+        <field name="name">support.glossary.list</field>
+        <field name="model">support.glossary</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="term"/>
+                <field name="meaning"/>
+                <field name="partner_id" options="{'no_create': True}"/>
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="support_glossary_view_search" model="ir.ui.view">
+        <field name="name">support.glossary.search</field>
+        <field name="model">support.glossary</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="term"/>
+                <field name="meaning"/>
+                <field name="partner_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="support_glossary_action" model="ir.actions.act_window">
+        <field name="name">Glossary</field>
+        <field name="res_model">support.glossary</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

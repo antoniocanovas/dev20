@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view" model="ir.ui.view">
+        <field name="name">product.template.form.mys_bom</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <field name="categ_id" position="after">
+                <field name="tipo_rejilla" invisible="not is_storable"/>
+            </field>
+            <page name="general_information" position="after">
+                <page string="Rejilla" name="mys_bom" invisible="product_variant_count &lt; 2 or not tipo_rejilla">
+                    <field name="mys_largo_attribute_id" invisible="1"/>
+                    <field name="mys_ancho_attribute_id" invisible="1"/>
+                    <group>
+                        <group string="Marco">
+                            <field name="mys_perfil_h_id" string="Perfil horizontal"/>
+                            <field name="mys_perfil_v_id" string="Perfil vertical"/>
+                            <field name="mys_angulo_id" string="Ángulos (4)"/>
+                        </group>
+                        <group string="Lamas">
+                            <field name="mys_guia_h_id" string="Guía horizontales"/>
+                            <field name="mys_guia_h_espaciado" string="Espaciado horizontales (mm)"/>
+                            <field name="mys_lama_h_id"/>
+                            <field name="mys_guia_v_id" string="Guía verticales"/>
+                            <field name="mys_guia_v_espaciado" string="Espaciado verticales (mm)"/>
+                            <field name="mys_lama_v_id"/>
+                        </group>
+                    </group>
+                    <group string="Fijaciones">
+                        <field name="mys_fijacion_tipo"/>
+                    </group>
+                    <field name="mys_fijacion_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_id"/>
+                            <field name="distribucion"/>
+                        </list>
+                    </field>
+                    <group string="Medidas a crear o actualizar">
+                        <p class="text-muted" colspan="2">
+                            Vacío = todas las medidas. Así se pueden generar las LdM en varias tandas.
+                        </p>
+                        <group>
+                            <field name="mys_largo_desde_id" domain="[('attribute_id', '=', mys_largo_attribute_id)]" options="{'no_create': True}"/>
+                            <field name="mys_largo_hasta_id" domain="[('attribute_id', '=', mys_largo_attribute_id)]" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="mys_ancho_desde_id" domain="[('attribute_id', '=', mys_ancho_attribute_id)]" options="{'no_create': True}"/>
+                            <field name="mys_ancho_hasta_id" domain="[('attribute_id', '=', mys_ancho_attribute_id)]" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <button name="action_mys_update_bom" type="object" string="Actualizar LdM" class="btn-primary"
+                            confirm="Se crearán o reescribirán las LdM generadas de las variantes del rango. ¿Continuar?"/>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Cliente Frutas Levante: valida automáticamente, todo su contenido está validado -->
+
+    <record id="a_card_1" model="support.card">
+        <field name="name">¿Cómo se confirma un presupuesto?</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">10</field>
+        <field name="question" type="html"><p>Tienes un presupuesto en borrador para un cliente. ¿Cómo lo conviertes en pedido de venta?</p></field>
+        <field name="answer" type="html"><p>Abre el presupuesto y pulsa <b>Confirmar</b>. Pasa a <i>Pedido de venta</i> y se crea el albarán de salida.</p></field>
+    </record>
+
+    <record id="a_card_2" model="support.card">
+        <field name="name">¿Cómo se envía un presupuesto por correo?</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">20</field>
+        <field name="question" type="html"><p>¿Cómo mandas el presupuesto al cliente sin imprimirlo?</p></field>
+        <field name="answer" type="html"><p>Pulsa <b>Enviar por correo electrónico</b>: Odoo adjunta el PDF y lo envía al contacto del cliente.</p></field>
+    </record>
+
+    <record id="a_card_3" model="support.card">
+        <field name="name">¿Cómo se recibe una compra?</field>
+        <field name="topic_id" ref="support_touch.topic_purchase"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">30</field>
+        <field name="question" type="html"><p>Ha llegado el camión del agricultor. ¿Dónde registras la mercancía recibida?</p></field>
+        <field name="answer" type="html"><p>En el pedido de compra, botón <b>Recepción</b>: revisa las cantidades y pulsa <b>Validar</b>.</p></field>
+    </record>
+
+    <record id="a_card_4" model="support.card">
+        <field name="name">¿Cómo veo el stock de un producto?</field>
+        <field name="topic_id" ref="support_touch.topic_inventory"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">40</field>
+        <field name="question" type="html"><p>¿Dónde consultas cuántos kilos de naranja quedan en el almacén?</p></field>
+        <field name="answer" type="html"><p>Inventario &gt; Productos, abre el producto y mira el botón <b>A mano</b>.</p></field>
+    </record>
+
+    <record id="a_exam_1" model="support.exam">
+        <field name="name">Ventas básicas</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="description">Cinco preguntas sobre presupuestos y pedidos de venta.</field>
+        <field name="question_ids" eval="[
+            Command.create({'sequence': 1, 'name': '¿Qué botón convierte un presupuesto en pedido?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Confirmar', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Guardar', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Enviar', 'is_correct': False})]}),
+            Command.create({'sequence': 2, 'name': '¿Qué documentos se generan al confirmar un pedido con productos almacenables?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Un albarán de salida', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Una factura en borrador automáticamente', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Una orden de compra siempre', 'is_correct': False})]}),
+            Command.create({'sequence': 3, 'name': '¿Desde dónde se envía el presupuesto por correo?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Botón Enviar por correo electrónico', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Menú Ajustes', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Informes de ventas', 'is_correct': False})]}),
+            Command.create({'sequence': 4, 'name': '¿Qué datos son obligatorios en un presupuesto? (varias)', 'option_ids': [Command.create({'sequence': 1, 'name': 'El cliente', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'Al menos una línea para confirmarlo', 'is_correct': True}), Command.create({'sequence': 3, 'name': 'La fecha de entrega', 'is_correct': False}), Command.create({'sequence': 4, 'name': 'Una nota interna', 'is_correct': False})]}),
+            Command.create({'sequence': 5, 'name': 'Un pedido confirmado, ¿se puede cancelar?', 'option_ids': [Command.create({'sequence': 1, 'name': 'Sí, con el botón Cancelar', 'is_correct': True}), Command.create({'sequence': 2, 'name': 'No, nunca', 'is_correct': False}), Command.create({'sequence': 3, 'name': 'Solo borrándolo', 'is_correct': False})]}),
+        ]"/>
+    </record>
+
+    <record id="a_video_1" model="support.video">
+        <field name="name">Confirmar un presupuesto</field>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">10</field>
+        <field name="url">https://www.youtube.com/results?search_query=odoo+confirmar+presupuesto</field>
+        <field name="description">Del presupuesto al pedido de venta, paso a paso.</field>
+    </record>
+
+    <record id="a_video_2" model="support.video">
+        <field name="name">Recepción de mercancía</field>
+        <field name="topic_id" ref="support_touch.topic_inventory"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="sequence">20</field>
+        <field name="url">https://www.youtube.com/results?search_query=odoo+recepcion+inventario</field>
+        <field name="description">Cómo validar una recepción de compra.</field>
+    </record>
+
+    <record id="a_podcast_1" model="support.podcast">
+        <field name="name">El inventario en cinco minutos</field>
+        <field name="topic_id" ref="support_touch.topic_inventory"/>
+        <field name="partner_id" ref="customer_a"/>
+        <field name="state">validated</field>
+        <field name="url">https://example.com/podcast/inventario.mp3</field>
+        <field name="description">Ubicaciones, movimientos y ajustes de inventario explicados de forma sencilla.</field>
+    </record>
+
+    <record id="a_glossary_1" model="support.glossary">
+        <field name="term">Albarán</field>
+        <field name="meaning">Documento que acompaña a la mercancía en la entrega (en Odoo, la transferencia de salida).</field>
+        <field name="partner_id" ref="customer_a"/>
+    </record>
+
+    <record id="a_glossary_2" model="support.glossary">
+        <field name="term">Merma</field>
+        <field name="meaning">Pérdida de producto por deterioro; en Odoo se registra como desecho.</field>
+        <field name="partner_id" ref="customer_a"/>
+    </record>
+
+    <record id="a_chat_1" model="support.chat">
+        <field name="name">Duplicar un pedido</field>
+        <field name="user_id" ref="user_client_a"/>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="message_ids" eval="[
+            Command.create({'role': 'user', 'body': '¿Cómo repito el pedido de la semana pasada de un cliente?', 'date': (DateTime.now() - timedelta(minutes=30)).strftime('%Y-%m-%d %H:%M:%S')}),
+            Command.create({'role': 'system', 'body': 'Chat en preparación: esta respuesta es un marcador de posición.', 'date': (DateTime.now() - timedelta(minutes=29)).strftime('%Y-%m-%d %H:%M:%S')}),
+            Command.create({'role': 'user', 'body': 'Vale, gracias.', 'date': (DateTime.now() - timedelta(minutes=28)).strftime('%Y-%m-%d %H:%M:%S')}),
+            Command.create({'role': 'system', 'body': 'Chat en preparación: esta respuesta es un marcador de posición.', 'date': (DateTime.now() - timedelta(minutes=27)).strftime('%Y-%m-%d %H:%M:%S')}),
+        ]"/>
+    </record>
+
+    <record id="a_ticket_1" model="support.ticket">
+        <field name="name">No puedo confirmar un presupuesto</field>
+        <field name="user_id" ref="user_client_a"/>
+        <field name="topic_id" ref="support_touch.topic_sales"/>
+        <field name="state">new</field>
+        <field name="description" type="html"><p>Al pulsar Confirmar sale un aviso de que falta la tarifa.</p></field>
+    </record>
+
+    <record id="a_ticket_2" model="support.ticket">
+        <field name="name">Stock negativo en naranjas</field>
+        <field name="user_id" ref="user_client_a"/>
+        <field name="topic_id" ref="support_touch.topic_inventory"/>
+        <field name="state">in_progress</field>
+        <field name="consultant_id" ref="user_consultant"/>
+        <field name="description" type="html"><p>El producto Naranja aparece con stock negativo tras la última venta.</p></field>
+    </record>
+
+</odoo>

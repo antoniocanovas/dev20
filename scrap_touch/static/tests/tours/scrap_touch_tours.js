@@ -109,7 +109,27 @@ registry.category("web_tour.tours").add("scrap_touch_entry_tour", {
             trigger: ".o_scrap_touch_numpad_clear",
             run: "click",
         },
-        ...numpad("900"),
+        {
+            content: "The keypad is a calculator: 450 × 2 =",
+            trigger: ".o_scrap_touch_numpad_key:contains(4)",
+            run: "click",
+        },
+        ...numpad("50"),
+        {
+            trigger: ".o_scrap_touch_numpad_operator:contains(×)",
+            run: "click",
+        },
+        ...numpad("2"),
+        {
+            trigger: ".o_scrap_touch_price:value(450×2)",
+        },
+        {
+            trigger: ".o_scrap_touch_numpad_equals",
+            run: "click",
+        },
+        {
+            trigger: ".o_scrap_touch_price:value(900)",
+        },
         {
             trigger: ".o_scrap_touch_add:contains(Update line)",
             run: "click",
@@ -650,6 +670,331 @@ registry.category("web_tour.tours").add("scrap_touch_cat_tour", {
         },
         {
             trigger: ".o_scrap_touch_draft_filters:not(:has(.o_scrap_touch_draft_filter_on_sale))",
+        },
+    ],
+});
+
+// With the keyboard: the focus on the first field of each screen, the arrows and Enter (the
+// screen of the test isn't a touch screen)
+registry.category("web_tour.tours").add("scrap_touch_keyboard_tour", {
+    steps: () => [
+        {
+            content: "The first mode is focused in the main menu",
+            trigger: ".o_scrap_touch_mode_entry:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_mode_resale:focus",
+            run: "press ArrowUp",
+        },
+        {
+            content: "Enter opens the mode focused",
+            trigger: ".o_scrap_touch_mode_entry:focus",
+            run: "press Enter",
+        },
+        {
+            content: "The search of the purchases is focused; right goes to New purchase",
+            trigger: ".o_scrap_touch_draft_search:focus",
+            run: "press ArrowRight",
+        },
+        {
+            trigger: ".o_scrap_touch_new_draft:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Enter in the search chooses the only supplier found",
+            trigger: ".o_scrap_touch_partner_search:focus",
+            run: "edit Tour Scrap && press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_partner_name:contains(Tour Scrap Supplier)",
+        },
+        {
+            content: "Down from the search of the products goes to the products, Enter chooses",
+            trigger: ".o_scrap_touch_product_search:focus",
+            run: "edit Tour Vehicle && press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_product:focus",
+            run: "press Enter",
+        },
+        {
+            content: "The license plate is focused; Enter goes to the price. Without the keypad (automatic, not a touch screen)",
+            trigger: ".o_scrap_touch_body:not(:has(.o_scrap_touch_numpad)) .o_scrap_touch_lot_name:focus",
+            run: "edit 1111 aaa && press Enter",
+        },
+        {
+            content: "Enter in the price adds the line",
+            trigger: ".o_scrap_touch_price:focus",
+            run: "edit 100 && press Enter",
+        },
+        {
+            content: "Back to the products, their search focused",
+            trigger: ".o_scrap_touch_product_search:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_product:focus",
+            run: "press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_lot_name:focus",
+            run: "edit 2222bbb && press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_price:focus",
+            run: "edit 50 && press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_line_lot:contains(2222BBB)",
+        },
+        {
+            trigger: ".o_scrap_touch_save_state .text-success",
+            run: "press F8",
+        },
+        {
+            content: "F8 goes to the last line of the ticket",
+            trigger: ".o_scrap_touch_line:contains(2222BBB) .o_scrap_touch_line_info:focus",
+            run: "press ArrowUp",
+        },
+        {
+            trigger: ".o_scrap_touch_line:contains(1111AAA) .o_scrap_touch_line_info:focus",
+            run: "press ArrowRight",
+        },
+        {
+            content: "Right goes to the trash of the line, down to that of the next line",
+            trigger: ".o_scrap_touch_line:contains(1111AAA) .o_scrap_touch_remove_line:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_line:contains(2222BBB) .o_scrap_touch_remove_line:focus",
+            run: "press Delete",
+        },
+        {
+            content: "Delete asks first",
+            trigger: ".modal .btn-primary:contains(Remove)",
+            run: "click",
+        },
+        {
+            trigger: ".o_scrap_touch_lines:not(:has(.o_scrap_touch_line:contains(2222BBB)))",
+        },
+        {
+            content: "The focus goes to the line left",
+            trigger: ".o_scrap_touch_line:contains(1111AAA) .o_scrap_touch_line_info:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Enter on the line changes it",
+            trigger: ".o_scrap_touch_lot_name:focus:value(1111AAA)",
+            run: "press Enter",
+        },
+        {
+            content: "An operation typed in the price is worked out with Enter",
+            trigger: ".o_scrap_touch_price:focus",
+            run: "edit 50*2+20 && press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_line_price:contains(120)",
+        },
+        {
+            trigger: ".o_scrap_touch_save_state .text-success",
+            run: "press Control+Enter",
+        },
+        {
+            content: "Ctrl+Enter purchases and receives; the next thing to do, or a new purchase, is focused",
+            trigger: ".o_scrap_touch_done .btn-primary:focus",
+            run: "press ArrowRight",
+        },
+        {
+            content: "The arrows go along the buttons",
+            trigger: ".o_scrap_touch_open_document:focus",
+            run: "press F7",
+        },
+        {
+            content: "F7 starts a new purchase",
+            trigger: ".o_scrap_touch_partner_search:focus",
+            run: "press Escape",
+        },
+        {
+            content: "Down from the search goes to the filter chosen; right to the next ones",
+            trigger: ".o_scrap_touch_draft_search:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_draft_filter_draft:focus",
+            run: "press ArrowRight",
+        },
+        {
+            trigger: ".o_scrap_touch_draft_filter_to_receive:focus",
+            run: "press ArrowRight",
+        },
+        {
+            trigger: ".o_scrap_touch_draft_filter_to_invoice:focus",
+            run: "press ArrowRight",
+        },
+        {
+            trigger: ".o_scrap_touch_draft_filter_all:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Up goes back to the search",
+            trigger: ".o_scrap_touch_draft_filter_all.o_scrap_touch_filter_active:focus",
+            run: "press ArrowUp",
+        },
+        {
+            content: "Enter with the license plate opens its purchase",
+            trigger: ".o_scrap_touch_draft_search:focus",
+            run: "edit 1111AAA && press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_summary_title",
+            run: "press F5",
+        },
+        {
+            content: "Enter with the license plate opens the vehicle",
+            trigger: ".o_scrap_touch_vehicle_search:focus",
+            run: "edit 1111-aaa && press Enter",
+        },
+        {
+            content: "In the vehicles, back to the list is focused",
+            trigger: ".o_scrap_touch_back_to_vehicles:focus",
+            run: "press Escape",
+        },
+        {
+            content: "Back to the list, the vehicle left is focused",
+            trigger: ".o_scrap_touch_vehicle:focus:contains(1111AAA)",
+            run: "press F3",
+        },
+        {
+            trigger: ".o_scrap_touch_vehicle_search:focus",
+            run: "edit TOURKB1 && press Enter",
+        },
+        {
+            content: "In the decontamination, Decontaminate is focused",
+            trigger: ".o_scrap_touch_decontaminate:focus",
+            run: "press Enter",
+        },
+        {
+            content: "The first waste is focused, Enter chooses it",
+            trigger: ".o_scrap_touch_part:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Its quantity is focused",
+            trigger: ".o_scrap_touch_waste_quantity:focus",
+            run: "press Escape",
+        },
+        {
+            content: "Escape leaves the waste, the waste focused again",
+            trigger: ".o_scrap_touch_part:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Without an option chosen, Enter in the quantity goes to the options",
+            trigger: ".o_scrap_touch_waste_quantity:focus",
+            run: "edit 3 && press Enter",
+        },
+        {
+            content: "Enter chooses the option and goes on to Confirm",
+            trigger: ".o_scrap_touch_part_option_discarded:focus",
+            run: "press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_confirm_part:focus",
+            run: "press Enter",
+        },
+        {
+            content: "Confirmed: the waste focused again",
+            trigger: ".o_scrap_touch_parts tr:contains(Tour Keyboard Oil)",
+        },
+        {
+            trigger: ".o_scrap_touch_part:focus",
+            run: "press ArrowDown",
+        },
+        {
+            content: "Down from the parts goes to the parts marked",
+            trigger: ".o_scrap_touch_parts .o_scrap_touch_edit_part:focus",
+            run: "press ArrowRight",
+        },
+        {
+            trigger: ".o_scrap_touch_parts .o_scrap_touch_undo_part:focus",
+            run: "press ArrowUp",
+        },
+        {
+            content: "Up from the first row goes back to the parts to mark",
+            trigger: ".o_scrap_touch_part:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_parts .o_scrap_touch_edit_part:focus",
+            run: "press Delete",
+        },
+        {
+            content: "Delete asks first",
+            trigger: ".modal .btn-primary:contains(Delete)",
+            run: "click",
+        },
+        {
+            trigger: ".o_scrap_touch_body:not(:has(.o_scrap_touch_parts))",
+        },
+        {
+            content: "Nothing marked left: the waste focused",
+            trigger: ".o_scrap_touch_part:focus",
+            run: "press F4",
+        },
+        {
+            trigger: ".o_scrap_touch_vehicle_search:focus",
+            run: "edit TOURKB2 && press Enter",
+        },
+        {
+            content: "In the dismantling, Dismantle is focused",
+            trigger: ".o_scrap_touch_dismantle:focus",
+            run: "press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_part:contains(Tour KB Wheel):focus",
+            run: "press Enter",
+        },
+        {
+            content: "The first option is focused; + adds one to the quantity",
+            trigger: ".o_scrap_touch_part_option_excellent:focus",
+            // "press +" would be read as a combination of keys
+            run() {
+                this.anchor.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+            },
+        },
+        {
+            trigger: ".o_scrap_touch_part_quantity:contains(2)",
+            run: "press ArrowRight",
+        },
+        {
+            content: "The options two in a row: right, then down",
+            trigger: ".o_scrap_touch_part_option_good:focus",
+            run: "press ArrowDown",
+        },
+        {
+            trigger: ".o_scrap_touch_part_option_functional:focus",
+            run: "press Enter",
+        },
+        {
+            trigger: ".o_scrap_touch_confirm_part:focus",
+            run: "press ArrowUp",
+        },
+        {
+            content: "Up from the buttons under the options goes back to the option chosen",
+            trigger: ".o_scrap_touch_change_location:focus",
+            run: "press ArrowUp",
+        },
+        {
+            trigger: ".o_scrap_touch_part_option_functional:focus.btn-success",
+            run: "press Control+Enter",
+        },
+        {
+            content: "Ctrl+Enter confirms; nothing left, the vehicle is dismantled and Back is focused",
+            trigger: ".o_scrap_touch_close_dismantle:focus",
+        },
+        {
+            trigger: ".o_scrap_touch_dismantled",
         },
     ],
 });

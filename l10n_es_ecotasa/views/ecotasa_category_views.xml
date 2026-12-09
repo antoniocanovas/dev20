@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ecotasa_category_view_list" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.category.list</field>
+        <field name="model">l10n_es_ecotasa.category</field>
+        <field name="arch" type="xml">
+            <list string="Ecotasa categories">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="flow" optional="show"/>
+                <field name="battery_type" optional="show"/>
+                <field name="channel"/>
+                <field name="calc_type"/>
+                <field name="current_rate"/>
+                <field name="ler_code" optional="show"/>
+                <field name="scrap_partner_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ecotasa_category_view_form" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.category.form</field>
+        <field name="model">l10n_es_ecotasa.category</field>
+        <field name="arch" type="xml">
+            <form string="Ecotasa category">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="scrap_partner_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="flow"/>
+                            <field name="battery_type" invisible="flow != 'batteries'"/>
+                            <field name="ler_code"/>
+                            <field name="channel"/>
+                            <field name="calc_type"/>
+                            <field name="current_rate"/>
+                        </group>
+                    </group>
+                    <field name="rate_ids">
+                        <list editable="bottom">
+                            <field name="date_from"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ecotasa_category_view_search" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.category.search</field>
+        <field name="model">l10n_es_ecotasa.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="scrap_partner_id"/>
+                <field name="ler_code"/>
+                <filter name="raee" string="WEEE (RAEE)" domain="[('flow', '=', 'raee')]"/>
+                <filter name="batteries" string="Batteries" domain="[('flow', '=', 'batteries')]"/>
+                <separator/>
+                <filter name="domestic" string="Domestic" domain="[('channel', '=', 'domestic')]"/>
+                <filter name="professional" string="Professional" domain="[('channel', '=', 'professional')]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_flow" string="Flow" context="{'group_by': 'flow'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ecotasa_category" model="ir.actions.act_window">
+        <field name="name">Ecotasa categories</field>
+        <field name="res_model">l10n_es_ecotasa.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the ecotasa categories of your SCRAP</p>
+            <p>Each category (e.g. 5 small equipment, domestic, or portable batteries) has its flow, its LER code and its rates by date, per unit or per kg.</p>
+        </field>
+    </record>
+</odoo>

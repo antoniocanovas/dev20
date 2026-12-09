@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_breadcrumbs_support_touch" inherit_id="portal.portal_breadcrumbs" name="Portal breadcrumbs: self-training">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'support_touch'" class="breadcrumb-item active">Self-training</li>
+        </xpath>
+    </template>
+
+    <!-- The touch screen in the portal: the same component as in the backend -->
+    <template id="portal_support_touch" name="Self-training">
+        <t t-call="portal.portal_layout">
+            <t t-set="title">Self-training</t>
+            <owl-component name="support_touch.screen" class="d-block o_support_touch_portal_root"
+                           t-att-props="json.dumps({'portal': True})"/>
+        </t>
+    </template>
+
+</odoo>

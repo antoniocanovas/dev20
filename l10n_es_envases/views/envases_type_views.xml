@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="envases_type_view_list" model="ir.ui.view">
+        <field name="name">l10n_es_envases.type.list</field>
+        <field name="model">l10n_es_envases.type</field>
+        <field name="arch" type="xml">
+            <list string="Packaging types">
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="weight"/>
+                <field name="product_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="envases_type_view_form" model="ir.ui.view">
+        <field name="name">l10n_es_envases.type.form</field>
+        <field name="model">l10n_es_envases.type</field>
+        <field name="arch" type="xml">
+            <form string="Packaging type">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_products" type="object" class="oe_stat_button" icon="fa-cubes">
+                            <field name="product_count" widget="statinfo" string="Products"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Small downlight box"/>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="weight"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="weight"/>
+                            <field name="units" optional="show"/>
+                            <field name="material" column_invisible="1"/>
+                            <field name="recycled_pct" invisible="material != 'plastic'" optional="show"/>
+                        </list>
+                    </field>
+                    <div class="text-muted small">
+                        Packaging of each unit of the products of this type. For packaging shared by several units
+                        (an outer box of 10), divide its kg and units by the units it holds.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="envases_type_view_search" model="ir.ui.view">
+        <field name="name">l10n_es_envases.type.search</field>
+        <field name="model">l10n_es_envases.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="line_ids" string="Packaging category" filter_domain="[('line_ids.category_id', 'ilike', self)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_envases_type" model="ir.actions.act_window">
+        <field name="name">Packaging types</field>
+        <field name="res_model">l10n_es_envases.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the packaging types of your products</p>
+            <p>A packaging type (e.g. "Small downlight box") lists the elements of the packaging, by category, with their kg per unit. Then choose it in each product, as the ecotasa type.</p>
+        </field>
+    </record>
+</odoo>

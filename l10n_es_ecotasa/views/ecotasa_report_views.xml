@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ecotasa_declaration_view_pivot" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.declaration.line.pivot</field>
+        <field name="model">l10n_es_ecotasa.declaration.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Ecotasa declaration" sample="1">
+                <field name="destination" type="row"/>
+                <field name="flow" type="row"/>
+                <field name="category_id" type="row"/>
+                <field name="date" interval="quarter" type="col"/>
+                <field name="units" type="measure"/>
+                <field name="weight" type="measure"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ecotasa_declaration_view_list" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.declaration.line.list</field>
+        <field name="model">l10n_es_ecotasa.declaration.line</field>
+        <field name="arch" type="xml">
+            <list string="Ecotasa declaration" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="destination"/>
+                <field name="country_id" optional="hide"/>
+                <field name="flow" optional="show"/>
+                <field name="category_id"/>
+                <field name="channel" optional="hide"/>
+                <field name="separate_line" optional="hide"/>
+                <field name="units" sum="Total"/>
+                <field name="weight" sum="Total"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ecotasa_declaration_view_search" model="ir.ui.view">
+        <field name="name">l10n_es_ecotasa.declaration.line.search</field>
+        <field name="model">l10n_es_ecotasa.declaration.line</field>
+        <field name="arch" type="xml">
+            <search string="Ecotasa declaration">
+                <field name="category_id"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="date" string="Invoice date" date="date"/>
+                <separator/>
+                <filter name="spain" string="Spanish market" domain="[('destination', '=', 'es')]"/>
+                <filter name="out_of_spain" string="Out of Spain (exported)" domain="[('destination', 'in', ('eu', 'export'))]"/>
+                <filter name="no_country" string="No country" domain="[('destination', '=', 'unknown')]"/>
+                <separator/>
+                <filter name="raee" string="WEEE (RAEE)" domain="[('flow', '=', 'raee')]"/>
+                <filter name="batteries" string="Batteries" domain="[('flow', '=', 'batteries')]"/>
+                <separator/>
+                <filter name="domestic" string="Domestic" domain="[('channel', '=', 'domestic')]"/>
+                <filter name="professional" string="Professional" domain="[('channel', '=', 'professional')]"/>
+                <separator/>
+                <filter name="out_invoice" string="Invoices" domain="[('move_type', '=', 'out_invoice')]"/>
+                <filter name="out_refund" string="Refunds" domain="[('move_type', '=', 'out_refund')]"/>
+                <filter name="group_destination" string="Destination" context="{'group_by': 'destination'}"/>
+                <filter name="group_flow" string="Flow" context="{'group_by': 'flow'}"/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                <filter name="group_quarter" string="Quarter" context="{'group_by': 'date:quarter'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ecotasa_declaration" model="ir.actions.act_window">
+        <field name="name">Ecotasa declaration</field>
+        <field name="res_model">l10n_es_ecotasa.declaration.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_group_destination': 1, 'search_default_group_flow': 1,
+                               'search_default_group_category': 1, 'search_default_group_quarter': 1}</field>
+        <field name="search_view_id" ref="ecotasa_declaration_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ecotasa in posted invoices yet</p>
+            <p>Units and kg of the products with ecotasa invoiced, by destination, flow, category and quarter, for the
+                quarterly declaration to the register and to the SCRAP. Sales outside Spain are declared as exported.
+                Refunds subtract.</p>
+        </field>
+    </record>
+</odoo>

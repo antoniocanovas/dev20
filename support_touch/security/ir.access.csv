@@ -1,0 +1,44 @@
+id,name,model_id,group_id/id,operation,domain
+access_support_topic_user,support.topic user,support.topic,group_support_user,r,
+access_support_topic_consultant,support.topic consultant,support.topic,group_support_consultant,crud,
+rule_support_topic_company,support.topic multi-company,support.topic,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_support_glossary_user,support.glossary user: of their customer,support.glossary,group_support_user,r,"[('partner_id', '=', user.partner_id.commercial_partner_id.id)]"
+access_support_glossary_consultant,support.glossary consultant,support.glossary,group_support_consultant,crud,
+rule_support_glossary_company,support.glossary multi-company,support.glossary,,crud,"[('company_id', 'in', company_ids)]"
+access_support_card_user,support.card user: validated common or of their customer,support.card,group_support_user,r,"[('state', '=', 'validated'), ('partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_card_consultant,support.card consultant,support.card,group_support_consultant,crud,
+rule_support_card_company,support.card multi-company,support.card,,crud,"[('company_id', 'in', company_ids)]"
+access_support_exam_user,support.exam user: validated common or of their customer,support.exam,group_support_user,r,"[('state', '=', 'validated'), ('partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_exam_consultant,support.exam consultant,support.exam,group_support_consultant,crud,
+rule_support_exam_company,support.exam multi-company,support.exam,,crud,"[('company_id', 'in', company_ids)]"
+access_support_exam_question_user,support.exam.question user: validated,support.exam.question,group_support_user,r,"[('exam_id.state', '=', 'validated'), ('exam_id.partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_exam_question_consultant,support.exam.question consultant,support.exam.question,group_support_consultant,crud,
+rule_support_exam_question_company,support.exam.question multi-company,support.exam.question,,crud,"[('company_id', 'in', company_ids)]"
+access_support_exam_option_user,support.exam.option user: validated,support.exam.option,group_support_user,r,"[('question_id.exam_id.state', '=', 'validated'), ('question_id.exam_id.partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_exam_option_consultant,support.exam.option consultant,support.exam.option,group_support_consultant,crud,
+rule_support_exam_option_company,support.exam.option multi-company,support.exam.option,,crud,"[('company_id', 'in', company_ids)]"
+access_support_exam_attempt_user,support.exam.attempt user: own,support.exam.attempt,group_support_user,cr,"[('user_id', '=', user.id)]"
+access_support_exam_attempt_consultant,support.exam.attempt consultant,support.exam.attempt,group_support_consultant,crud,
+rule_support_exam_attempt_company,support.exam.attempt multi-company,support.exam.attempt,,crud,"[('company_id', 'in', company_ids)]"
+access_support_video_user,support.video user: validated common or of their customer,support.video,group_support_user,r,"[('state', '=', 'validated'), ('partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_video_consultant,support.video consultant,support.video,group_support_consultant,crud,
+rule_support_video_company,support.video multi-company,support.video,,crud,"[('company_id', 'in', company_ids)]"
+access_support_podcast_user,support.podcast user: validated common or of their customer,support.podcast,group_support_user,r,"[('state', '=', 'validated'), ('partner_id', 'in', [False, user.partner_id.commercial_partner_id.id])]"
+access_support_podcast_consultant,support.podcast consultant,support.podcast,group_support_consultant,crud,
+rule_support_podcast_company,support.podcast multi-company,support.podcast,,crud,"[('company_id', 'in', company_ids)]"
+access_support_chat_user,support.chat user: own,support.chat,group_support_user,cru,"[('user_id', '=', user.id)]"
+access_support_chat_consultant,support.chat consultant,support.chat,group_support_consultant,crud,
+rule_support_chat_company,support.chat multi-company,support.chat,,crud,"[('company_id', 'in', company_ids)]"
+access_support_chat_message_user,support.chat.message user: own,support.chat.message,group_support_user,r,"[('user_id', '=', user.id)]"
+access_support_chat_message_consultant,support.chat.message consultant,support.chat.message,group_support_consultant,crud,
+rule_support_chat_message_company,support.chat.message multi-company,support.chat.message,,crud,"[('company_id', 'in', company_ids)]"
+access_support_ticket_user,support.ticket user: own,support.ticket,group_support_user,cr,"[('user_id', '=', user.id)]"
+access_support_ticket_consultant,support.ticket consultant,support.ticket,group_support_consultant,crud,
+rule_support_ticket_company,support.ticket multi-company,support.ticket,,crud,"[('company_id', 'in', company_ids)]"
+access_support_recent_user,support.recent user: own,support.recent,group_support_user,crud,"[('user_id', '=', user.id)]"
+rule_support_recent_company,support.recent multi-company,support.recent,,crud,"[('company_id', 'in', company_ids)]"
+access_support_recent_consultant,support.recent consultant: own,support.recent,group_support_consultant,crud,"[('user_id', '=', user.id)]"
+access_support_progress_user,support.progress user: own,support.progress,group_support_user,crud,"[('user_id', '=', user.id)]"
+access_support_progress_consultant_own,support.progress consultant: own,support.progress,group_support_consultant,crud,"[('user_id', '=', user.id)]"
+access_support_progress_consultant,support.progress consultant: read all,support.progress,group_support_consultant,r,
+rule_support_progress_company,support.progress multi-company,support.progress,,crud,"[('company_id', 'in', company_ids)]"

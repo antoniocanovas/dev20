@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_ecotasa" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//td[@name='td_product_name']//div[hasclass('o_product_name_cell')]" position="inside">
+            <div t-if="doc.ecotasa_separate_line and line.ecotasa_amount_unit and not line.is_ecotasa_line" class="text-muted small o_ecotasa_included">
+                Ecotasa:
+                <span t-field="line.ecotasa_amount_unit" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/> / unit
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <t t-set="ecotasa_rii_aee" t-value="doc.company_id.l10n_es_ecotasa_rii_aee"/>
+            <p t-if="ecotasa_rii_aee" class="text-muted small mt-2" name="ecotasa_rii_aee">
+                Nº Registro Productores AEE (RII-AEE): <span t-out="ecotasa_rii_aee"/>
+            </p>
+        </xpath>
+    </template>
+
+    <template id="report_invoice_document_ecotasa" inherit_id="account.report_invoice_document">
+        <xpath expr="//td[@name='account_invoice_line_name']" position="inside">
+            <div t-if="o.ecotasa_separate_line and line.ecotasa_amount_unit and not line.is_ecotasa_line" class="text-muted small o_ecotasa_included">
+                Ecotasa:
+                <span t-field="line.ecotasa_amount_unit" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> / unit
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='comment']" position="after">
+            <t t-set="ecotasa_rii_aee" t-value="o.company_id.l10n_es_ecotasa_rii_aee"/>
+            <p t-if="ecotasa_rii_aee and o.move_type in ('out_invoice', 'out_refund')" class="text-muted small" name="ecotasa_rii_aee">
+                Nº Registro Productores AEE (RII-AEE): <span t-out="ecotasa_rii_aee"/>
+            </p>
+        </xpath>
+    </template>
+</odoo>

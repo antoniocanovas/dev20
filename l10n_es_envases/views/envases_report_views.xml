@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="envases_declaration_view_pivot" model="ir.ui.view">
+        <field name="name">l10n_es_envases.declaration.line.pivot</field>
+        <field name="model">l10n_es_envases.declaration.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Packaging declaration" sample="1">
+                <field name="destination" type="row"/>
+                <field name="packaging_class" type="row"/>
+                <field name="material" type="row"/>
+                <field name="date" interval="year" type="col"/>
+                <field name="weight" type="measure"/>
+                <field name="units" type="measure"/>
+                <field name="plastic_virgin_weight" type="measure"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="envases_declaration_view_list" model="ir.ui.view">
+        <field name="name">l10n_es_envases.declaration.line.list</field>
+        <field name="model">l10n_es_envases.declaration.line</field>
+        <field name="arch" type="xml">
+            <list string="Packaging declaration" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="envases_type_id" optional="hide"/>
+                <field name="destination"/>
+                <field name="country_id" optional="hide"/>
+                <field name="category_id"/>
+                <field name="packaging_class" optional="show"/>
+                <field name="material" optional="show"/>
+                <field name="reusable" optional="hide"/>
+                <field name="scrap_partner_id" optional="hide"/>
+                <field name="units" sum="Total"/>
+                <field name="weight" sum="Total"/>
+                <field name="plastic_virgin_weight" sum="Total" optional="hide"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="envases_declaration_view_search" model="ir.ui.view">
+        <field name="name">l10n_es_envases.declaration.line.search</field>
+        <field name="model">l10n_es_envases.declaration.line</field>
+        <field name="arch" type="xml">
+            <search string="Packaging declaration">
+                <field name="category_id"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="scrap_partner_id"/>
+                <field name="envases_type_id"/>
+                <filter name="date" string="Invoice date" date="date"/>
+                <separator/>
+                <filter name="spain" string="Spanish market" domain="[('destination', '=', 'es')]"/>
+                <filter name="out_of_spain" string="Out of Spain" domain="[('destination', 'in', ('eu', 'export'))]"/>
+                <filter name="no_country" string="No country" domain="[('destination', '=', 'unknown')]"/>
+                <separator/>
+                <filter name="domestic" string="Domestic" domain="[('packaging_class', '=', 'domestic')]"/>
+                <filter name="commercial" string="Commercial" domain="[('packaging_class', '=', 'commercial')]"/>
+                <filter name="industrial" string="Industrial" domain="[('packaging_class', '=', 'industrial')]"/>
+                <separator/>
+                <filter name="plastic" string="Plastic" domain="[('material', '=', 'plastic')]"/>
+                <separator/>
+                <filter name="out_invoice" string="Invoices" domain="[('move_type', '=', 'out_invoice')]"/>
+                <filter name="out_refund" string="Refunds" domain="[('move_type', '=', 'out_refund')]"/>
+                <filter name="group_destination" string="Destination" context="{'group_by': 'destination'}"/>
+                <filter name="group_class" string="Packaging class" context="{'group_by': 'packaging_class'}"/>
+                <filter name="group_material" string="Material" context="{'group_by': 'material'}"/>
+                <filter name="group_envases_type" string="Packaging type" context="{'group_by': 'envases_type_id'}"/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                <filter name="group_year" string="Year" context="{'group_by': 'date:year'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_envases_declaration" model="ir.actions.act_window">
+        <field name="name">Packaging declaration</field>
+        <field name="res_model">l10n_es_envases.declaration.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_spain': 1, 'search_default_group_class': 1,
+                               'search_default_group_material': 1, 'search_default_group_year': 1}</field>
+        <field name="search_view_id" ref="envases_declaration_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No packaged products in posted invoices yet</p>
+            <p>Kg and units of packaging invoiced, by packaging class, material and year, for the annual declaration to
+                the Registro de Productores de Producto (before 31 March) and to the SCRAP. Refunds subtract; the
+                packaging sent outside Spain is shown apart.</p>
+        </field>
+    </record>
+</odoo>

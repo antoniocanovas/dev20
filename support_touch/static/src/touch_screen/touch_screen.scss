@@ -1,0 +1,93 @@
+.o_support_touch {
+    touch-action: manipulation;
+
+    // In the portal the page scrolls, not the screen
+    &.o_support_touch_portal {
+        min-height: 70vh;
+
+        .o_support_touch_body {
+            overflow: visible !important;
+        }
+    }
+
+    // The sections: two columns on a phone, three or more on a tablet or a PC
+    .o_support_touch_tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+        gap: map-get($spacers, 3);
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .o_support_touch_tile {
+        min-height: 9rem;
+        white-space: normal;
+        text-align: center;
+
+        @include media-breakpoint-up(md) {
+            min-height: 12rem;
+        }
+    }
+
+    .o_support_touch_tile_icon {
+        font-size: 3rem;
+    }
+
+    .o_support_touch_topics {
+        scrollbar-width: thin;
+
+        .btn {
+            min-height: 2.75rem;
+        }
+    }
+
+    .o_support_touch_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+        gap: map-get($spacers, 2);
+    }
+
+    .o_support_touch_item {
+        min-height: 5.5rem;
+        white-space: normal;
+    }
+
+    .o_support_touch_item_description {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .o_support_touch_detail {
+        max-width: 50rem;
+    }
+
+    .o_support_touch_exam_option {
+        white-space: normal;
+        min-height: 3.5rem;
+    }
+
+    .o_support_touch_messages {
+        max-height: calc(100vh - 20rem);
+        min-height: 12rem;
+        overflow-y: auto;
+    }
+
+    .o_support_touch_message {
+        max-width: 85%;
+    }
+
+    .o_support_touch_message_body {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .o_support_touch_chat_input {
+        position: sticky;
+        bottom: 0;
+        padding-bottom: map-get($spacers, 2);
+    }
+}

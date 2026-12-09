@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="support_topic_view_list" model="ir.ui.view">
+        <field name="name">support.topic.list</field>
+        <field name="model">support.topic</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="support_topic_view_search" model="ir.ui.view">
+        <field name="name">support.topic.search</field>
+        <field name="model">support.topic</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="category_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="support_topic_action" model="ir.actions.act_window">
+        <field name="name">Topics</field>
+        <field name="res_model">support.topic</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

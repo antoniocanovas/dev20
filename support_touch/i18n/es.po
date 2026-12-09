@@ -1,0 +1,1745 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* support_touch
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-20 07:21+0000\n"
+"PO-Revision-Date: 2026-11-20 07:21+0000\n"
+"Last-Translator: \n"
+"Language: es\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "%(count)s questions"
+msgstr "%(count)s preguntas"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "%(count)s questions · last %(last)s · best %(best)s"
+msgstr "%(count)s preguntas · última %(last)s · mejor %(best)s"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "%(right)s of %(total)s questions right"
+msgstr "%(right)s de %(total)s preguntas acertadas"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_media.py:0
+msgid "%s needs a URL or a file."
+msgstr "%s necesita una URL o un archivo."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_accounting
+msgid "Accounting"
+msgstr "Contabilidad"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_needaction
+msgid "Action Needed"
+msgstr "Acción requerida"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__active
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__active
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__active
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__active
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__active
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__active
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__active
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__active
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__active
+#: model:ir.model.fields,field_description:support_touch.field_support_video__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_res_partner__support_activity
+#: model:ir.model.fields,field_description:support_touch.field_res_users__support_activity
+msgid "Activity"
+msgstr "Actividad"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_res_partner__support_activity
+#: model:ir.model.fields,help:support_touch.field_res_users__support_activity
+msgid "Activity of the customer, context for the support content."
+msgstr "Actividad del cliente, contexto para el contenido de soporte."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "All"
+msgstr "Todo"
+
+#. module: support_touch
+#: model:ir.model.constraint,message:support_touch.constraint_support_recent_user_record_uniq
+msgid "An element is remembered once per user."
+msgstr "Cada elemento se recuerda una sola vez por usuario."
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__answer
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+msgid "Answer"
+msgstr "Respuesta"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__option_ids
+msgid "Answers"
+msgstr "Respuestas"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_appointment
+msgid "Appointment"
+msgstr "Citas"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_appraisals
+msgid "Appraisals"
+msgstr "Evaluaciones"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_approvals
+msgid "Approvals"
+msgstr "Aprobaciones"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Archive"
+msgstr "Archivar"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__archived
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_glossary_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_progress_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_topic_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Archived"
+msgstr "Archivado"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_progress__archived
+msgid ""
+"Archived by the user: not offered any more, but in the list of the archived "
+"ones."
+msgstr ""
+"Archivado por el usuario: ya no se le propone, pero está en la lista "
+"de archivadas."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Archived items"
+msgstr "Archivadas"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__date_archived
+msgid "Archived on"
+msgstr "Archivado el"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Archived: it won't be offered again. Find it in Archived."
+msgstr "Archivada: no se te volverá a proponer. La tienes en Archivadas."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Ask how to do something in Odoo"
+msgstr "Pregunta cómo hacer algo en Odoo"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Ask your consultant for help"
+msgstr "Pide ayuda a tu consultor"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_attachment_count
+msgid "Attachment Count"
+msgstr "Número de adjuntos"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__attempt_ids
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+msgid "Attempts"
+msgstr "Intentos"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_attendances
+msgid "Attendances"
+msgstr "Asistencias"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Back"
+msgstr "Volver"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Back (Esc)"
+msgstr "Volver (Esc)"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Back in progress."
+msgstr "De nuevo en curso."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+msgid "Back to draft"
+msgstr "Volver a borrador"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_crm
+msgid "CRM"
+msgstr "CRM"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_calendar
+msgid "Calendar"
+msgstr "Calendario"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_card_action
+#: model:ir.ui.menu,name:support_touch.support_menu_card
+msgid "Cards"
+msgstr "Tarjetas"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Chat"
+msgstr "Chat"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_chat.py:0
+msgid "Chat in preparation: this reply is a placeholder."
+msgstr "Chat en preparación: esta respuesta es un marcador de posición."
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_chat_action
+#: model:ir.ui.menu,name:support_touch.support_menu_chat
+msgid "Chats"
+msgstr "Chats"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Choose all the right options."
+msgstr "Elige todas las opciones correctas."
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_form
+msgid "Close"
+msgstr "Cerrar"
+
+#. module: support_touch
+#: model:ir.model.fields.selection,name:support_touch.selection__support_ticket__state__closed
+msgid "Closed"
+msgstr "Cerrado"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Common"
+msgstr "Común"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+msgid "Common to every customer"
+msgstr "Común a todos los clientes"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__company_id
+#: model:ir.model.fields,field_description:support_touch.field_support_video__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: support_touch
+#: model:ir.ui.menu,name:support_touch.support_menu_config
+msgid "Configuration"
+msgstr "Configuración"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__consultant_id
+#: model:res.groups,name:support_touch.group_support_consultant
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+msgid "Consultant"
+msgstr "Consultor"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Consultant: %(name)s"
+msgstr "Consultor: %(name)s"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: support_touch
+#: model:ir.ui.menu,name:support_touch.support_menu_content
+#: model_terms:ir.ui.view,arch_db:support_touch.res_partner_view_form_support_touch
+msgid "Content"
+msgstr "Contenidos"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.res_partner_view_form_support_touch
+msgid "Context of the customer"
+msgstr "Contexto del cliente"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__chat_id
+msgid "Conversation"
+msgstr "Conversación"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Correct (%(answered)s/%(total)s)"
+msgstr "Corregir (%(answered)s/%(total)s)"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__create_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_video__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__create_date
+#: model:ir.model.fields,field_description:support_touch.field_support_video__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__partner_id
+#: model:ir.model.fields,field_description:support_touch.field_support_video__partner_id
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_list
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_list
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_glossary_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_list
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_list
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Customer"
+msgstr "Cliente"
+
+#. module: support_touch
+#: model:res.groups,comment:support_touch.group_support_user
+msgid ""
+"Customer in the portal: reads the published content, common or of their "
+"customer, chats, answers the exams and opens tickets."
+msgstr ""
+"Cliente en el portal: lee el contenido publicado, común o de su "
+"cliente, usa el chat, responde exámenes y abre tickets."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_data_cleaning
+msgid "Data Cleaning"
+msgstr "Limpieza de datos"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_databases
+msgid "Databases"
+msgstr "Bases de datos"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__date
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_list
+msgid "Date"
+msgstr "Fecha"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__description
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__description
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__description
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__description
+#: model:ir.model.fields,field_description:support_touch.field_support_video__description
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+msgid "Description"
+msgstr "Descripción"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_discuss
+msgid "Discuss"
+msgstr "Conversaciones"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_ir_http__display_name
+#: model:ir.model.fields,field_description:support_touch.field_res_partner__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_card__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_touch__display_name
+#: model:ir.model.fields,field_description:support_touch.field_support_video__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_documents
+msgid "Documents"
+msgstr "Documentos"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model:ir.model.fields.selection,name:support_touch.selection__support_card__state__draft
+#: model:ir.model.fields.selection,name:support_touch.selection__support_content_mixin__state__draft
+#: model:ir.model.fields.selection,name:support_touch.selection__support_exam__state__draft
+#: model:ir.model.fields.selection,name:support_touch.selection__support_media_mixin__state__draft
+#: model:ir.model.fields.selection,name:support_touch.selection__support_podcast__state__draft
+#: model:ir.model.fields.selection,name:support_touch.selection__support_video__state__draft
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Draft"
+msgstr "Borrador"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__duration
+msgid "Duration (s)"
+msgstr "Duración (s)"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_esg
+msgid "ESG"
+msgstr "ESG"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_email_marketing
+msgid "Email Marketing"
+msgstr "Marketing por correo electrónico"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_employees
+msgid "Employees"
+msgstr "Empleados"
+
+#. module: support_touch
+#: model:ir.module.module,description:base.module_support_touch
+msgid ""
+"Esqueleto del portal de autoformación de clientes de implantaciones Odoo "
+"(I+D Inforges)."
+msgstr ""
+"Esqueleto del portal de autoformación de clientes de implantaciones "
+"Odoo (I+D Inforges)."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_events
+msgid "Events"
+msgstr "Eventos"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: model:ir.model,name:support_touch.model_support_exam
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__exam_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__exam_id
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_attempt_view_search
+msgid "Exam"
+msgstr "Examen"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_exam_attempt
+msgid "Exam attempt"
+msgstr "Intento de examen"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_exam_attempt_action
+#: model:ir.ui.menu,name:support_touch.support_menu_exam_attempt
+msgid "Exam attempts"
+msgstr "Intentos de examen"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_exam_option
+msgid "Exam option"
+msgstr "Opción de examen"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_exam_question
+msgid "Exam question"
+msgstr "Pregunta de examen"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_exam_action
+#: model:ir.ui.menu,name:support_touch.support_menu_exam
+msgid "Exams"
+msgstr "Exámenes"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_expenses
+msgid "Expenses"
+msgstr "Gastos"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_media_mixin__url
+#: model:ir.model.fields,help:support_touch.field_support_podcast__url
+#: model:ir.model.fields,help:support_touch.field_support_video__url
+msgid "External link (YouTube, Vimeo, a direct file...)."
+msgstr "Enlace externo (YouTube, Vimeo, un archivo directo...)."
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__file
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__file
+#: model:ir.model.fields,field_description:support_touch.field_support_video__file
+msgid "File"
+msgstr "Archivo"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__file_name
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__file_name
+#: model:ir.model.fields,field_description:support_touch.field_support_video__file_name
+msgid "File Name"
+msgstr "Nombre del archivo"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_fleet
+msgid "Fleet"
+msgstr "Flota"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_follower_ids
+msgid "Followers"
+msgstr "Seguidores"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Seguidores (contactos)"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_frontdesk
+msgid "Frontdesk"
+msgstr "Recepción"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_glossary_action
+#: model:ir.ui.menu,name:support_touch.support_menu_glossary
+msgid "Glossary"
+msgstr "Glosario"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Go on at %(position)s"
+msgstr "Seguir en %(position)s"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__score
+msgid "Grade (%)"
+msgstr "Nota (%)"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_ir_http
+msgid "HTTP Routing"
+msgstr "Enrutamiento HTTP"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__has_message
+msgid "Has Message"
+msgstr "Tiene mensaje"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_helpdesk
+msgid "Helpdesk"
+msgstr "Servicio de asistencia"
+
+#. module: support_touch
+#: model:ir.ui.menu,name:support_touch.support_menu_touch
+msgid "Home"
+msgstr "Inicio"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_ir_http__id
+#: model:ir.model.fields,field_description:support_touch.field_res_partner__id
+#: model:ir.model.fields,field_description:support_touch.field_support_card__id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__id
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__id
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__id
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__id
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__id
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__id
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__id
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__id
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__id
+#: model:ir.model.fields,field_description:support_touch.field_support_touch__id
+#: model:ir.model.fields,field_description:support_touch.field_support_video__id
+msgid "ID"
+msgstr "ID"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_ticket__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si está marcado, hay nuevos mensajes que requieren su atención."
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_ticket__message_has_error
+#: model:ir.model.fields,help:support_touch.field_support_ticket__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si está marcado, algunos mensajes tienen un error de entrega."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model:ir.model.fields.selection,name:support_touch.selection__support_ticket__state__in_progress
+msgid "In progress"
+msgstr "En curso"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Install the app on this device"
+msgstr "Instalar la aplicación en este dispositivo"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "Invalid answers."
+msgstr "Respuestas no válidas."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "Invalid element."
+msgstr "Elemento no válido."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "Invalid operation."
+msgstr "Operación no válida."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_inventory
+msgid "Inventory"
+msgstr "Inventario"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_iot
+msgid "IoT"
+msgstr "IoT"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_is_follower
+msgid "Is Follower"
+msgstr "Es seguidor"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_knowledge
+msgid "Knowledge"
+msgstr "Conocimiento"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__write_uid
+#: model:ir.model.fields,field_description:support_touch.field_support_video__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__write_date
+#: model:ir.model.fields,field_description:support_touch.field_support_video__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_progress_view_list
+msgid "Last change"
+msgstr "Último cambio"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__last_date
+msgid "Last message"
+msgstr "Último mensaje"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__date
+msgid "Last opened"
+msgstr "Último acceso"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Listen while you work"
+msgstr "Escucha mientras trabajas"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_live_chat
+msgid "Live Chat"
+msgstr "Chat en vivo"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_lunch
+msgid "Lunch"
+msgstr "Almuerzo"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_maintenance
+msgid "Maintenance"
+msgstr "Mantenimiento"
+
+#. module: support_touch
+#: model:res.groups,comment:support_touch.group_support_consultant
+msgid ""
+"Manages and publishes the content of every customer, the chats and the "
+"tickets."
+msgstr ""
+"Gestiona y publica el contenido de todos los clientes, los chats y los "
+"tickets."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_manufacturing
+msgid "Manufacturing"
+msgstr "Fabricación"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_marketing_automation
+msgid "Marketing Automation"
+msgstr "Automatización de marketing"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_marketing_card
+msgid "Marketing Card"
+msgstr "Tarjetas de marketing"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__meaning
+msgid "Meaning"
+msgstr "Significado"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_progress_view_search
+msgid "Media started"
+msgstr "Vídeo o audio empezado"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_has_error
+msgid "Message Delivery error"
+msgstr "Error de entrega del mensaje"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__message_ids
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_ids
+msgid "Messages"
+msgstr "Mensajes"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__res_model
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__res_model
+#: model_terms:ir.ui.view,arch_db:support_touch.support_progress_view_search
+msgid "Model"
+msgstr "Modelo"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__category_id
+msgid "Module category"
+msgstr "Categoría de módulos"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_attempt_view_search
+msgid "My attempts"
+msgstr "Mis intentos"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+msgid "My conversations"
+msgstr "Mis conversaciones"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+msgid "My tickets"
+msgstr "Mis tickets"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__name
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__name
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__name
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__name
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__name
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__name
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__name
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__name
+#: model:ir.model.fields,field_description:support_touch.field_support_video__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: support_touch
+#: model:ir.model.fields.selection,name:support_touch.selection__support_ticket__state__new
+msgid "New"
+msgstr "Nuevo"
+
+#. module: support_touch
+#. odoo-javascript
+#. odoo-python
+#: code:addons/support_touch/models/support_chat.py:0
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "New conversation"
+msgstr "Nueva conversación"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_res_partner__support_auto_validate
+#: model:ir.model.fields,help:support_touch.field_res_users__support_auto_validate
+msgid ""
+"New support content of this customer (cards, exams, videos and podcasts) is "
+"created published, visible to their users. If not set, it is created in "
+"draft and only the consultants see it until they publish it."
+msgstr ""
+"El contenido de soporte nuevo de este cliente (tarjetas, exámenes, "
+"vídeos y podcasts) se crea publicado, visible para sus usuarios. Si no "
+"está marcado, se crea en borrador y solo lo ven los consultores hasta "
+"que lo publican."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "New ticket"
+msgstr "Nuevo ticket"
+
+#. module: support_touch
+#: model:res.groups.privilege,placeholder:support_touch.res_groups_privilege_support
+msgid "No"
+msgstr "No"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Número de acciones"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__attempt_count
+msgid "Number of attempts"
+msgstr "Número de intentos"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_has_error_counter
+msgid "Number of errors"
+msgstr "Número de errores"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_ticket__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Número de mensajes que requieren una acción"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_ticket__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Número de mensajes con error de entrega"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__question_count
+msgid "Number of questions"
+msgstr "Número de preguntas"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Odoo"
+msgstr "Odoo"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_content.py:0
+msgid "Only the support consultants can publish content."
+msgstr "Solo los consultores de soporte pueden publicar contenido."
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+msgid "Open"
+msgstr "Abiertos"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Open the link"
+msgstr "Abrir el enlace"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__name
+msgid "Option"
+msgstr "Opción"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__option_ids
+msgid "Options"
+msgstr "Opciones"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_payroll
+msgid "Payroll"
+msgstr "Nómina"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_phone
+msgid "Phone"
+msgstr "Teléfono"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_planning
+msgid "Planning"
+msgstr "Planificación"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: model:ir.model,name:support_touch.model_support_podcast
+msgid "Podcast"
+msgstr "Podcast"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_podcast_action
+#: model:ir.ui.menu,name:support_touch.support_menu_podcast
+msgid "Podcasts"
+msgstr "Podcasts"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_point_of_sale
+msgid "Point of Sale"
+msgstr "Punto de venta"
+
+#. module: support_touch
+#: model:ir.module.module,summary:base.module_support_touch
+msgid ""
+"Portal táctil de autoformación: tarjetas, exámenes, vídeos, podcasts, chat y"
+" tickets"
+msgstr ""
+"Portal táctil de autoformación: tarjetas, exámenes, vídeos, podcasts, "
+"chat y tickets"
+
+#. module: support_touch
+#: model:res.groups,name:support_touch.group_support_user
+msgid "Portal user"
+msgstr "Usuario del portal"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__position
+msgid "Position (s)"
+msgstr "Posición (s)"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_plm
+msgid "Product Lifecycle Management (PLM)"
+msgstr "Gestión del ciclo de vida del producto (PLM)"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_progress
+msgid "Progress of a user"
+msgstr "Progreso de un usuario"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_progress_action
+#: model:ir.ui.menu,name:support_touch.support_menu_progress
+msgid "Progress of the users"
+msgstr "Progreso de los usuarios"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_project
+msgid "Project"
+msgstr "Proyecto"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_purchase
+msgid "Purchase"
+msgstr "Compras"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_quality
+msgid "Quality"
+msgstr "Calidad"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__question
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__question_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__name
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+msgid "Question"
+msgstr "Pregunta"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__question_ids
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__question_count
+msgid "Questions"
+msgstr "Preguntas"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_exam_attempt__score
+msgid ""
+"Questions answered right out of all of them, in percent. Kept as it was when"
+" answered."
+msgstr ""
+"Preguntas acertadas sobre el total, en porcentaje. Se conserva la del "
+"momento en que se respondió."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Questions with their solution"
+msgstr "Preguntas con su solución"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Recent"
+msgstr "Recientes"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_recent
+msgid "Recently opened"
+msgstr "Abierto recientemente"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__res_id
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__res_id
+msgid "Record"
+msgstr "Registro"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_recruitment
+msgid "Recruitment"
+msgstr "Reclutamiento"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_referrals
+msgid "Referrals"
+msgstr "Referencias"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_form
+msgid "Reopen"
+msgstr "Reabrir"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Resume"
+msgstr "Retomar"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__is_correct
+msgid "Right"
+msgstr "Correcta"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__right_count
+msgid "Right answers"
+msgstr "Aciertos"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__role
+msgid "Role"
+msgstr "Rol"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_room
+msgid "Room"
+msgstr "Salas"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Error de entrega del SMS"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_sales
+msgid "Sales"
+msgstr "Ventas"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_res_partner__support_sector
+#: model:ir.model.fields,field_description:support_touch.field_res_users__support_sector
+msgid "Sector"
+msgstr "Sector"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_res_partner__support_sector
+#: model:ir.model.fields,help:support_touch.field_res_users__support_sector
+msgid "Sector of the customer, context for the support content."
+msgstr "Sector del cliente, contexto para el contenido de soporte."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Self-assessment"
+msgstr "Autoevaluación"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_card
+msgid "Self-assessment card"
+msgstr "Tarjeta de autoevaluación"
+
+#. module: support_touch
+#: model:portal.entry,description:support_touch.portal_entry_support_touch
+msgid "Self-assessment, exams, video tutorials, podcasts, chat and tickets"
+msgstr "Autoevaluación, exámenes, videotutoriales, podcasts, chat y tickets"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model:ir.actions.client,name:support_touch.support_touch_action
+#: model:portal.entry,name:support_touch.portal_entry_support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.portal_breadcrumbs_support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.portal_support_touch
+msgid "Self-training"
+msgstr "Autoformación"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Send"
+msgstr "Enviar"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_option__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_topic__sequence
+#: model:ir.model.fields,field_description:support_touch.field_support_video__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_question__multiple
+msgid "Several right options"
+msgstr "Varias opciones correctas"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Short videos, step by step"
+msgstr "Vídeos cortos, paso a paso"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Show solution"
+msgstr "Ver solución"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_sign
+msgid "Sign"
+msgstr "Firma electrónica"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_social_marketing
+msgid "Social Marketing"
+msgstr "Marketing social"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Solution"
+msgstr "Solución"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_form
+msgid "Start"
+msgstr "Iniciar"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__state
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__state
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__state
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__state
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__state
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__state
+#: model:ir.model.fields,field_description:support_touch.field_support_video__state
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "State"
+msgstr "Estado"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_studio
+msgid "Studio"
+msgstr "Studio"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__name
+msgid "Subject"
+msgstr "Asunto"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_subscriptions
+msgid "Subscriptions"
+msgstr "Suscripciones"
+
+#. module: support_touch
+#: model:ir.ui.menu,name:support_touch.support_menu_root
+#: model:res.groups.privilege,name:support_touch.res_groups_privilege_support
+#: model_terms:ir.ui.view,arch_db:support_touch.res_partner_view_form_support_touch
+msgid "Support"
+msgstr "Soporte"
+
+#. module: support_touch
+#: model:ir.module.module,shortdesc:base.module_support_touch
+msgid "Support Touch"
+msgstr "Soporte táctil"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_chat
+msgid "Support chat"
+msgstr "Chat de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_chat_message
+msgid "Support chat message"
+msgstr "Mensaje del chat de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_content_mixin
+msgid "Support content"
+msgstr "Contenido de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_glossary
+msgid "Support glossary"
+msgstr "Glosario de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_media_mixin
+msgid "Support media"
+msgstr "Multimedia de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_ticket
+msgid "Support ticket"
+msgstr "Ticket de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_topic
+msgid "Support topic"
+msgstr "Tema de soporte"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_touch
+msgid "Support touch screen"
+msgstr "Pantalla táctil de soporte"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_surveys
+msgid "Surveys"
+msgstr "Encuestas"
+
+#. module: support_touch
+#: model:ir.model.fields.selection,name:support_touch.selection__support_chat_message__role__system
+msgid "System"
+msgstr "Sistema"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_glossary__term
+msgid "Term"
+msgstr "Término"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Test yourself and get a grade"
+msgstr "Ponte a prueba y obtén una nota"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__body
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+msgid "Text"
+msgstr "Texto"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+msgid "The answers must be options of the exam."
+msgstr "Las respuestas deben ser opciones del examen."
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_chat__partner_id
+msgid "The customer of the user (their commercial partner)."
+msgstr "El cliente del usuario (su empresa)."
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_ticket__partner_id
+msgid "The customer of the user who opened it (their commercial partner)."
+msgstr "El cliente del usuario que lo abrió (su empresa)."
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_card__partner_id
+#: model:ir.model.fields,help:support_touch.field_support_content_mixin__partner_id
+#: model:ir.model.fields,help:support_touch.field_support_exam__partner_id
+#: model:ir.model.fields,help:support_touch.field_support_media_mixin__partner_id
+#: model:ir.model.fields,help:support_touch.field_support_podcast__partner_id
+#: model:ir.model.fields,help:support_touch.field_support_video__partner_id
+msgid "The customer this content is for. Empty: common to every customer."
+msgstr ""
+"El cliente al que va dirigido este contenido. Vacío: común a todos los "
+"clientes."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+msgid "The exam %s has no questions."
+msgstr "El examen %s no tiene preguntas."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_chat.py:0
+msgid "The message is too long."
+msgstr "El mensaje es demasiado largo."
+
+#. module: support_touch
+#: model:ir.model.constraint,message:support_touch.constraint_support_progress_user_record_uniq
+msgid "The progress of an element is kept once per user."
+msgstr "El progreso de un elemento se guarda una sola vez por usuario."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_progress.py:0
+msgid "The progress of this kind of element is not kept."
+msgstr "No se guarda el progreso de este tipo de elemento."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+msgid ""
+"The question \"%(question)s\" of the exam %(exam)s needs two options and a "
+"right one."
+msgstr ""
+"La pregunta \"%(question)s\" del examen %(exam)s necesita dos opciones y "
+"una correcta."
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_exam_question__multiple
+msgid "The question has more than one right option: shown with check boxes."
+msgstr "La pregunta tiene más de una opción correcta: se pueden marcar varias."
+
+#. module: support_touch
+#: model:ir.model.constraint,message:support_touch.constraint_support_glossary_term_customer_uniq
+msgid "The term already exists in the glossary of the customer."
+msgstr "El término ya existe en el glosario del cliente."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "The text is too long."
+msgstr "El texto es demasiado largo."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "There is no content for this topic yet."
+msgstr "Todavía no hay contenido de este tema."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "There is no content here yet."
+msgstr "Todavía no hay contenido aquí."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "This element no longer exists."
+msgstr "Este elemento ya no existe."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_form
+msgid "This is AI and I can be wrong."
+msgstr "Esto es IA y me puedo equivocar."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_recent.py:0
+msgid "This kind of element is not remembered."
+msgstr "Este tipo de elemento no se recuerda."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Ticket sent. Your consultant will answer you."
+msgstr "Ticket enviado. Tu consultor te responderá."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: model:ir.actions.act_window,name:support_touch.support_ticket_action
+#: model:ir.ui.menu,name:support_touch.support_menu_ticket
+msgid "Tickets"
+msgstr "Tickets"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_time_off
+msgid "Time Off"
+msgstr "Ausencias"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_timesheets
+msgid "Timesheets"
+msgstr "Partes de horas"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_todo
+msgid "To-Do"
+msgstr "Tareas pendientes"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_card__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_content_mixin__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__topic_id
+#: model:ir.model.fields,field_description:support_touch.field_support_video__topic_id
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Topic"
+msgstr "Tema"
+
+#. module: support_touch
+#: model:ir.actions.act_window,name:support_touch.support_topic_action
+#: model:ir.ui.menu,name:support_touch.support_menu_topic
+msgid "Topics"
+msgstr "Temas"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Try again"
+msgstr "Repetir"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_media_mixin__url
+#: model:ir.model.fields,field_description:support_touch.field_support_podcast__url
+#: model:ir.model.fields,field_description:support_touch.field_support_video__url
+msgid "URL"
+msgstr "URL"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "Unknown section."
+msgstr "Sección desconocida."
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_support_chat__user_id
+#: model:ir.model.fields,field_description:support_touch.field_support_chat_message__user_id
+#: model:ir.model.fields,field_description:support_touch.field_support_exam_attempt__user_id
+#: model:ir.model.fields,field_description:support_touch.field_support_progress__user_id
+#: model:ir.model.fields,field_description:support_touch.field_support_recent__user_id
+#: model:ir.model.fields,field_description:support_touch.field_support_ticket__user_id
+#: model:ir.model.fields.selection,name:support_touch.selection__support_chat_message__role__user
+#: model_terms:ir.ui.view,arch_db:support_touch.support_chat_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_attempt_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_progress_view_search
+msgid "User"
+msgstr "Usuario"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+msgid "Publish"
+msgstr "Publicar"
+
+#. module: support_touch
+#: model:ir.model.fields,field_description:support_touch.field_res_partner__support_auto_validate
+#: model:ir.model.fields,field_description:support_touch.field_res_users__support_auto_validate
+msgid "Publish support content automatically"
+msgstr "Publicar automáticamente el contenido de soporte"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: model:ir.model.fields.selection,name:support_touch.selection__support_card__state__validated
+#: model:ir.model.fields.selection,name:support_touch.selection__support_content_mixin__state__validated
+#: model:ir.model.fields.selection,name:support_touch.selection__support_exam__state__validated
+#: model:ir.model.fields.selection,name:support_touch.selection__support_media_mixin__state__validated
+#: model:ir.model.fields.selection,name:support_touch.selection__support_podcast__state__validated
+#: model:ir.model.fields.selection,name:support_touch.selection__support_video__state__validated
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_search
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_search
+msgid "Published"
+msgstr "Publicado"
+
+#. module: support_touch
+#: model:ir.model,name:support_touch.model_support_video
+msgid "Video tutorial"
+msgstr "Videotutorial"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+#: model:ir.actions.act_window,name:support_touch.support_video_action
+msgid "Video tutorials"
+msgstr "Videotutoriales"
+
+#. module: support_touch
+#: model:ir.ui.menu,name:support_touch.support_menu_video
+msgid "Videos"
+msgstr "Vídeos"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_website
+msgid "Website"
+msgstr "Sitio web"
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "What happens?"
+msgstr "¿Qué ocurre?"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_form
+msgid "What happens? Steps to see it..."
+msgstr "¿Qué ocurre? Pasos para verlo..."
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_whatsapp
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#. module: support_touch
+#: model:ir.model.fields,help:support_touch.field_support_progress__position
+msgid "Where the user stopped the video or the audio, in seconds."
+msgstr "Dónde paró el usuario el vídeo o el audio, en segundos."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Write a message to your consultant..."
+msgstr "Escribe un mensaje a tu consultor..."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_chat.py:0
+#: code:addons/support_touch/models/support_touch.py:0
+msgid "Write a message."
+msgstr "Escribe un mensaje."
+
+#. module: support_touch
+#. odoo-javascript
+#. odoo-python
+#: code:addons/support_touch/models/support_touch.py:0
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.js:0
+msgid "Write the subject of the ticket."
+msgstr "Escribe el asunto del ticket."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Write your question below."
+msgstr "Escribe tu pregunta abajo."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "Write your question..."
+msgstr "Escribe tu pregunta..."
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+msgid "You can't answer this exam."
+msgstr "No puedes responder a este examen."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "You have archived nothing here."
+msgstr "No tienes nada archivado aquí."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "You have no conversations yet."
+msgstr "Todavía no tienes conversaciones."
+
+#. module: support_touch
+#. odoo-javascript
+#: code:addons/support_touch/static/src/touch_screen/touch_screen.xml:0
+msgid "You have no tickets."
+msgstr "No tienes tickets."
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_video_view_form
+msgid "e.g. Confirm a quotation"
+msgstr "p. ej. Confirmar un presupuesto"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_card_view_form
+msgid "e.g. How is a quotation confirmed?"
+msgstr "p. ej. ¿Cómo se confirma un presupuesto?"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_ticket_view_form
+msgid "e.g. I can't confirm a quotation"
+msgstr "p. ej. No puedo confirmar un presupuesto"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_podcast_view_form
+msgid "e.g. Inventory in five minutes"
+msgstr "p. ej. El inventario en cinco minutos"
+
+#. module: support_touch
+#: model_terms:ir.ui.view,arch_db:support_touch.support_exam_view_form
+msgid "e.g. Sales basics"
+msgstr "p. ej. Ventas básicas"
+
+#. module: support_touch
+#: model:support.topic,name:support_touch.topic_elearning
+msgid "eLearning"
+msgstr "eLearning"
+
+#. module: support_touch
+#. odoo-python
+#: code:addons/support_touch/models/support_exam.py:0
+msgid "exam_id"
+msgstr "exam_id"

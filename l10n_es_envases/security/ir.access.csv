@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_envases_category_manager,l10n_es_envases.category.manager,l10n_es_envases.category,account.group_account_manager,crud,
+access_envases_category_user,l10n_es_envases.category.user,l10n_es_envases.category,base.group_user,r,
+access_envases_rate_manager,l10n_es_envases.rate.manager,l10n_es_envases.rate,account.group_account_manager,crud,
+access_envases_rate_user,l10n_es_envases.rate.user,l10n_es_envases.rate,base.group_user,r,
+access_envases_type_user,l10n_es_envases.type.user,l10n_es_envases.type,base.group_user,r,
+access_envases_type_product_manager,l10n_es_envases.type.product_manager,l10n_es_envases.type,product.group_product_manager,crud,
+access_envases_type_manager,l10n_es_envases.type.manager,l10n_es_envases.type,account.group_account_manager,crud,
+access_envases_type_line_user,l10n_es_envases.type.line.user,l10n_es_envases.type.line,base.group_user,r,
+access_envases_type_line_product_manager,l10n_es_envases.type.line.product_manager,l10n_es_envases.type.line,product.group_product_manager,crud,
+access_envases_type_line_manager,l10n_es_envases.type.line.manager,l10n_es_envases.type.line,account.group_account_manager,crud,
+access_envases_declaration_invoice,l10n_es_envases.declaration.line.invoice,l10n_es_envases.declaration.line,account.group_account_invoice,r,
+access_envases_declaration_readonly,l10n_es_envases.declaration.line.readonly,l10n_es_envases.declaration.line,account.group_account_readonly,r,

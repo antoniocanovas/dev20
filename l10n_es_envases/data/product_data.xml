@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Global packaging contribution product (no company), chosen in the instance parameter l10n_es_envases.product_id.
+         The packaging lines take the taxes of the lines they go with, not the ones of this product. -->
+    <record id="product_envases" model="product.product">
+        <field name="name">Contribución envases</field>
+        <field name="default_code">ENVASES</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">order</field>
+        <field name="list_price">0</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="company_id" eval="False"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+    </record>
+</odoo>
