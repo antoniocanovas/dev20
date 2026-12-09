@@ -18,6 +18,17 @@
                             <field name="mys_ancho_attribute_id"/>
                         </div>
                     </setting>
+                    <setting id="mys_bom_otros_attributes" string="Color y fijación"
+                             help="Atributos de variante que dan el color y el tipo de fijación de las rejillas">
+                        <div class="row mt-2">
+                            <label for="mys_color_attribute_id" string="Color" class="col-lg-3 o_light_label"/>
+                            <field name="mys_color_attribute_id"/>
+                        </div>
+                        <div class="row">
+                            <label for="mys_fijacion_attribute_id" string="Fijación" class="col-lg-3 o_light_label"/>
+                            <field name="mys_fijacion_attribute_id"/>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

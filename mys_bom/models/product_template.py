@@ -3,6 +3,8 @@ import re
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from .mys_bom_componente import TIPOS_COMPONENTE
+
 TIPOS_REJILLA = [
     ('estandar', 'Estándar'),
     ('estandar_slim', 'Estándar slim'),
@@ -15,11 +17,10 @@ TIPOS_REJILLA = [
     ('compuertas', 'Compuertas'),
     ('difusores_rotacionales', 'Difusores rotacionales'),
     ('difusores_radiales', 'Difusores radiales'),
+    ('lineal_sin_marco', 'Lineal sin marco'),
 ]
-TIPOS_FIJACION = [('pestillo', 'Pestillo'), ('click', 'Click'), ('taladro', 'Taladro')]
-COMPONENTE = {'comodel_name': 'product.product', 'domain': [('type', '=', 'consu')]}
-
-
+# Rejillas con el mismo perfil en horizontal y vertical: un solo tipo «Perfil».
+PERFIL_UNICO = {'estandar', 'estandar_slim', 'curvas', 'lama_ancha', 'lineales', 'lineales_slim'}
 def _numero(texto):
     """Primer número de un valor de atributo ('500', '500 mm', '12,5') o None."""
     m = re.search(r'\d+(?:[.,]\d+)?', texto or '')
@@ -31,20 +32,23 @@ class ProductTemplate(models.Model):
 
     tipo_rejilla = fields.Selection(TIPOS_REJILLA, string='Tipo de rejilla')
 
-    mys_perfil_h_id = fields.Many2one(**COMPONENTE, string='Perfil del marco horizontal')
-    mys_perfil_v_id = fields.Many2one(**COMPONENTE, string='Perfil del marco vertical')
-    mys_guia_h_id = fields.Many2one(**COMPONENTE, string='Plástico guía de lamas horizontales')
     mys_guia_h_espaciado = fields.Float(string='Espaciado lamas horizontales (mm)')
-    mys_guia_v_id = fields.Many2one(**COMPONENTE, string='Plástico guía de lamas verticales')
     mys_guia_v_espaciado = fields.Float(string='Espaciado lamas verticales (mm)')
-    mys_lama_h_id = fields.Many2one(**COMPONENTE, string='Lamas horizontales')
-    mys_lama_v_id = fields.Many2one(**COMPONENTE, string='Lamas verticales')
-    mys_angulo_id = fields.Many2one(**COMPONENTE, string='Ángulos de fijación')
-    mys_fijacion_tipo = fields.Selection(TIPOS_FIJACION, string='Tipo de fijación')
-    mys_fijacion_ids = fields.One2many('mys.bom.fijacion', 'product_tmpl_id', string='Fijaciones')
+    # Las dos listas son el mismo modelo (mys.bom.componente), separadas por el tipo.
+    mys_componente_ids = fields.One2many(
+        'mys.bom.componente', 'product_tmpl_id', string='Componentes', copy=True,
+        domain=[('tipo', '!=', 'fijacion')])
+    mys_fijacion_ids = fields.One2many(
+        'mys.bom.componente', 'product_tmpl_id', string='Fijaciones', copy=True,
+        domain=[('tipo', '=', 'fijacion')], context={'default_tipo': 'fijacion'})
 
+    mys_tipo_componente_ids = fields.Many2many(
+        'mys.bom.tipo.componente', compute='_compute_mys_tipo_componente_ids',
+        help="Tipos de componente que admite el tipo de rejilla (dominio de la lista Componentes).")
     mys_largo_attribute_id = fields.Many2one('product.attribute', compute='_compute_mys_attributes')
     mys_ancho_attribute_id = fields.Many2one('product.attribute', compute='_compute_mys_attributes')
+    mys_color_attribute_id = fields.Many2one('product.attribute', compute='_compute_mys_attributes')
+    mys_fijacion_attribute_id = fields.Many2one('product.attribute', compute='_compute_mys_attributes')
     mys_largo_desde_id = fields.Many2one('product.attribute.value', string='Desde largo')
     mys_largo_hasta_id = fields.Many2one('product.attribute.value', string='Hasta largo')
     mys_ancho_desde_id = fields.Many2one('product.attribute.value', string='Desde ancho')
@@ -55,12 +59,70 @@ class ProductTemplate(models.Model):
         for tmpl in self:
             tmpl.mys_largo_attribute_id = self.env.company.mys_largo_attribute_id
             tmpl.mys_ancho_attribute_id = self.env.company.mys_ancho_attribute_id
+            tmpl.mys_color_attribute_id = self.env.company.mys_color_attribute_id
+            tmpl.mys_fijacion_attribute_id = self.env.company.mys_fijacion_attribute_id
+
+    # ------------------------------------------------------------------ tipos de componente
+
+    def _mys_tipos_componente(self):
+        """Códigos de los tipos de componente (sin fijación) que admite el tipo de rejilla.
+        Aquí van los filtros por tipo de rejilla."""
+        self.ensure_one()
+        tipos = [codigo for codigo, _nombre in TIPOS_COMPONENTE if codigo != 'fijacion']
+        if not self.tipo_rejilla:
+            return tipos
+        if self.tipo_rejilla in PERFIL_UNICO:
+            quitar = {'perfil_h', 'perfil_v'}
+        else:
+            quitar = {'perfil'}
+        return [t for t in tipos if t not in quitar]
+
+    @api.depends('tipo_rejilla')
+    def _compute_mys_tipo_componente_ids(self):
+        Tipo = self.env['mys.bom.tipo.componente']
+        for tmpl in self:
+            tmpl.mys_tipo_componente_ids = Tipo.search([('code', 'in', tmpl._mys_tipos_componente())])
 
     # ------------------------------------------------------------------ cálculo
 
-    def _mys_medida(self, variant, attribute):
+    def _mys_valor(self, variant, attribute):
+        """Valor (product.attribute.value) de `attribute` en una variante; vacío si no lo tiene."""
+        if not attribute:
+            return self.env['product.attribute.value']
         ptav = variant.product_template_attribute_value_ids.filtered(lambda v: v.attribute_id == attribute)
-        return _numero(ptav[:1].product_attribute_value_id.name)
+        return ptav[:1].product_attribute_value_id
+
+    def _mys_medida(self, variant, attribute):
+        return _numero(self._mys_valor(variant, attribute).name)
+
+    def _mys_elegir(self, tipo, color, fijacion):
+        """Líneas de componentes de `tipo` para una variante de ese color y fijación.
+
+        Vale una línea si su color coincide con el de la variante o está vacío (y, solo en las
+        fijaciones, lo mismo con el tipo de fijación); de las que valen se quedan las más concretas
+        (las vacías son para lo que no tenga línea propia).
+        Perfiles, guías, lamas y ángulo: dependen solo del color y tiene que quedar una.
+        Fijaciones: pueden ser varias. Si una línea del tipo vale por la fijación pero ninguna por
+        el color, falta ese color: error. Si ninguna fijación vale para su tipo, no lleva fijaciones."""
+        lineas = (self.mys_componente_ids | self.mys_fijacion_ids).filtered(lambda l: l.tipo == tipo)
+        validas = lineas.filtered(lambda l: l._aplica(color, fijacion))
+        if not validas:
+            if lineas.filtered(lambda l: l._aplica_fijacion(fijacion)):
+                raise UserError(self.env._(
+                    "%(tipo)s: no hay línea para el color %(color)s (ni una sin color).",
+                    tipo=self._mys_nombre_tipo(tipo), color=color.name or self.env._("(sin color)")))
+            return validas
+        maxima = max(validas.mapped(lambda l: l._concrecion()))
+        elegidas = validas.filtered(lambda l: l._concrecion() == maxima)
+        if tipo != 'fijacion' and len(elegidas) > 1:
+            raise UserError(self.env._(
+                "%(tipo)s: para el color %(color)s valen a la vez %(lineas)s.",
+                tipo=self._mys_nombre_tipo(tipo), color=color.name or self.env._("(sin color)"),
+                lineas=", ".join(elegidas.product_id.mapped('display_name'))))
+        return elegidas
+
+    def _mys_nombre_tipo(self, tipo):
+        return dict(self.env['mys.bom.componente']._fields['tipo']._description_selection(self.env))[tipo]
 
     def _mys_cantidad(self, product, piezas, mm_por_pieza):
         """Cantidad en la unidad del componente: longitud total si se mide en
@@ -70,35 +132,52 @@ class ProductTemplate(models.Model):
             return mm._compute_quantity(piezas * mm_por_pieza, product.uom_id, round=False)
         return piezas
 
-    def _mys_lineas(self, largo, ancho):
-        """[(producto, cantidad)] de una variante de `largo` x `ancho` mm."""
+    def _mys_lineas(self, largo, ancho, color=None, fijacion=None):
+        """[(producto, cantidad)] de una variante de `largo` x `ancho` mm, del `color`
+        y tipo de `fijacion` dados (valores de atributo; vacíos si la rejilla no los tiene)."""
         self.ensure_one()
+        Value = self.env['product.attribute.value']
+        color, fijacion = color or Value, fijacion or Value
         lineas = []
+
+        def producto(tipo):
+            return self._mys_elegir(tipo, color, fijacion).product_id
 
         def add(product, piezas, mm_por_pieza=0.0):
             if product and piezas:
                 qty = self._mys_cantidad(product, piezas, mm_por_pieza) if mm_por_pieza else piezas
                 lineas.append((product, qty))
 
-        add(self.mys_perfil_h_id, 2, largo)
-        add(self.mys_perfil_v_id, 2, ancho)
+        no_admitidas = self.mys_componente_ids.filtered(lambda l: l.tipo not in self._mys_tipos_componente())
+        if no_admitidas:
+            raise UserError(self.env._(
+                "Una rejilla %(rejilla)s no admite: %(tipos)s. Cambia o borra esas líneas.",
+                rejilla=dict(self._fields['tipo_rejilla']._description_selection(self.env))[self.tipo_rejilla],
+                tipos=", ".join(sorted({self._mys_nombre_tipo(t) for t in no_admitidas.mapped('tipo')}))))
+
+        perfil = producto('perfil')   # el mismo en horizontal y vertical
+        add(perfil, 2, largo)
+        add(perfil, 2, ancho)
+        add(producto('perfil_h'), 2, largo)
+        add(producto('perfil_v'), 2, ancho)
         # Las guías sujetan las lamas, pegadas al marco interior: las de las lamas
         # horizontales van en los laterales (a lo ancho) y las de las verticales arriba y abajo.
-        add(self.mys_guia_h_id, 2, ancho)
-        add(self.mys_guia_v_id, 2, largo)
-        for lama, espaciado, cubre, mide, nombre in (
-            (self.mys_lama_h_id, self.mys_guia_h_espaciado, ancho, largo, 'horizontales'),
-            (self.mys_lama_v_id, self.mys_guia_v_espaciado, largo, ancho, 'verticales'),
+        add(producto('guia_h'), 2, ancho)
+        add(producto('guia_v'), 2, largo)
+        for tipo, espaciado, cubre, mide, nombre in (
+            ('lama_h', self.mys_guia_h_espaciado, ancho, largo, 'horizontales'),
+            ('lama_v', self.mys_guia_v_espaciado, largo, ancho, 'verticales'),
         ):
+            lama = producto(tipo)
             if lama:
                 if espaciado <= 0:
                     raise UserError(self.env._(
                         "Indica el espaciado de las lamas %(nombre)s para calcular cuántas lleva.", nombre=nombre))
                 # Lamas = huecos - 1 (en principio; dependerá del tipo de rejilla).
                 add(lama, max(int(cubre // espaciado) - 1, 0), mide)
-        add(self.mys_angulo_id, 4)
-        for fijacion in self.mys_fijacion_ids:
-            add(fijacion.product_id, fijacion._cantidad(largo))
+        add(producto('angulo'), 4)
+        for linea in self._mys_elegir('fijacion', color, fijacion):
+            add(linea.product_id, linea._cantidad(largo))
 
         # Un mismo producto en varios papeles (p. ej. la misma lama) va en una sola línea.
         total = {}
@@ -136,7 +215,10 @@ class ProductTemplate(models.Model):
             if not (self._mys_en_rango(largo, self.mys_largo_desde_id, self.mys_largo_hasta_id)
                     and self._mys_en_rango(ancho, self.mys_ancho_desde_id, self.mys_ancho_hasta_id)):
                 continue
-            lineas = self._mys_lineas(largo, ancho)
+            lineas = self._mys_lineas(
+                largo, ancho,
+                color=self._mys_valor(variant, company.mys_color_attribute_id),
+                fijacion=self._mys_valor(variant, company.mys_fijacion_attribute_id))
             if not lineas:
                 raise UserError(self.env._("Indica al menos un componente en la pestaña Rejilla."))
             vals_lineas = [Command.clear()] + [

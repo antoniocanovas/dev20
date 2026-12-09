@@ -8,6 +8,7 @@
     'depends': ['mrp'],
     'data': [
         'security/ir.access.csv',
+        'data/mys_bom_tipo_componente_data.xml',
         'views/product_template_views.xml',
         'views/res_config_settings_views.xml',
     ],

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tipo_perfil" model="mys.bom.tipo.componente">
+        <field name="code">perfil</field>
+        <field name="name">Perfil</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="tipo_perfil_h" model="mys.bom.tipo.componente">
+        <field name="code">perfil_h</field>
+        <field name="name">Perfil horizontal</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="tipo_perfil_v" model="mys.bom.tipo.componente">
+        <field name="code">perfil_v</field>
+        <field name="name">Perfil vertical</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="tipo_guia_h" model="mys.bom.tipo.componente">
+        <field name="code">guia_h</field>
+        <field name="name">Guía lamas horizontales</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="tipo_guia_v" model="mys.bom.tipo.componente">
+        <field name="code">guia_v</field>
+        <field name="name">Guía lamas verticales</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="tipo_lama_h" model="mys.bom.tipo.componente">
+        <field name="code">lama_h</field>
+        <field name="name">Lamas horizontales</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="tipo_lama_v" model="mys.bom.tipo.componente">
+        <field name="code">lama_v</field>
+        <field name="name">Lamas verticales</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="tipo_angulo" model="mys.bom.tipo.componente">
+        <field name="code">angulo</field>
+        <field name="name">Ángulos (4)</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="tipo_fijacion" model="mys.bom.tipo.componente">
+        <field name="code">fijacion</field>
+        <field name="name">Fijación</field>
+        <field name="sequence">90</field>
+    </record>
+</odoo>
