@@ -76,13 +76,13 @@ msgstr "Baterías por unidad"
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_battery_category_id
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_battery_category_id
-msgid "Battery ecotasa type"
-msgstr "Tipo de ecotasa pilas"
+msgid "Battery ecotasa"
+msgstr "Ecotasa pilas"
 
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_variant_battery_category_id
-msgid "Battery ecotasa type of the variant"
-msgstr "Tipo de ecotasa pilas de la variante"
+msgid "Battery ecotasa of the variant"
+msgstr "Ecotasa pilas variante"
 
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_l10n_es_ecotasa_category__battery_type
@@ -806,13 +806,13 @@ msgstr "Categoría de ecotasa RAEE del producto: cada unidad vendida es una unid
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_category_id
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_template__ecotasa_category_id
-msgid "WEEE ecotasa type"
-msgstr "Tipo de ecotasa RAEE"
+msgid "WEEE ecotasa"
+msgstr "Ecotasa RAEE"
 
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,field_description:l10n_es_ecotasa.field_product_product__ecotasa_variant_category_id
-msgid "WEEE ecotasa type of the variant"
-msgstr "Tipo de ecotasa RAEE de la variante"
+msgid "WEEE ecotasa of the variant"
+msgstr "Ecotasa RAEE variante"
 
 #. module: l10n_es_ecotasa
 #: model:ir.model.fields,help:l10n_es_ecotasa.field_product_product__ecotasa_variant_category_id
@@ -853,3 +853,8 @@ msgstr "unidades"
 #: model:ir.model.fields,help:l10n_es_ecotasa.field_l10n_es_ecotasa_rate__amount
 msgid "€ per unit or € per kg, depending on the category."
 msgstr "€ por unidad o € por kg, según la categoría."
+
+#. module: l10n_es_ecotasa
+#: model_terms:ir.ui.view,arch_db:l10n_es_ecotasa.product_template_form_view_ecotasa
+msgid "Ecotasa (WEEE and batteries)"
+msgstr "Ecotasa (RAEE y pilas)"

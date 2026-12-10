@@ -595,8 +595,11 @@ msgstr "Tarifa de envases"
 #: model:ir.model.fields,help:l10n_es_envases.field_product_template__envases_type_id
 msgid ""
 "Packaging that each unit of the product carries (Invoicing > Configuration >"
-" Packaging > Packaging types). A variant may have its own type."
-msgstr "Envase que lleva cada unidad del producto (Facturación > Configuración > Envases > Tipos de envase). Una variante puede tener su propio tipo."
+" Packaging > Packaging types). It is used to manage the packaging SCRAP: the"
+" contribution lines added to sales orders and invoices and the annual "
+"declaration of the packaging placed on the market. A variant may have its "
+"own type."
+msgstr "Envase que lleva cada unidad del producto (Facturación > Configuración > Envases > Tipos de envase). Se usa en la gestión del SCRAP de envases: las líneas de contribución que se añaden a pedidos y facturas y la declaración anual de los envases puestos en el mercado. Una variante puede tener su propio tipo."
 
 #. module: l10n_es_envases
 #: model:ir.model,name:l10n_es_envases.model_l10n_es_envases_type

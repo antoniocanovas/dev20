@@ -5,7 +5,9 @@
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[@name='taxes_div']" position="after">
+            <!-- Below the on hand quantity: the stock module replaces the block of the product module. -->
+            <xpath expr="//div[@name='qty_available_with_stock'] | //div[@name='tracking_and_qty_no_stock']"
+                   position="after">
                 <field name="envases_type_id" invisible="type != 'consu'"/>
             </xpath>
         </field>

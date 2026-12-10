@@ -7,14 +7,19 @@ Crea y actualiza las LdM de cada variante de una rejilla a partir de sus medidas
   Al instalar se buscan "Largo" y "Ancho" (si no hay "Ancho", se usa "Alto"); si no existen, se crean.
 - En el mismo bloque, atributo de **color** y de **fijación** (también m2o en `res.company`). Al instalar se asignan
   "Color" y "Fijación" si existen; no se crean.
+- En el mismo bloque, **Sobremedida (mm)** (`mys_sobremedida_perfil`, entero en `res.company`):
+  milímetros que se suman al largo y al ancho al cortar el perfil (inglete y margen de error). Al instalar (o al
+  actualizar a 20.0.1.1.0) las compañías quedan con **31**; después no se vuelve a escribir.
+  Cada producto la copia de la empresa al crearse (campo del mismo nombre en la pestaña Rejilla) y se puede cambiar;
+  cambiarla en la empresa no modifica los productos existentes.
 - En el producto (almacenable): campo **Tipo de rejilla**. Con tipo y variantes aparece la pestaña **Rejilla**.
 
-## Cálculo (L = largo, A = ancho, en mm, leídos del nombre del valor del atributo)
+## Cálculo (L = largo, A = ancho, en mm, leídos del nombre del valor del atributo; S = sobremedida del perfil)
 | Componente | Piezas | Cada una mide |
 |---|---|---|
-| Perfil (mismo en H y V) | 2 + 2 | L y A |
-| Perfil marco horizontal | 2 | L |
-| Perfil marco vertical | 2 | A |
+| Perfil (mismo en H y V) | 2 + 2 | L + S y A + S |
+| Perfil marco horizontal | 2 | L + S |
+| Perfil marco vertical | 2 | A + S |
 | Guía lamas horizontales (laterales, pegada al marco interior) | 2 | A |
 | Guía lamas verticales (arriba y abajo) | 2 | L |
 | Lamas horizontales | A // espaciado horizontales − 1 | L |
@@ -30,7 +35,7 @@ Crea y actualiza las LdM de cada variante de una rejilla a partir de sus medidas
 Los tipos de componente son registros (`mys.bom.tipo.componente`, datos del módulo) y la columna Tipo de la
 lista Componentes (`tipo_id`) se filtra con el dominio `mys_tipo_componente_ids`, que calcula
 `product.template._mys_tipos_componente()`: **ahí van los filtros por tipo de rejilla**.
-- Estándar, Estándar slim, Curvas, Lama ancha, Lineales y Lineales slim: un solo **Perfil** (2 × L + 2 × A);
+- Estándar, Estándar slim, Curvas, Lama ancha, Lineales y Lineales slim: un solo **Perfil** (2 × (L + S) + 2 × (A + S));
   no se ofrecen Perfil horizontal ni vertical.
 - El resto (incluida **Lineal sin marco**): Perfil horizontal y Perfil vertical; no se ofrece Perfil.
 - Si una rejilla tiene líneas de un tipo que no admite (p. ej. tras cambiar el tipo de rejilla), Actualizar LdM

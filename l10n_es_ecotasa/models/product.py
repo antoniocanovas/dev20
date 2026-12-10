@@ -32,11 +32,11 @@ class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
     ecotasa_category_id = fields.Many2one(
-        'l10n_es_ecotasa.category', string='WEEE ecotasa type', ondelete='restrict', domain=[('flow', '=', 'raee')],
+        'l10n_es_ecotasa.category', string='WEEE ecotasa', ondelete='restrict', domain=[('flow', '=', 'raee')],
         help="WEEE (RAEE) ecotasa category of the product: each unit sold is one declarable unit (or its weight, "
              "for per kg categories). A variant may have its own type.")
     ecotasa_battery_category_id = fields.Many2one(
-        'l10n_es_ecotasa.category', string='Battery ecotasa type', ondelete='restrict',
+        'l10n_es_ecotasa.category', string='Battery ecotasa', ondelete='restrict',
         domain=[('flow', '=', 'batteries')],
         help="Batteries ecotasa category, for products that carry batteries (emergency or solar luminaires, "
              "remote controls, alarms...). A variant may have its own type.")
@@ -79,10 +79,10 @@ class ProductProduct(models.Model):
     _inherit = 'product.product'
 
     ecotasa_variant_category_id = fields.Many2one(
-        'l10n_es_ecotasa.category', string='WEEE ecotasa type of the variant', ondelete='restrict',
+        'l10n_es_ecotasa.category', string='WEEE ecotasa of the variant', ondelete='restrict',
         domain=[('flow', '=', 'raee')], help="WEEE ecotasa type of this variant. Empty: the one of the product.")
     ecotasa_variant_battery_category_id = fields.Many2one(
-        'l10n_es_ecotasa.category', string='Battery ecotasa type of the variant', ondelete='restrict',
+        'l10n_es_ecotasa.category', string='Battery ecotasa of the variant', ondelete='restrict',
         domain=[('flow', '=', 'batteries')],
         help="Batteries ecotasa type of this variant. Empty: the one of the product.")
     ecotasa_net_weight = fields.Float(string='Net WEEE weight', digits='Stock Weight', help=NET_WEIGHT_HELP)

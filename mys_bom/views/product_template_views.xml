@@ -5,9 +5,9 @@
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <field name="categ_id" position="after">
+            <xpath expr="//div[@name='qty_available_with_stock']" position="after">
                 <field name="tipo_rejilla" invisible="not is_storable"/>
-            </field>
+            </xpath>
             <page name="general_information" position="after">
                 <page string="Rejilla" name="mys_bom" invisible="product_variant_count &lt; 2 or not tipo_rejilla">
                     <field name="mys_largo_attribute_id" invisible="1"/>
@@ -18,6 +18,7 @@
                     <group>
                         <group>
                             <field name="tipo_rejilla"/>
+                            <field name="mys_sobremedida_perfil"/>
                         </group>
                         <group>
                             <field name="mys_guia_h_espaciado" string="Espaciado H (mm)"/>

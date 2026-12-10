@@ -18,6 +18,13 @@
                             <field name="mys_ancho_attribute_id"/>
                         </div>
                     </setting>
+                    <setting id="mys_bom_sobremedida_perfil" string="Sobremedida de corte del perfil"
+                             help="Milímetros que se añaden al largo y al ancho al cortar el perfil (inglete y margen de error). Valor por defecto de los productos nuevos; no cambia los que ya existen.">
+                        <div class="row mt-2">
+                            <label for="mys_sobremedida_perfil" string="mm" class="col-lg-3 o_light_label"/>
+                            <field name="mys_sobremedida_perfil"/>
+                        </div>
+                    </setting>
                     <setting id="mys_bom_otros_attributes" string="Color y fijación"
                              help="Atributos de variante que dan el color y el tipo de fijación de las rejillas">
                         <div class="row mt-2">

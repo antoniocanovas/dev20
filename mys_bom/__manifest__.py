@@ -1,6 +1,6 @@
 {
     'name': 'Mysair: listas de materiales de rejillas',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'summary': "Crea y actualiza las LdM de las variantes de rejillas según su tipo, largo y ancho",
     'author': 'Antonio Cánovas',
     'license': 'LGPL-3',

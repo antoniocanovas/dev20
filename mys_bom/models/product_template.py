@@ -34,6 +34,11 @@ class ProductTemplate(models.Model):
 
     mys_guia_h_espaciado = fields.Float(string='Espaciado lamas horizontales (mm)')
     mys_guia_v_espaciado = fields.Float(string='Espaciado lamas verticales (mm)')
+    # Se copia de la empresa al crear el producto y a partir de ahí es independiente.
+    mys_sobremedida_perfil = fields.Integer(
+        string='Sobremedida (mm)',
+        default=lambda self: self.env.company.mys_sobremedida_perfil,
+        help="Milímetros que se añaden al largo y al ancho de la rejilla al cortar el perfil, para hacer el ingletado y dejar margen de error. Se toma por defecto de la empresa y se puede cambiar en este producto si hace falta.")
     # Las dos listas son el mismo modelo (mys.bom.componente), separadas por el tipo.
     mys_componente_ids = fields.One2many(
         'mys.bom.componente', 'product_tmpl_id', string='Componentes', copy=True,
@@ -155,11 +160,13 @@ class ProductTemplate(models.Model):
                 rejilla=dict(self._fields['tipo_rejilla']._description_selection(self.env))[self.tipo_rejilla],
                 tipos=", ".join(sorted({self._mys_nombre_tipo(t) for t in no_admitidas.mapped('tipo')}))))
 
+        # Cada pieza de perfil se corta con la sobremedida (una vez por medida) para el inglete.
+        extra = self.mys_sobremedida_perfil
         perfil = producto('perfil')   # el mismo en horizontal y vertical
-        add(perfil, 2, largo)
-        add(perfil, 2, ancho)
-        add(producto('perfil_h'), 2, largo)
-        add(producto('perfil_v'), 2, ancho)
+        add(perfil, 2, largo + extra)
+        add(perfil, 2, ancho + extra)
+        add(producto('perfil_h'), 2, largo + extra)
+        add(producto('perfil_v'), 2, ancho + extra)
         # Las guías sujetan las lamas, pegadas al marco interior: las de las lamas
         # horizontales van en los laterales (a lo ancho) y las de las verticales arriba y abajo.
         add(producto('guia_h'), 2, ancho)

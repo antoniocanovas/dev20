@@ -19,6 +19,7 @@ class TestMysBom(TransactionCase):
         cls.env.company.write({
             'mys_largo_attribute_id': cls.largo.id, 'mys_ancho_attribute_id': cls.ancho.id,
             'mys_color_attribute_id': cls.color.id, 'mys_fijacion_attribute_id': cls.fijacion.id,
+            'mys_sobremedida_perfil': 31,
         })
         metro = cls.env.ref('uom.product_uom_meter')
         Product = cls.env['product.product']
@@ -65,7 +66,8 @@ class TestMysBom(TransactionCase):
         self.rejilla.action_mys_update_bom()
         bom = self._bom(self._variante(self.rejilla, '900', '200'))
         self.assertEqual(len(bom), 1)
-        self.assertAlmostEqual(self._qty(bom, self.perfil), 2.2)   # 2 x 0,9 + 2 x 0,2 m, en una línea
+        # 2 x 0,931 + 2 x 0,231 m = 2,324, en una línea; la LdM lo guarda con la precisión «Product Unit» (2 decimales)
+        self.assertAlmostEqual(self._qty(bom, self.perfil), 2.324, places=2)
         self.assertAlmostEqual(self._qty(bom, self.guia), 0.4)     # 2 x 0,2 m
         self.assertAlmostEqual(self._qty(bom, self.lama), 8.1)     # 200 / 20 - 1 = 9 lamas x 0,9 m
         self.assertEqual(self._qty(bom, self.angulo), 4)
@@ -129,7 +131,7 @@ class TestMysBom(TransactionCase):
         rejilla.action_mys_update_bom()
 
         bom = self._bom(self._variante(rejilla, '900', '200', 'Negro', 'Tornillo'))
-        self.assertAlmostEqual(self._qty(bom, perfil_n), 2.2)
+        self.assertAlmostEqual(self._qty(bom, perfil_n), 2.324, places=2)
         self.assertFalse(self._qty(bom, self.perfil))
         self.assertAlmostEqual(self._qty(bom, guia_n), 0.4)
         self.assertFalse(self._qty(bom, self.guia))
@@ -146,7 +148,7 @@ class TestMysBom(TransactionCase):
         self.assertFalse(self._qty(bom, self.pestillo))
 
         bom = self._bom(self._variante(rejilla, '900', '200', 'Blanco', 'Pestillo'))
-        self.assertAlmostEqual(self._qty(bom, self.perfil), 2.2)
+        self.assertAlmostEqual(self._qty(bom, self.perfil), 2.324, places=2)
         self.assertEqual(self._qty(bom, self.pestillo), 8)
         self.assertFalse(self._qty(bom, pestillo_n))
 
@@ -200,6 +202,24 @@ class TestMysBom(TransactionCase):
         ]
         compuerta.action_mys_update_bom()
         bom = self._bom(self._variante(compuerta, '900', '200'))
-        self.assertAlmostEqual(self._qty(bom, self.perfil), 1.8)   # 2 x 0,9 m
-        self.assertAlmostEqual(self._qty(bom, self.lama), 8.1 + 0.4)  # lamas + perfil vertical 2 x 0,2 m
+        self.assertAlmostEqual(self._qty(bom, self.perfil), 1.862, places=2)  # 2 x (0,9 + 0,031) m
+        self.assertAlmostEqual(self._qty(bom, self.lama), 8.1 + 0.462, places=2)  # lamas + perfil vertical 2 x 0,231 m
         self.assertEqual(dict(self.rejilla._fields['tipo_rejilla'].selection)['lineal_sin_marco'], 'Lineal sin marco')
+
+    def test_sobremedida_perfil(self):
+        # El producto toma la sobremedida de la empresa al crearse; después es independiente.
+        self.assertEqual(self.rejilla.mys_sobremedida_perfil, 31)
+        self.env.company.mys_sobremedida_perfil = 40
+        self.assertEqual(self.rejilla.mys_sobremedida_perfil, 31)
+        nueva = self.env['product.template'].create({'name': 'Rejilla nueva'})
+        self.assertEqual(nueva.mys_sobremedida_perfil, 40)
+        # Cálculo exacto (antes del redondeo de la LdM): 2 x (900 + 31) + 2 x (200 + 31) mm
+        lineas = dict(self.rejilla._mys_lineas(900, 200))
+        self.assertAlmostEqual(lineas[self.perfil], 2.324)
+        # Solo afecta al perfil, no a guías ni lamas.
+        self.rejilla.mys_sobremedida_perfil = 0
+        self.rejilla.action_mys_update_bom()
+        bom = self._bom(self._variante(self.rejilla, '900', '200'))
+        self.assertAlmostEqual(self._qty(bom, self.perfil), 2.2)   # 2 x 0,9 + 2 x 0,2 m
+        self.assertAlmostEqual(self._qty(bom, self.guia), 0.4)
+        self.assertAlmostEqual(self._qty(bom, self.lama), 8.1)

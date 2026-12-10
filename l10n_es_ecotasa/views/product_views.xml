@@ -5,13 +5,19 @@
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[@name='taxes_div']" position="after">
-                <field name="ecotasa_category_id" options="{'no_create': True}" invisible="type != 'consu'"/>
-                <field name="ecotasa_battery_category_id" options="{'no_create': True}" invisible="type != 'consu'"/>
-                <field name="ecotasa_net_weight" invisible="type != 'consu'"/>
-                <field name="ecotasa_battery_qty" invisible="type != 'consu'"/>
-                <field name="ecotasa_battery_weight" invisible="type != 'consu'"/>
-            </xpath>
+            <group name="internal_notes" position="before">
+                <group string="Ecotasa (WEEE and batteries)" name="ecotasa" invisible="type != 'consu'">
+                    <group name="ecotasa_raee">
+                        <field name="ecotasa_category_id" options="{'no_create': True}"/>
+                        <field name="ecotasa_net_weight" invisible="not ecotasa_category_id"/>
+                    </group>
+                    <group name="ecotasa_batteries">
+                        <field name="ecotasa_battery_category_id" options="{'no_create': True}"/>
+                        <field name="ecotasa_battery_qty" invisible="not ecotasa_battery_category_id"/>
+                        <field name="ecotasa_battery_weight" invisible="not ecotasa_battery_category_id"/>
+                    </group>
+                </group>
+            </group>
         </field>
     </record>
 
@@ -27,6 +33,15 @@
             <field name="ecotasa_battery_category_id" position="after">
                 <field name="ecotasa_variant_battery_category_id" options="{'no_create': True}"
                        invisible="type != 'consu'" groups="product.group_product_variant"/>
+            </field>
+            <field name="ecotasa_net_weight" position="attributes">
+                <attribute name="invisible">not ecotasa_category_id and not ecotasa_variant_category_id</attribute>
+            </field>
+            <field name="ecotasa_battery_qty" position="attributes">
+                <attribute name="invisible">not ecotasa_battery_category_id and not ecotasa_variant_battery_category_id</attribute>
+            </field>
+            <field name="ecotasa_battery_weight" position="attributes">
+                <attribute name="invisible">not ecotasa_battery_category_id and not ecotasa_variant_battery_category_id</attribute>
             </field>
         </field>
     </record>

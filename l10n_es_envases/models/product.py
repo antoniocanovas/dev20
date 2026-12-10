@@ -91,7 +91,9 @@ class ProductTemplate(models.Model):
     envases_type_id = fields.Many2one(
         'l10n_es_envases.type', string='Packaging type', ondelete='restrict',
         help="Packaging that each unit of the product carries (Invoicing > Configuration > Packaging > Packaging "
-             "types). A variant may have its own type.")
+             "types). It is used to manage the packaging SCRAP: the contribution lines added to sales orders and "
+             "invoices and the annual declaration of the packaging placed on the market. A variant may have its own "
+             "type.")
 
 
 class ProductProduct(models.Model):
