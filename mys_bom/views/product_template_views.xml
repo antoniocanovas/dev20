@@ -14,21 +14,34 @@
                     <field name="mys_ancho_attribute_id" invisible="1"/>
                     <field name="mys_fijacion_attribute_id" invisible="1"/>
                     <field name="mys_color_attribute_id" invisible="1"/>
+                    <field name="mys_vias_attribute_id" invisible="1"/>
+                    <field name="mys_regulacion_compuerta_attribute_id" invisible="1"/>
+                    <field name="mys_es_compuerta" invisible="1"/>
+                    <field name="mys_fijacion_por_medida" invisible="1"/>
                     <field name="mys_tipo_componente_ids" invisible="1"/>
                     <group>
                         <group>
                             <field name="tipo_rejilla"/>
-                            <field name="mys_sobremedida_perfil"/>
+                            <field name="mys_orientacion" invisible="not mys_orientacion"/>
+                            <field name="mys_sin_marco" invisible="1"/>
+                            <field name="mys_sin_sobremedida" invisible="1"/>
+                            <field name="mys_sobremedida_perfil" invisible="mys_sin_sobremedida"/>
                         </group>
                         <group>
-                            <field name="mys_guia_h_espaciado" string="Espaciado H (mm)"/>
-                            <field name="mys_guia_v_espaciado" string="Espaciado V (mm)"/>
+                            <field name="mys_es_difusion" invisible="1"/>
+                            <field name="mys_altura_via" invisible="not mys_es_difusion"/>
+                            <field name="mys_guia_h_espaciado" string="Espaciado H (mm)"
+                                   invisible="(mys_orientacion not in ('h', 'doble') and not mys_es_compuerta) or mys_es_difusion"/>
+                            <field name="mys_guia_v_espaciado" string="Espaciado V (mm)"
+                                   invisible="mys_orientacion not in ('v', 'doble')"/>
+                            <field name="mys_es_lineal" invisible="1"/>
+                            <field name="mys_tubo_espaciado" invisible="not mys_es_lineal"/>
                         </group>
                     </group>
                     <separator string="Componentes"/>
                     <p class="text-muted">
                         Color vacío = para los colores que no tengan una línea propia.
-                        Perfiles, guías, lamas y ángulo: un producto por color.
+                        Un producto por tipo y color. Cantidad: solo en «Otros» y «Regulación» (fija); el resto se calcula.
                     </p>
                     <field name="mys_componente_ids" nolabel="1">
                         <list editable="bottom">
@@ -36,13 +49,28 @@
                             <field name="tipo_id" string="Tipo" required="1"
                                    domain="[('id', 'in', parent.mys_tipo_componente_ids)]"
                                    options="{'no_create': True, 'no_open': True}"/>
+                            <field name="tipo" column_invisible="1"/>
                             <field name="product_id"/>
                             <field name="color_value_id" placeholder="Todos"
                                    domain="[('attribute_id', '=', parent.mys_color_attribute_id)]"
                                    options="{'no_create': True}"/>
+                            <field name="vias_value_id" column_invisible="not parent.mys_es_difusion"
+                                   invisible="tipo != 'puente_montaje'" required="tipo == 'puente_montaje'"
+                                   domain="[('attribute_id', '=', parent.mys_vias_attribute_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="regulacion_value_id" column_invisible="not parent.mys_es_compuerta"
+                                   invisible="tipo != 'regulacion'" required="tipo == 'regulacion'"
+                                   domain="[('attribute_id', '=', parent.mys_regulacion_compuerta_attribute_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="cantidad" readonly="tipo not in ('otros', 'regulacion')"
+                                   invisible="tipo not in ('otros', 'regulacion')" required="tipo in ('otros', 'regulacion')"/>
                         </list>
                     </field>
                     <separator string="Fijaciones"/>
+                    <p class="text-muted" invisible="not mys_fijacion_por_medida">
+                        Estándar horizontal, vertical y doble: 2 por debajo de 1000 × 200; desde 1000 × 200, 4; desde 1000 × 600, 6;
+                        desde 1000 × 800, 8 (largo × alto).
+                    </p>
                     <field name="mys_fijacion_ids" nolabel="1">
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
@@ -54,24 +82,12 @@
                             <field name="color_value_id" placeholder="Todos"
                                    domain="[('attribute_id', '=', parent.mys_color_attribute_id)]"
                                    options="{'no_create': True}"/>
-                            <field name="distribucion" required="1"/>
+                            <field name="distribucion" required="not parent.mys_fijacion_por_medida"
+                                   column_invisible="parent.mys_fijacion_por_medida"/>
                         </list>
                     </field>
-                    <group string="Medidas a crear o actualizar">
-                        <p class="text-muted" colspan="2">
-                            Vacío = todas las medidas. Así se pueden generar las LdM en varias tandas.
-                        </p>
-                        <group>
-                            <field name="mys_largo_desde_id" domain="[('attribute_id', '=', mys_largo_attribute_id)]" options="{'no_create': True}"/>
-                            <field name="mys_largo_hasta_id" domain="[('attribute_id', '=', mys_largo_attribute_id)]" options="{'no_create': True}"/>
-                        </group>
-                        <group>
-                            <field name="mys_ancho_desde_id" domain="[('attribute_id', '=', mys_ancho_attribute_id)]" options="{'no_create': True}"/>
-                            <field name="mys_ancho_hasta_id" domain="[('attribute_id', '=', mys_ancho_attribute_id)]" options="{'no_create': True}"/>
-                        </group>
-                    </group>
                     <button name="action_mys_update_bom" type="object" string="Actualizar LdM" class="btn-primary"
-                            confirm="Se crearán o reescribirán las LdM generadas de las variantes del rango. ¿Continuar?"/>
+                            confirm="Se crearán las LdM que falten y se reescribirán las líneas de las LdM generadas de todas las variantes. ¿Continuar?"/>
                 </page>
             </page>
         </field>

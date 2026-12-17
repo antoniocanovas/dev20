@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Productos (y variantes, cuya búsqueda hereda de esta): filtro «Rejillas» y agrupar por tipo de rejilla. -->
+    <record id="product_template_search_view" model="ir.ui.view">
+        <field name="name">product.template.search.mys_bom</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <filter name="favorites" position="after">
+                <separator/>
+                <filter string="Rejillas" name="mys_rejillas" domain="[('tipo_rejilla', '!=', False)]"/>
+            </filter>
+            <filter name="group_by_categ_id" position="after">
+                <filter string="Tipo de rejilla" name="group_by_tipo_rejilla" context="{'group_by': 'tipo_rejilla'}"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

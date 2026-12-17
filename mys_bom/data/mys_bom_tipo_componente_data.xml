@@ -5,44 +5,94 @@
         <field name="name">Perfil</field>
         <field name="sequence">10</field>
     </record>
-    <record id="tipo_perfil_h" model="mys.bom.tipo.componente">
-        <field name="code">perfil_h</field>
-        <field name="name">Perfil horizontal</field>
+    <record id="tipo_perfil_lateral_oculto" model="mys.bom.tipo.componente">
+        <field name="code">perfil_lateral_oculto</field>
+        <field name="name">Perfil lateral</field>
         <field name="sequence">20</field>
     </record>
-    <record id="tipo_perfil_v" model="mys.bom.tipo.componente">
-        <field name="code">perfil_v</field>
-        <field name="name">Perfil vertical</field>
+    <record id="tipo_perfil_intermedio" model="mys.bom.tipo.componente">
+        <field name="code">perfil_intermedio</field>
+        <field name="name">Perfil lineal intermedio</field>
         <field name="sequence">30</field>
     </record>
-    <record id="tipo_guia_h" model="mys.bom.tipo.componente">
-        <field name="code">guia_h</field>
-        <field name="name">Guía lamas horizontales</field>
+    <record id="tipo_lama" model="mys.bom.tipo.componente">
+        <field name="code">lama</field>
+        <field name="name">Lama</field>
         <field name="sequence">40</field>
     </record>
-    <record id="tipo_guia_v" model="mys.bom.tipo.componente">
-        <field name="code">guia_v</field>
-        <field name="name">Guía lamas verticales</field>
+    <record id="tipo_lama_ajuste" model="mys.bom.tipo.componente">
+        <field name="code">lama_ajuste</field>
+        <field name="name">Lama de ajuste</field>
         <field name="sequence">50</field>
     </record>
-    <record id="tipo_lama_h" model="mys.bom.tipo.componente">
-        <field name="code">lama_h</field>
-        <field name="name">Lamas horizontales</field>
+    <record id="tipo_guia" model="mys.bom.tipo.componente">
+        <field name="code">guia</field>
+        <field name="name">Guía</field>
         <field name="sequence">60</field>
     </record>
-    <record id="tipo_lama_v" model="mys.bom.tipo.componente">
-        <field name="code">lama_v</field>
-        <field name="name">Lamas verticales</field>
+    <record id="tipo_guia_ajuste" model="mys.bom.tipo.componente">
+        <field name="code">guia_ajuste</field>
+        <field name="name">Guía de ajuste</field>
         <field name="sequence">70</field>
     </record>
-    <record id="tipo_angulo" model="mys.bom.tipo.componente">
-        <field name="code">angulo</field>
-        <field name="name">Ángulos (4)</field>
+    <record id="tipo_tubo" model="mys.bom.tipo.componente">
+        <field name="code">tubo</field>
+        <field name="name">Tubo rejilla lineal</field>
         <field name="sequence">80</field>
+    </record>
+    <record id="tipo_puente_montaje" model="mys.bom.tipo.componente">
+        <field name="code">puente_montaje</field>
+        <field name="name">Puente de montaje</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="tipo_compuerta" model="mys.bom.tipo.componente">
+        <field name="code">compuerta</field>
+        <field name="name">Compuerta</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="tipo_regulacion" model="mys.bom.tipo.componente">
+        <field name="code">regulacion</field>
+        <field name="name">Regulación</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="tipo_rueda_inicio" model="mys.bom.tipo.componente">
+        <field name="code">rueda_inicio</field>
+        <field name="name">Rueda inicio compuerta</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="tipo_rueda_lama_grande" model="mys.bom.tipo.componente">
+        <field name="code">rueda_lama_grande</field>
+        <field name="name">Rueda compuerta lama grande</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="tipo_tope_lama_compuerta" model="mys.bom.tipo.componente">
+        <field name="code">tope_lama_compuerta</field>
+        <field name="name">Tope lama grande compuerta</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="tipo_final_rueda_dcha" model="mys.bom.tipo.componente">
+        <field name="code">final_rueda_dcha</field>
+        <field name="name">Final media rueda compuerta derecha</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="tipo_final_rueda_izda" model="mys.bom.tipo.componente">
+        <field name="code">final_rueda_izda</field>
+        <field name="name">Final media rueda compuerta izquierda</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="tipo_tope_final_lama_fina" model="mys.bom.tipo.componente">
+        <field name="code">tope_final_lama_fina</field>
+        <field name="name">Tope final lama fina compuerta</field>
+        <field name="sequence">170</field>
+    </record>
+    <record id="tipo_otros" model="mys.bom.tipo.componente">
+        <field name="code">otros</field>
+        <field name="name">Otros</field>
+        <field name="sequence">180</field>
     </record>
     <record id="tipo_fijacion" model="mys.bom.tipo.componente">
         <field name="code">fijacion</field>
         <field name="name">Fijación</field>
-        <field name="sequence">90</field>
+        <field name="sequence">190</field>
     </record>
 </odoo>

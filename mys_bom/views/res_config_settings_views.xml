@@ -36,6 +36,32 @@
                             <field name="mys_fijacion_attribute_id"/>
                         </div>
                     </setting>
+                    <setting id="mys_bom_vias_attribute" string="Difusión"
+                             help="Atributos de variante con las vías y la regulación de los difusores, y altura de cada vía por defecto en los productos nuevos o al elegir el tipo">
+                        <div class="row mt-2">
+                            <label for="mys_vias_attribute_id" string="Vías" class="col-lg-3 o_light_label"/>
+                            <field name="mys_vias_attribute_id"/>
+                        </div>
+                        <div class="row">
+                            <label for="mys_regulacion_attribute_id" string="Regulación" class="col-lg-3 o_light_label"/>
+                            <field name="mys_regulacion_attribute_id"/>
+                        </div>
+                        <div class="row">
+                            <label for="mys_altura_difusor_lineal" string="Altura vía lineal (mm)" class="col-lg-3 o_light_label"/>
+                            <field name="mys_altura_difusor_lineal"/>
+                        </div>
+                        <div class="row">
+                            <label for="mys_altura_difusor_oculto" string="Altura vía oculto (mm)" class="col-lg-3 o_light_label"/>
+                            <field name="mys_altura_difusor_oculto"/>
+                        </div>
+                    </setting>
+                    <setting id="mys_bom_compuerta" string="Compuerta"
+                             help="Atributo de variante con la regulación de las compuertas">
+                        <div class="row mt-2">
+                            <label for="mys_regulacion_compuerta_attribute_id" string="Regulación" class="col-lg-3 o_light_label"/>
+                            <field name="mys_regulacion_compuerta_attribute_id"/>
+                        </div>
+                    </setting>
                 </block>
             </xpath>
         </field>

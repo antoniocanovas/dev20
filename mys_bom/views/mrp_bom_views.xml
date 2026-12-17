@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_bom_form_view" model="ir.ui.view">
+        <field name="name">mrp.bom.form.mys_bom</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="mys_orientacion" invisible="1"/>
+                <field name="mys_tipo_rejilla" readonly="1" invisible="not mys_tipo_rejilla"/>
+                <field name="mys_sin_sobremedida" invisible="1"/>
+                <field name="mys_sobremedida_perfil" readonly="1" invisible="not mys_tipo_rejilla or mys_sin_sobremedida"/>
+                <field name="mys_es_difusion" invisible="1"/>
+                <field name="mys_altura_via" readonly="1" invisible="not mys_es_difusion"/>
+                <field name="mys_guia_h_espaciado" readonly="1"
+                       invisible="not mys_tipo_rejilla or mys_orientacion not in ('h', 'doble') or mys_es_difusion"/>
+                <field name="mys_guia_v_espaciado" readonly="1"
+                       invisible="not mys_tipo_rejilla or mys_orientacion not in ('v', 'doble')"/>
+                <field name="mys_es_lineal" invisible="1"/>
+                <field name="mys_tubo_espaciado" readonly="1" invisible="not mys_es_lineal"/>
+            </field>
+        </field>
+    </record>
+</odoo>
