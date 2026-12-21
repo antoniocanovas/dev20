@@ -19,13 +19,29 @@ TIPOS.actualizarPreciosEspeciales = TIPOS.preciosEspeciales;
 TIPOS.actualizarDescuentos = TIPOS.descuentos;
 TIPOS.actualizarSurtidos = TIPOS.surtidos;
 
-// Cliente factura de las líneas de surtido. La API no da el nombre: los conocidos van aquí; el resto, por su código.
+// Subdistribuidor de las líneas de surtido (en la API, clienteFactura; los usuarios lo llaman subdistribuidor desde el
+// 21/12/2026: la empresa a la que facturamos, que ha vendido en el cliente y nos contrata el suministro en su nombre).
+// La API no da el nombre: los conocidos van aquí; el resto, por su código.
 const GENERICO = '0000000001';
-const NOMBRES_CF = { [GENERICO]: 'Genérico', '4400000173': 'VICKY FOODS PRODUCTS SLU' };
-const nombreCf = (c) => NOMBRES_CF[c] || (c ? `Cliente factura ${c}` : 'Sin cliente factura');
-// Nombre y código sin repetir el código cuando no se conoce el nombre: "VICKY FOODS PRODUCTS SLU (4400000173)", "cliente factura 4400000554".
+// Los subdistribuidores son también fichas de cliente (44000…): los nombres salen de consultarClientes (21/12/2026).
+// Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añade aquí.
+const NOMBRES_CF = {
+  [GENERICO]: 'Genérico',
+  '4400000173': 'VICKY FOODS PRODUCTS SLU',
+  '4400000175': 'VICKY FOODS PRODUCTS SLU ALIME. INFANTIL',
+  '4400000554': 'JESUS NAVARRO, S.A.',
+  '4400000555': 'JESUS NAVARRO, S.A. (OTRAS MARCAS)',
+  '4400000556': 'JESUS NAVARRO, S.A. (IVA REDUCIDO)',
+  '4400000557': 'JESUS NAVARRO, S.A. (PASTELERIA)',
+  '4400000558': 'JESUS NAVARRO, S.A. (BIO)',
+  '4400000159': 'PANDIETA, SDAD. COOP. LTDA.',
+  '4400000660': 'TRIGORICO, S.L.U.',
+  '4400001075': 'DULGANDIA, S.L. UNIPERSONAL',
+};
+const nombreCf = (c) => NOMBRES_CF[c] || (c ? `Subdistribuidor ${c}` : 'Sin subdistribuidor');
+// Nombre y código sin repetir el código cuando no se conoce el nombre: "VICKY FOODS PRODUCTS SLU (4400000173)", "subdistribuidor 4400000554".
 const cfTxt = (c) => (NOMBRES_CF[c] ? `${NOMBRES_CF[c]} (${c})` : nombreCf(c));
-// Clientes factura con filtrarProveedorSN = 'S' en alguna línea (30/11/2026): ese subdistribuidor solo vende sus propios
+// Subdistribuidores con filtrarProveedorSN = 'S' en alguna línea (30/11/2026): ese subdistribuidor solo vende sus propios
 // productos; si se añade al surtido con él un artículo de otro proveedor, la API devuelve un 400 ("no pertenece al
 // proveedor del subdistribuidor"). Desde el 03/12/2026, articulos/listarProveedores da los proveedores de un artículo y
 // Plan actualización lo comprueba antes de la vista previa.
@@ -68,9 +84,11 @@ const sinCeros = (c) => t(c).replace(/^0+(?=.)/, '');
 
 // Línea de precios especiales, descuentos o surtido de listarProductos → { tabla, descripcion_tabla, articulo,
 // descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia, familia, <campo>, desde, hasta, vigente, clase }.
-// Surtido (campo null): sin valor y con codigo_cf (cliente factura); clase aviso = marca especial (SOLOENDOSO...).
-// hasta vacío = sin fin (31/12/2500). clase: articulo | marca (marca completa) | grupo (grupo, con o sin marca) |
-// familia | general (sin marca, grupo, familia ni artículo).
+// Surtido (campo null): sin valor y con codigo_cf (subdistribuidor); clase aviso = marca especial (SOLOENDOSO...).
+// hasta vacío = sin fin (31/12/2500). clase: articulo | aviso | agrupacion | general (sin artículo ni agrupación).
+// Agrupaciones (21/12/2026): grupo, prefamilia, marca y familia son clasificaciones INDEPENDIENTES del artículo. Una
+// línea sin artículo puede llevar una o varias (en la 242: marca DULCES + grupo GRANEA + prefamilia 1) y vale para los
+// artículos que cumplen todas las que lleva. La API no da la descripción de la prefamilia ni de la familia.
 function lineaCondicion(p, campo, hoy) {
   const hasta = t(p.fechaFin);
   const l = {
@@ -89,14 +107,28 @@ function lineaCondicion(p, campo, hoy) {
     hasta: hasta && !hasta.endsWith('/2500') ? hasta : '',
   };
   l.vigente = (!l.desde || iso(l.desde) <= hoy) && (!l.hasta || hoy <= iso(l.hasta));
-  l.clase = l.articulo ? (campo || /^\d+$/.test(l.articulo) ? 'articulo' : 'aviso') : l.codigo_grupo ? 'grupo' : l.codigo_marca ? 'marca'
-    : (l.prefamilia || l.familia) ? 'familia' : 'general';
+  l.clase = l.articulo ? (campo || /^\d+$/.test(l.articulo) ? 'articulo' : 'aviso')
+    : DIMENSIONES.some(([c]) => l[c]) ? 'agrupacion' : 'general';
   return l;
 }
 
-// Marca y grupo de artículos que no tienen línea propia en la tabla consultada, sacados de las líneas de ese artículo
-// en cualquier tabla (nodo "API artículo": listarProductos sin tabla). Devuelve como mucho 5 artículos distintos
-// { articulo, descripcion, codigo_marca, marca, codigo_grupo, grupo } que coinciden con la búsqueda (código o palabras).
+// Dimensiones de agrupación: [campo del código en la línea normalizada, campo de la descripción, nombre]. El orden es
+// el de los textos ("Grupo X + prefamilia Y + marca Z + familia W").
+const DIMENSIONES = [['codigo_grupo', 'grupo', 'grupo'], ['prefamilia', 'prefamilia', 'prefamilia'],
+  ['codigo_marca', 'marca', 'marca'], ['familia', 'familia', 'familia']];
+// "Grupo GR ENVUELTO DSOL 1 + marca DULCESOL" (o con códigos, si no hay descripción).
+const agrupacionTxt = (l) => {
+  const s = DIMENSIONES.filter(([c]) => l[c]).map(([c, d, n]) => `${n} ${l[d] || l[c]}`).join(' + ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+// ¿Vale la línea de agrupación para el artículo? Tiene que coincidir en todas las dimensiones que lleva la línea.
+// art: { codigo_marca, codigo_grupo, prefamilia, familia } (los que se sepan).
+const incluye = (l, art) => DIMENSIONES.every(([c]) => !l[c] || l[c] === art[c]);
+
+// Agrupaciones (marca, grupo, prefamilia y familia) de artículos que no tienen línea propia en la tabla consultada,
+// sacadas de las líneas de ese artículo en cualquier tabla (nodo "API artículo": listarProductos sin tabla). Devuelve
+// como mucho 5 artículos distintos { articulo, descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia,
+// familia } que coinciden con la búsqueda (código o palabras).
 function articulosFuera(busqueda) {
   const nodo = $('API artículo');
   if (!nodo.isExecuted) return null;
@@ -110,24 +142,21 @@ function articulosFuera(busqueda) {
     const a = t(p.codigoArticulo);
     if (!a || vistos.has(sinCeros(a))) continue;
     const r = { articulo: a, descripcion: sp(p.descripcion), codigo_marca: t(p.codigoMarca),
-      marca: sp(p.descripcionMarca) || t(p.codigoMarca), codigo_grupo: t(p.codigoGrupo), grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo) };
+      marca: sp(p.descripcionMarca) || t(p.codigoMarca), codigo_grupo: t(p.codigoGrupo), grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),
+      prefamilia: t(p.codigoPreFamilia), familia: t(p.codigoFamilia) };
     const ok = porCodigo ? sinCeros(a) === sinCeros(b) : aciertos(`${a} ${r.descripcion} ${r.marca} ${r.grupo}`) === palabras.length;
     if (ok) vistos.set(sinCeros(a), r);
   }
   return [...vistos.values()].slice(0, 5);
 }
 
-// Línea que se aplica a un artículo sin línea propia (regla del ERP, 18/11/2026): la del grupo de su marca
-// (marca+grupo), si no la de su marca completa, si no la de su grupo (línea de grupo sin marca), si no la general.
-// lineas: de la clase marca, grupo o general, ya vigentes. Devuelve la línea o null.
-function lineaAplicable(art, lineas) {
-  const m = art.codigo_marca;
-  const g = art.codigo_grupo;
-  return lineas.find((l) => l.clase === 'grupo' && m && g && l.codigo_marca === m && l.codigo_grupo === g)
-    || lineas.find((l) => l.clase === 'marca' && m && l.codigo_marca === m)
-    || lineas.find((l) => l.clase === 'grupo' && g && !l.codigo_marca && l.codigo_grupo === g)
-    || lineas.find((l) => l.clase === 'general')
-    || null;
+// Líneas que afectan a un artículo sin línea propia (21/12/2026): las de agrupación que lo incluyen; si no hay ninguna,
+// la general. Si son varias, el chat las enseña todas sin decir cuál aplica el ERP: el orden entre grupo, prefamilia,
+// marca y familia está pendiente de confirmar con AYC (antes, 18/11: grupo de su marca > marca > grupo sin marca).
+// lineas: de la clase agrupacion o general, ya vigentes. Devuelve una lista (vacía si no le afecta ninguna).
+function lineasAplicables(art, lineas) {
+  const ag = lineas.filter((l) => l.clase === 'agrupacion' && incluye(l, art));
+  return ag.length ? ag : lineas.filter((l) => l.clase === 'general');
 }
 
 // --- Presentación (18/11/2026): los nodos Normalizar devuelven el texto ya preparado (campo texto), para que el

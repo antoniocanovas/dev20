@@ -12,9 +12,9 @@ const codigo = t(e.codigo_tabla);
 if (MODO === 'preparar') {
   if (!tipo) return fallo('Indica si es la tabla de precios especiales, de descuentos o de surtido.');
   if (!/^\d+$/.test(codigo) || Number(codigo) <= 0) return fallo(`Número de tabla no válido: ${codigo || '(vacío)'}.`);
-  // 998 y 999 (sin precios especiales, descuentos o surtido) las tienen miles de clientes: no se listan.
+  // 998 (sin precios especiales o descuentos) y 999 (cliente bloqueado) las tienen miles de clientes: no se listan.
   if (['998', '999'].includes(String(Number(codigo)))) {
-    return fallo(`La tabla ${Number(codigo)} es la de los clientes sin ${tipo.que}: la tienen miles de clientes y no se listan.`);
+    return fallo(`La tabla ${Number(codigo)} es la de los clientes ${Number(codigo) === 998 ? `sin ${tipo.que}` : 'bloqueados'}: la tienen miles de clientes y no se listan.`);
   }
   return [{ json: { base: tipo.base, codigo_tabla: String(Number(codigo)) } }];
 }

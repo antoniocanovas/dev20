@@ -30,7 +30,9 @@ El chat recuerda la conversación: si muestra una lista, basta con contestar "el
 - Cada cliente tiene asignada **una tabla de precios especiales y otra de descuentos**.
 - Las tablas **se comparten**: el chat dice cuántos clientes tienen la misma. Cambiar una tabla afecta a todos ellos.
 - Cada línea es un artículo con su precio (€) o su descuento (%), y las fechas desde y hasta.
-- La tabla **999** significa "sin precios especiales" o "sin descuentos".
+- Hay dos tablas especiales, vacías, que comparten miles de clientes: la **998** ("PES/CDP CLIENTE SIN PES/CDP",
+  el cliente no tiene precios especiales o descuentos) y la **999** ("PES/CDP CLIENTE BLOQUEADO", cliente bloqueado,
+  unos 34.300). En las dos el chat dice que no tiene precios especiales o descuentos.
 - Las líneas que **todavía no han empezado** aparecen como "a partir del dd/mm/aaaa".
 - Un mismo artículo puede salir dos veces si tiene dos periodos distintos.
 
@@ -41,14 +43,16 @@ puede vender.
 
 - **Asignación:** cada cliente tiene un surtido, que también se comparte entre clientes, igual que las tablas de
   precios.
-- **Sin surtido asignado:** un cliente con la tabla 999, o sin tabla, no tiene surtido. Eso **no** significa que
+- **Sin surtido asignado:** un cliente con la tabla 999, o sin tabla, no tiene surtido. En surtidos, la 999 (y la 998)
+  no existen como tabla: la API da 404 "No se encontró la tabla de surtido con código 999". Eso **no** significa que
   pueda comprar de todo.
 - **Tipos de línea:**
   - **Artículo suelto:** ese artículo concreto.
   - **Marca completa:** todos los artículos de la marca (p. ej. DULCESOL).
-  - **Grupo de una marca:** todos los artículos de ese grupo (p. ej. "GR ENVUELTO DSOL 1" de DULCESOL). El chat no
-    sabe qué artículos hay dentro de una marca o un grupo; si se pregunta por uno que no está suelto, avisa de que
-    puede entrar por el grupo pero no lo puede comprobar.
+  - **Grupo:** todos los artículos de ese grupo, de una marca (p. ej. "GR ENVUELTO DSOL 1" de DULCESOL) o sin marca.
+    La API no dice qué artículos hay dentro de una marca o un grupo. Si se pregunta por un artículo que no está
+    suelto, el chat saca su marca y su grupo de sus líneas en otras tablas (desde el 18/11/2026) y dice si entra por
+    una de ellas; si el artículo no tiene ninguna línea en ninguna tabla, no lo puede comprobar.
   - **Avisos:** marcas especiales del ERP, como "CLIENTE SOLO ENDOSOS", "FIN DE SERVICIO" o "SOLO ARTÍCULOS
     AUTORIZADOS".
 - **Quién hace el endoso (cliente factura).** Cuando el comercial visita la tienda, decide quién hace la venta: AYC,
@@ -91,11 +95,11 @@ Reglas:
     de alta la nueva.
 - **Surtido:** hay que decir si la línea es genérica o de un cliente factura concreto, como Vicky Foods. Si ya está
   claro, el chat lo deduce: por la línea que ya existe, por el cliente factura consultado o por la marca.
-- **Tablas 999 y 998:** son las de "sin precios especiales", "sin descuentos" o "sin surtido" y las comparten miles
-  de clientes. No se tocan.
+- **Tablas 998 y 999:** la 998 es "sin precios especiales" o "sin descuentos" y la 999 es "cliente bloqueado"; las
+  comparten miles de clientes. Sus líneas no se tocan.
 - **Borrar:** no se borran líneas. Una línea se puede cerrar poniéndole fecha de fin.
-- **Líneas creadas por el ERP:** de momento no se pueden modificar desde el chat; falta publicar un arreglo de la
-  API. Las altas sí funcionan.
+- **Líneas creadas por el ERP:** se pueden modificar igual que las demás (arreglo de la API publicado el
+  11/11/2026).
 
 ### Ampliación del 18/11/2026
 
@@ -123,21 +127,63 @@ Reglas:
 - El usuario es siempre `revision`, el único que entra al chat. El chat de n8n no pasa al flujo quién se ha
   identificado, así que si un día hay más usuarios habrá que cambiar cómo se apunta.
 
+### Novedades del 21/12/2026 (en producción desde el 21/12/2026)
+
+- **Vocabulario de AYC.** "Cliente" o "cliente albarán" es a quién se entrega. **Subdistribuidor** es a quién se
+  factura, lo que antes salía como "cliente factura" y en la ficha es "Factura a"; el chat ya solo dice
+  subdistribuidor. "CSA 190" es el surtido 190, y "para servicios por X" significa que el endoso lo hace el
+  subdistribuidor X.
+- **Subdistribuidor por su nombre.** "Para servicios por JESUS NAVARRO": si en la tabla hay varios con ese nombre
+  (JESUS NAVARRO, S.A. y JESUS NAVARRO OTRAS MARCAS), el chat pregunta solo entre ellos.
+- **Cuatro agrupaciones independientes:** grupo, prefamilia, marca y familia. Una línea puede ser de una sola o de
+  varias a la vez, por ejemplo "grupo GRANEA + prefamilia 1 + marca DULCES". Se ven y se pueden dar de alta en precios
+  especiales, descuentos y surtidos. Para un artículo sin línea propia, el chat dice sus cuatro agrupaciones y TODAS
+  las líneas de agrupación que le afectan, porque no se sabe cuál aplica el ERP si hay varias.
+- **Surtidos: solo clientes con surtido.** Al buscar un cliente para trabajar con surtidos no salen los que no tienen
+  surtido asignado. Con "CUDAL" salen 42 de 144.
+- **`/nuevo`** (en mayúsculas o minúsculas, como `/FECHAFIN`) borra la conversación para empezar con otro cliente u operación.
+- **`/FECHAFIN dd/mm/aaaa`** (o `/FECHAFIN dd/mm/aaaa surtidos`, por ejemplo) da, por cada tipo, cuántas líneas
+  vencen entre un mes antes y esa fecha, tabla por tabla, y un enlace al **Informe de vencimientos**. Es una página
+  con todas las líneas: código y nombre de la tabla, código y nombre del producto, valor (o subdistribuidor en
+  surtidos) y fecha fin. Tiene buscador, pestañas por tipo, cambio de fecha y **⬇ Exportar a hoja de cálculo**.
+  Dirección: `…/webhook/ayc-vencimientos?tipo=surtidos&hasta=31/12/2026` (mismo usuario y contraseña que el chat;
+  en la copia de pruebas, `ayc-vencimientos-02`).
+
 ### Lo que todavía no hace
 
 - **Consultar pedidos, facturas, albaranes o stock.**
+- **Crear tablas o cambiar la tabla asignada a un cliente.** La API ya lo permite desde el 18/12/2026 (`crear` y
+  `asignarCliente`), pero el chat todavía no (ver *Pendiente*).
 
 ## Descripción técnica
 
+Desde el 20/12/2026 el chat está repartido en **tres flujos** de n8n (antes era uno solo que se llamaba a sí mismo):
+
+| Flujo (id) | Fichero en `n8n/` | Nodos | Qué hace |
+|---|---|---|---|
+| Chat IA clientes AYC (`ChatIaClienAYC01`) | `chat-ia-clientes-ayc.json` | 16 | Chat, `/nuevo` (borra la memoria), agente (modelo Claude), memoria y las 9 herramientas |
+| Chat IA clientes AYC · herramientas (`AycHerramientas1`) | `chat-ia-clientes-ayc-herramientas.json` | 44 | Lo que ejecutan las herramientas: consultas a la API, altas y modificaciones, registro |
+| Chat IA clientes AYC · registro de cambios (`AycRegistroCamb1`) | `chat-ia-clientes-ayc-registro.json` | 20 | Página `ayc-cambios` con exportación a xlsx y purga diaria; página `ayc-vencimientos` (informe de /FECHAFIN) |
+
+Los números de nodos son los de la versión del 21/12/2026 (antes 13 y 9).
+
 ```
-Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────────┐
-                              ├ consultar_precios_especiales ─┤
-                              ├ consultar_descuentos ─────────┼→ Consulta (subflujo del mismo flujo, campo accion)
-                              └ consultar_surtido ────────────┘    │
-   clientes:                    API clientes → Normalizar          ├ GET …/api/clientes/consultarClientes
-   preciosEspeciales/descuentos/surtidos:                          ├ GET …/api/{preciosEspeciales|descuentos|surtidos}/consultar
-     API tabla → Tabla → API productos → ¿Surtido? →               └ GET …/api/{preciosEspeciales|descuentos|surtidos}/listarProductos
-       Normalizar condiciones | Normalizar surtido
+Chat (n8n) → ¿Nuevo? ─ sí → Borrar memoria → Respuesta nuevo
+                     └ no ↓
+             Agente clientes (Claude) ─┬ consultar_clientes ───────────┐
+                                       ├ consultar_precios_especiales ─┤
+                                       ├ consultar_descuentos ─────────┤
+                                       ├ consultar_surtido ────────────┤
+                                       ├ consultar_clientes_tabla ─────┼→ flujo AycHerramientas1: Consulta (campo accion)
+                                       ├ buscar_lineas ────────────────┤     → Ver cliente → Entrada → Acción (Switch)
+                                       └ actualizar_… (3) ─────────────┘
+Acción:  tablas ──────────────── ¿Buscar tabla? → API tabla → Tabla → ¿Actualizar? → consulta | alta/modificación
+         clientes de una tabla ─ Preparar clientes tabla → API clientes tabla → Normalizar clientes tabla
+         líneas ──────────────── Preparar líneas → API líneas → Normalizar líneas
+         buscar clientes ─────── API clientes → Normalizar
+Registro: herramientas → Data Table "Cambios ERP AYC" ← flujo AycRegistroCamb1 (página y purga)
+Vencimientos (AycRegistroCamb1): Informe vencimientos (GET) → Entrada → Preparar líneas → API líneas → Normalizar líneas
+         → Página vencimientos → html | xlsx   (el mismo lineas.js que buscar_lineas, con salida = "filas")
 ```
 
 - **API:** `http://88.27.249.204:50880/api/…` (AcisaAPI, entorno de pruebas), con la cabecera `X-api-key` (credencial
@@ -150,8 +196,10 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
   - El tipo de línea se deduce de los campos rellenos: un artículo numérico es un artículo suelto; sin artículo, con
     marca y sin grupo, es una marca completa; con marca y grupo, es un grupo; un código no numérico es un aviso.
   - En `clienteFactura`, `0000000001` es el genérico.
-- **Flujo:** `n8n/chat-ia-clientes-ayc.json` (id `ChatIaClienAYC01`). Se genera con `python3 n8n/build_workflow.py`,
-  que copia en los nodos Code el contenido de `n8n/*.js`, siempre con `comun.js` delante:
+- **Flujos:** los tres ficheros se generan a la vez con `python3 n8n/build_workflow.py` (con `02`, la copia de
+  pruebas), que copia en los nodos Code el contenido de `n8n/*.js`, siempre con `comun.js` delante. **No se editan a
+  mano en n8n**: si se cambia algo en la interfaz, hay que pasarlo a `build_workflow.py` o se perderá en la siguiente
+  instalación. Los `.js`:
   - `comun.js`: funciones comunes (`t`, `sp`, `iso`, `fallo`, `leerApi` para leer la respuesta de la API y sus
     errores, `buscador` para filtrar por palabras), las acciones (`TIPOS`) y los nombres de los clientes factura
     (`NOMBRES_CF`). Lo que se define aquí no se puede volver a declarar en los otros `.js`.
@@ -162,7 +210,7 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
     - Separa las líneas de artículo (hasta 60, con el filtro `articulo`, que busca también en la marca y el grupo) de
       las de marca (`marcas`), grupo (`grupos`), familia (`familias`) y las generales, sin marca ni artículo
       (`generales`). Estas cuatro van siempre completas.
-    - Las tablas 998 y 999 (clientes sin precios o descuentos) se devuelven vacías: la 998 de descuentos trae una
+    - Las tablas 998 (sin precios o descuentos) y 999 (cliente bloqueado) se devuelven vacías: la 998 de descuentos trae una
       línea general al 0 %.
   - `normalizar_surtido.js`: surtido.
     - Separa avisos, marcas, grupos y artículos y agrupa por cliente factura (`clientes_factura`).
@@ -170,13 +218,17 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
     - Con `articulo`, filtra los artículos y devuelve hasta 60. Si no hay coincidencia exacta, devuelve hasta 10
       `parecidos`.
     - Los nombres de los clientes factura están en `NOMBRES_CF` (`comun.js`), porque la API no los da.
-  - `numero_es.js` (`aNumero`): convierte "1,25", "1.250,50 €" o "6,5 %" en un número con punto. Es para las futuras
-    peticiones de actualizar: la API guarda `"1,25"` como 125.
-- **Herramientas:** las cuatro llaman al mismo flujo por la entrada *Consulta*, porque n8n solo admite un *Execute
-  Workflow Trigger* por flujo. Las entradas son `accion`, `dato`, `codigo_cliente`, `codigo_tabla`, `articulo` y
-  `cliente_factura`. Así la respuesta de la API se recorta antes de llegar al modelo; la de clientes puede pasar de 1 MB.
-- **Agente:** usa OpenRouter `anthropic/claude-haiku-5.5` con temperatura 0,1 y una memoria de 20 mensajes. Las reglas
-  de negocio están en `SYSTEM` (`build_workflow.py`).
+  - `numero_es.js` (`aNumero`): convierte "1,25", "1.250,50 €" o "6,5 %" en un número con punto. Lo usa
+    `preparar_actualizacion.js` para las peticiones de actualizar: la API guarda `"1,25"` como 125.
+- **Herramientas:** las nueve llaman al flujo `AycHerramientas1` por su entrada *Consulta* (*Execute Workflow
+  Trigger*), y el Switch *Acción* elige el camino por el campo `accion`. Las entradas son `accion`, `dato`,
+  `codigo_cliente`, `codigo_tabla`, `articulo`, `cliente_factura`, `codigo_marca`, `codigo_grupo`, `valor`,
+  `fecha_desde`, `fecha_fin`, `confirmacion`, `tipo`, `vence_desde`, `vence_hasta`, `caducadas` y `pagina`. Así la
+  respuesta de la API se recorta antes de llegar al modelo; la de clientes puede pasar de 1 MB.
+- **Agente:** nodo *Claude* (Anthropic directo, credencial *Inforges Anthropic*), modelo `claude-haiku-5-5`, temperatura
+  0,1, hasta 4096 tokens de respuesta y caché de prompt de 5 minutos; memoria de 20 mensajes y hasta 10 iteraciones.
+  Hasta el 19/12/2026 usaba OpenRouter `anthropic/claude-haiku-5.5`. Las reglas de negocio están en `SYSTEM`
+  (`build_workflow.py`), reescrito y acortado el 20/12/2026 (de 8.452 a 6.280 caracteres; mismas reglas).
 - **Chat:** público, con Basic Auth (credencial `AlbIaBasicAuth01`, usuario `revision`), en
   `https://ia-support-n8n.kw2y1s.easypanel.host/webhook/6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a31/chat`. No hay que usar
   `/signin?redirect=…`, que es el login de n8n. Si el navegador manda al login, abrir el chat en una ventana privada.
@@ -207,7 +259,7 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
     cada cambio se apuntan la fecha, el usuario (`revision`), la tabla, el producto, la operación, los valores, las
     fechas, el resultado y la petición. Si el registro falla, el cambio ya está hecho y se avisa. El módulo Data
     Table está desactivado en `n8n execute`, así que el registro solo funciona desde el chat real.
-  - **Página de cambios** (otra entrada del mismo flujo): `Cambios realizados` (Webhook GET `ayc-cambios`, Basic Auth
+  - **Página de cambios** (flujo `AycRegistroCamb1`): `Cambios realizados` (Webhook GET `ayc-cambios`, Basic Auth
     `AlbIaBasicAuth01`; en la copia 02, `ayc-cambios-02`) → `Leer cambios` (Data Table, `fecha` del último año, más
     recientes primero) → `Página cambios` (`n8n/cambios.js`) → `¿Exportar?`. Sin `?formato=xlsx`: HTML con filtros en
     el navegador → `Responder cambios`. Con `?formato=xlsx` (y `q`, `tipo`, `usuario`, `resultado`, que el botón copia
@@ -221,58 +273,60 @@ Chat (n8n) → Agente clientes ─┬ consultar_clientes ───────�
 
 ## Instalarlo en n8n
 
-El flujo tiene id fijo `ChatIaClienAYC01` y ya apunta a las credenciales `API AYC (X-api-key)` (id `AycApiKeyHeader1`),
-*OpenRouter account* (id `BAhp65TskxSwWt7J`, la del chat de contactos) y *Albaranes IA - Basic Auth*
-(id `AlbIaBasicAuth01`, usuario `revision`) para entrar al chat publicado.
+Los tres flujos tienen id fijo (`ChatIaClienAYC01`, `AycHerramientas1` y `AycRegistroCamb1`) y ya apuntan a las
+credenciales `API AYC (X-api-key)` (id `AycApiKeyHeader1`), *Inforges Anthropic* (id `D5TLkG0FRYrgJ3Ov`) y
+*Albaranes IA - Basic Auth* (id `AlbIaBasicAuth01`, usuario `revision`) para entrar al chat publicado.
 
 ```sh
 # credencial (cred.json fuera del repositorio):
 # [{"id":"AycApiKeyHeader1","name":"API AYC (X-api-key)","type":"httpHeaderAuth","data":{"name":"X-api-key","value":"<clave>"}}]
 C=$(docker ps -q -f name=ia-support_n8n.1)
 docker cp cred.json $C:/tmp/ && docker exec $C n8n import:credentials --input=/tmp/cred.json && docker exec $C rm /tmp/cred.json
-docker cp chat-ia-clientes-ayc.json $C:/tmp/w.json && docker exec $C n8n import:workflow --input=/tmp/w.json
+for f in chat-ia-clientes-ayc-herramientas chat-ia-clientes-ayc-registro chat-ia-clientes-ayc; do
+  docker cp $f.json $C:/tmp/w.json && docker exec $C n8n import:workflow --input=/tmp/w.json; done
 ```
 
-Después, abrir el flujo **Chat IA clientes AYC** en n8n → **Publish**, y probar desde el panel Chat:
+Después, publicar los tres en n8n (**Publish**), y probar desde el panel Chat del flujo **Chat IA clientes AYC**:
 "busca Ñam Ñam", "B30682488", "4300017472", "clientes de Cartagena".
 
-**Tiene que estar publicado** también para que funcione la herramienta: en n8n 2.x un subflujo sin publicar da
-*"Workflow is not active and cannot be executed"*. `n8n publish:workflow --id=ChatIaClienAYC01` lo publica en la BD,
-pero el n8n en marcha no registra la URL del chat hasta reiniciarlo, o hasta despublicar y volver a publicar desde la interfaz.
+**Los tres tienen que estar publicados.** Un subflujo sin publicar da *"Workflow is not active and cannot be
+executed"* al llamar a una herramienta. `n8n publish:workflow --id=…` los publica en la BD, pero el n8n en marcha no
+registra la URL del chat (ni la de `ayc-cambios`) hasta reiniciarlo, o hasta despublicar y volver a publicar desde la
+interfaz.
 
-## Actualizar el flujo instalado
+## Actualizar los flujos instalados
 
 Servidor: `ssh -p 22022 root@217.154.182.5` (Easypanel, proyecto `ia-support`; contenedores `ia-support_n8n.1…` y
-`ia-support_n8n-db.1…`). Pasos para subir una versión nueva:
+`ia-support_n8n-db.1…`; n8n 3.6.8 desde el 19/12/2026). Pasos para subir una versión nueva; se pueden subir solo los
+flujos que cambian (lo normal es el de herramientas, que tiene todo el código):
 
 ```sh
-python3 n8n/build_workflow.py                       # regenerar el JSON tras tocar el .py o los .js
-ssh -p 22022 root@217.154.182.5 'C=$(docker ps -q -f name=ia-support_n8n.1); \
-  docker exec $C n8n export:workflow --id=ChatIaClienAYC01 --output=/tmp/bk.json && \
-  docker cp $C:/tmp/bk.json /root/backups/ChatIaClienAYC01_$(date +%Y%m%d_%H%M).json'      # copia antes
-scp -P 22022 n8n/chat-ia-clientes-ayc.json root@217.154.182.5:/tmp/
-ssh -p 22022 root@217.154.182.5 'C=$(docker ps -q -f name=ia-support_n8n.1); \
-  docker cp /tmp/chat-ia-clientes-ayc.json $C:/tmp/w.json && docker exec $C n8n import:workflow --input=/tmp/w.json && \
-  docker exec $C n8n publish:workflow --id=ChatIaClienAYC01 && docker exec -u root $C rm -f /tmp/w.json /tmp/bk.json'
+python3 n8n/build_workflow.py           # regenerar los tres JSON tras tocar el .py o los .js
+sh n8n/instalar.sh herramientas         # copia en /root/backups/<id>_<fecha>.json, importa y publica
+sh n8n/instalar.sh                      # los tres (herramientas, registro y chat)
+COPIA=02 sh n8n/instalar.sh             # la copia de pruebas
 ```
 
 `import:workflow` despublica el flujo y `publish:workflow` lo vuelve a publicar en la BD, así que las herramientas
-(subflujo) funcionan al momento. **La URL del chat** no se registra hasta despublicar y volver a publicar desde la
-interfaz, o reiniciar n8n.
+(subflujo) funcionan al momento. **La URL del chat** y la de `ayc-cambios` no se registran hasta despublicar y volver a
+publicar desde la interfaz, o reiniciar n8n. Si solo cambia el flujo de herramientas, no hace falta tocar el del chat.
 
 ## Probar con flujos temporales
 
 La clave de la API está solo en la credencial de n8n (no en el repo ni en el portátil), así que las pruebas se hacen
-en el servidor con un flujo temporal (`TmpSurtidoAYC01`) que se crea a partir de `n8n/chat-ia-clientes-ayc.json` y se
-lanza con `n8n execute`. No toca el flujo publicado:
+en el servidor con un flujo temporal (`TmpSurtidoAYC01`) que se lanza con `n8n execute`: `subflujo` lo crea a partir
+del flujo de herramientas (`n8n/chat-ia-clientes-ayc-herramientas.json`) y `agente`, del flujo del chat
+(`n8n/chat-ia-clientes-ayc.json`). No toca los publicados:
 
 ```sh
 # Subflujo (sin modelo): Consulta pasa a ser un Code con estas entradas; las que faltan van vacías.
 sh pruebas/n8n_tmp.sh subflujo '{"accion":"surtidos","codigo_cliente":"4300016289","articulo":"poker"}'
 sh pruebas/n8n_tmp.sh subflujo '{"accion":"clientes","dato":"B30682488"}'
-# Agente: un mensaje por ejecución (sin memoria entre una y otra). Sus herramientas llaman al flujo PUBLICADO,
-# así que primero hay que instalar la versión a probar.
+# Agente: un mensaje por ejecución (sin memoria entre una y otra). Sus herramientas llaman al flujo PUBLICADO
+# AycHerramientas1, así que primero hay que instalar la versión a probar. Con COPIA=02, la copia de pruebas.
 sh pruebas/n8n_tmp.sh agente '¿Puedo venderle Poker de vainilla al 4300016289?'
+# Página del informe de vencimientos (flujo del registro, sin el webhook): deja el HTML en un fichero.
+PAGINA_HTML=/ruta/vencimientos.html sh pruebas/n8n_tmp.sh pagina '{"tipo":"descuentos","hasta":"31/12/2026"}'
 # Al terminar: borra el flujo temporal y sus ejecuciones de la BD de n8n (psql en ia-support_n8n-db).
 sh pruebas/n8n_tmp.sh limpiar
 ```
@@ -284,6 +338,10 @@ Cuidados:
 
 - **Un caso cada vez.** Un nodo HTTP con muchos items lanza todas las peticiones en paralelo: al recorrer 300 tablas,
   la API de AYC empezó a dar timeout desde la 138. Si hace falta recorrer muchas, activar *Batching* (1 petición cada vez).
+- `n8n execute` corta la salida hacia los 4 MB: los casos que descargan todas las líneas de surtidos (buscar por
+  palabras, informe de surtidos) no se pueden leer; probarlos con el agente o en la página.
+- En el flujo temporal, el registro de cambios contesta "No se ha podido apuntar": el flujo temporal no está en el
+  proyecto de n8n y no encuentra la Data Table por su nombre. En los flujos instalados sí se apunta.
 - `n8n execute` necesita `N8N_RUNNERS_MODE=internal` y `N8N_RUNNERS_BROKER_PORT=5699` (el script los pone): sin ellas
   choca con el broker de tareas del n8n en marcha.
 - Para ver la respuesta cruda de un endpoint nuevo, lo más rápido es un flujo temporal *Manual → HTTP Request*
@@ -297,7 +355,7 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
 1. Ver la respuesta real (flujo temporal, apartado anterior): forma de `consultar` y de `listarProductos`, mensajes de
    404/400, tamaños y campos con relleno o raros. Apuntarlo en el *Anexo A*.
 2. Si sigue el patrón *consultar por cliente → tabla → listarProductos*, basta con: añadir la `accion` (= nombre en la
-   URL, `/api/<accion>/…`) a *¿Condiciones?*, darle nombre en `que` (`n8n/tabla.js`), crear la herramienta con
+   URL, `/api/<accion>/…`) a `BASES` (la regla *tablas* del Switch *Acción*), darle nombre en `que` (`n8n/tabla.js`), crear la herramienta con
    `herramienta_condiciones(...)` y su conexión `ai_tool`. Si las líneas tienen otra forma, un Code propio detrás de
    *API productos* (como *¿Surtido?* → *Normalizar surtido*).
 3. Explicar en `SYSTEM` (`build_workflow.py`) el concepto y cómo mostrarlo; regenerar.
@@ -306,17 +364,36 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
 
 ## Pendiente
 
-- **Preguntas para el usuario (12/11/2026):**
-  - (1) Cómo saber la marca y el grupo de un artículo sin línea propia en la tabla. `listarProductos` combina los
-    filtros con AND y solo da la marca y el grupo de los artículos que tienen línea. Propuesta: un endpoint de
-    artículos en AcisaAPI.
-  - (2) Prioridad en precios y descuentos entre una línea de grupo (sin marca) y otra de marca.
-- `normalizar_surtido.js` no muestra las líneas de grupo sin marca: hay que incluirlas en `grupos`.
-- Marcas y grupos: la API no dice qué artículos hay dentro. Para contestar con seguridad "¿puedo venderle X?" haría
-  falta una API de artículos o que `listarProductos` expanda las líneas.
+- **Tablas nuevas y asignación (`crear` y `asignarCliente`, 18/12/2026).** Probados en el ERP de pruebas (Anexo C),
+  sin implementar en el chat. Decidido: crear una tabla **vacía**, asignarla a uno o varios clientes y dar de alta
+  las líneas una a una; con una central (p. ej. UPPER), el chat ofrece asignar también sus tiendas en el mismo
+  cambio, con una sola confirmación; vista previa, código de confirmación y registro (con `codigoTablaAnterior`).
+  Falta decidir:
+  - **Quitar la tabla a un cliente:** propuesta, asignar la **998** (sin precios o descuentos) con confirmación y no
+    ofrecer la 999, que es "cliente bloqueado". En surtidos no se puede: la 998 y la 999 no existen como tabla.
+  - OK para probar `crear` en descuentos y surtidos (dejaría una tabla de prueba vacía en cada uno).
+- **Pedido al técnico de la API (21/12/2026)**, mensaje en `MENSAJE_DESARROLLADOR_20261221.txt`:
+  - aceptar líneas de agrupación con un subdistribuidor "solo sus productos"; el chat avisará de cuántos artículos
+    son del proveedor y cuántos no. En precios y descuentos, ¿con qué subdistribuidor se valida?
+  - `GET api/articulos/listar` por grupo, marca, prefamilia, familia o artículo, con los proveedores de cada
+    artículo. Sirve para el aviso anterior y para saber las agrupaciones de un artículo que no está en ninguna tabla;
+  - filtros `codigoPreFamilia` y `codigoFamilia` en los tres `listarProductos`. Hoy se filtra en n8n;
+  - recuentos en `listarClientes`: clientes bloqueados, activos y con el subdistribuidor bloqueado, para la
+    información del surtido;
+  - 401 → 400 sin `subEmpresa`; 500 → 400 con un `codigoTabla` demasiado largo; borrar o renombrar tablas; cómo
+    quitar el surtido a un cliente; la columna `PRECIOESINCREMENTOSN`.
+- **Datos de prueba que quedan en el ERP de pruebas (21/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
+  30/06/2027; precios especiales 1000 "PRUEBA CHAT IA" con tres líneas de agrupación. La API no deja borrarlas.
+- **Subdistribuidores nuevos:** `NOMBRES_CF` (`comun.js`) tiene los diez conocidos, sacados de
+  `clientes/consultarClientes`. Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añada.
 - Confirmar con AYC qué significan exactamente `SOLOENDOSO`, `FINDESERVI` y `CSACLIENTE` para la venta.
 - Afinar el texto del agente: a veces dice "No tiene avisos" aunque las instrucciones le piden no mencionarlo.
+- `buscar_lineas`: el modelo suma mal los subtotales por marca; se podrían devolver ya calculados.
 - Surtidos grandes: valorar subir `LIMITE` en `normalizar_surtido.js` si se usa mucho para listar completo.
+- Dato raro en pruebas: precios tabla 1, artículo 3028, precio 5749 (¿57,49?).
+- **n8n y runner con `:latest`:** fijar los dos a la misma versión (hoy 3.6.8) para que un redeploy no los
+  desincronice.
+- **Producción:** quitar `api/salud/eco` y poner `AcisaApiDetalleErrores` y `AcisaApiSwagger` a false.
 
 ## Pruebas de la API
 
@@ -436,11 +513,11 @@ Lo que se ha visto al probar la de clientes (27/10/2026), y por qué el flujo ha
 ## Anexo B. Detalle del flujo (nodo a nodo)
 
 
-Archivo `n8n/chat-ia-clientes-ayc.json`, generado con `python3 n8n/build_workflow.py` (el código de los nodos
-de los nodos Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regenerar el JSON).
+Archivos `n8n/chat-ia-clientes-ayc*.json`, generados con `python3 n8n/build_workflow.py` (el código de los nodos
+Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regenerar los JSON).
 
-- **consultar_clientes** (*Call n8n Workflow Tool*): llama al mismo flujo por su id fijo `ChatIaClienAYC01` por la
-  entrada *Consulta* (*Execute Workflow Trigger*, parámetro `dato`). Se hace así, y no con un *HTTP Request Tool*
+- **consultar_clientes** (*Call n8n Workflow Tool*): llama al flujo de herramientas por su id fijo `AycHerramientas1`
+  por la entrada *Consulta* (*Execute Workflow Trigger*, parámetro `dato`). Se hace así, y no con un *HTTP Request Tool*
   como en contactos, porque la respuesta cruda puede pesar más de 1 MB y hay que recortarla antes del modelo.
 - **API clientes**: HTTP Request con la credencial *Header Auth* "API AYC (X-api-key)". La respuesta se lee como
   texto para que un array vacío no corte el subflujo.
@@ -449,7 +526,7 @@ de los nodos Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo ha
 - **consultar_precios_especiales** y **consultar_descuentos**: llaman a la misma entrada *Consulta* con
   `accion` fija y `codigo_cliente`, `codigo_tabla` (solo si el usuario da la tabla; entonces se salta *consultar*) y
   `articulo` (filtra por código o palabras de la descripción, sin distinguir tildes). n8n solo arranca un
-  *Execute Workflow Trigger* por flujo, por eso todas comparten *Consulta* y el nodo *¿Condiciones?* separa los caminos.
+  *Execute Workflow Trigger* por flujo, por eso todas comparten *Consulta* y el Switch *Acción* separa los caminos.
 - **Tabla** (`n8n/tabla.js`) y **Normalizar condiciones** (`n8n/normalizar_condiciones.js`): devuelven
   `{tipo, tabla{codigo, descripcion, num_clientes}, total_tabla, total, hay_mas, productos[≤60]}` con
   `articulo, descripcion, precio|descuento, desde, hasta, vigente` (`vigente=false`: aún no ha empezado), o `{error}`
@@ -480,10 +557,84 @@ de los nodos Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo ha
   pide usuario y contraseña. No usar la dirección `/signin?redirect=…`: es el login de n8n y pide el correo de un
   usuario de n8n (*"Must be a valid email"*). Antes el chat usaba `n8nUserAuth` (solo usuarios de n8n); se cambió el
   06/11/2026. Si el navegador sigue mandando al login, es la página antigua en caché: abrirla en ventana privada.
-- Modelo, temperatura y memoria como en contactos (OpenRouter `anthropic/claude-haiku-5.5`, 0,1; últimos 20 mensajes).
+- Modelo: *Claude* (Anthropic, `claude-haiku-5-5`, 0,1, caché de prompt de 5 minutos); memoria de 20 mensajes.
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 21/12/2026: vocabulario, cuatro agrupaciones, /nuevo y /FECHAFIN (copia 02 y producción)
+
+- **Instalado en la copia 02.** Sus tres flujos estaban archivados desde el 20/12 y n8n no deja publicar un flujo
+  archivado. Se desarchivaron en la BD de n8n (`workflow_entity."isArchived" = false`) y se instalaron con
+  `COPIA=02 sh n8n/instalar.sh`; las copias de seguridad están en `/root/backups/`. La publicada (01) no se ha tocado.
+- **Cambios:**
+  - `comun.js`: `DIMENSIONES`, `agrupacionTxt`, `incluye` y `lineasAplicables` (todas las líneas de agrupación que
+    incluyen al artículo; si no hay ninguna, la general);
+  - entradas `codigo_prefamilia`, `codigo_familia`, `formato` (y `tipo` en `consultar_clientes`);
+  - vocabulario de subdistribuidor y `NOMBRES_CF` con diez subdistribuidores;
+  - subdistribuidor por nombre en `plan_actualizacion.js`;
+  - clientes con surtido en `resolver_cliente.js` y `normalizar.js`;
+  - nodos `¿Nuevo?`, `Borrar memoria` y `Respuesta nuevo`;
+  - informe `/FECHAFIN` en `lineas.js` y página `vencimientos.js` en el flujo del registro.
+- **Escritura real en el ERP de pruebas**, para ver si la API distingue las cuatro dimensiones (se temía que, al
+  modificar, buscara la línea con prefamilia y familia vacías y creara otra):
+  - CSA 190, grupo TARCRI genérico: alta y después cambio de la fecha fin al 30/06/2027. Queda una sola línea.
+  - PES 1000: alta de marca DULCES + grupo GRANEA + prefamilia 1 a 5 € y cambio a 6 €. Modifica la misma línea.
+  - PES 1000: alta de DULCES + GRANEA sin prefamilia a 7 €. Crea otra línea y no toca la de la prefamilia.
+  - PES 1000: alta de prefamilia 5 + familia ESPECI a 2 €. Se guarda bien.
+  - Conclusión: la API trata cada combinación como una línea distinta. No hay riesgo de duplicados.
+  - Ojo: 31/12/2500 equivale a "sin fin"; poner esa fecha a una línea sin fin no cambia nada.
+- **Pruebas del agente (copia 02):**
+  - El ejemplo de TARCRI en la CSA 190 "para servicios por JESUS NAVARRO" pregunta entre JESUS NAVARRO, S.A. (solo
+    sus productos) y JESUS NAVARRO (OTRAS MARCAS).
+  - `/nuevo` responde sin llamar al modelo.
+  - "¿Puedo venderle palmeritas Dulcesol al CSA 242?": explica que entran por las dos agrupaciones de Vicky Foods.
+  - `/FECHAFIN 31/12/2026`: 78 líneas de precios, 89 de descuentos y 177 de surtidos, cada tipo con su enlace;
+    unos 22.600 tokens. Con la tabla entera en el chat eran unos 85.000 y se cortaba hacia la fila 50.
+- **Mayúsculas y minúsculas:** `/NUEVO`, `/Nuevo`, `/fechafin` y `/FechaFin` funcionan igual (probado en la copia
+  02). El prompt lo dice expresamente.
+- **Producción (21/12/2026, 12:28):** `sh n8n/instalar.sh` instaló y publicó los tres flujos (AycHerramientas1,
+  AycRegistroCamb1 y ChatIaClienAYC01), con copia de seguridad previa en `/root/backups/*_20261221_12*.json`.
+  Probado con el agente de producción, solo con consultas: `/NUEVO`, `/fechafin 31/12/2026 surtidos` y los
+  descuentos del 4300016289 para el 14403.
+
+### 19-20/12/2026: n8n 3, cambio de modelo y reparto en tres flujos (hecho en n8n; pasado al repositorio el 21/12)
+- 19/12: n8n actualizado a 3.x (hoy 3.6.8); copia previa en `/root/backups/ia-support-n8n_pre-v3_20261219_1102/`
+  (dump de la BD, volumen, flujos y credenciales cifradas). n8n y el runner externo van con la imagen `:latest`: hay
+  que actualizarlos siempre a la vez. Flujo de copia en n8n: *BACKUP 2026-12-19 (pre-simplificación)*.
+- 20/12 08:11: reparto en tres flujos (`ChatIaClienAYC01`, `AycHerramientas1`, `AycRegistroCamb1`); copia previa
+  `/root/backups/ChatIaClienAYC01_pre-reparto_20261220_0811.json` y flujo *BACKUP 2026-12-20 (antes del reparto en 3
+  flujos)*. El Switch *Acción* sustituye a los If *¿Condiciones?*, *¿Clientes tabla?* y *¿Líneas?*; el agente pasa a
+  la versión 3.1 y el modelo, de OpenRouter a Anthropic directo (`claude-haiku-5-5`, caché de prompt 5 min). El código
+  de los nodos Code no cambia. Copias de pruebas `ChatIaClienAYC02`, `AycHerramientas2` y `AycRegistroCamb2` (sin
+  publicar; comparten la Data Table de producción).
+- 20/12 08:55: `SYSTEM` reescrito y acortado (copia previa `/root/backups/ChatIaClienAYC01_pre-prompt_20261220_0855.json`).
+  La copia 02 del servidor se quedó con el prompt anterior; generada desde el repositorio lleva el nuevo.
+- 21/12: `build_workflow.py` adaptado (genera los tres ficheros, y los de la copia 02) y comprobado: los tres flujos
+  generados son idénticos, nodo a nodo y en conexiones, a los publicados. `pruebas/flujo_tmp.py` usa el fichero de
+  herramientas para `subflujo` y el del chat para `agente`; prueba de subflujo (descuentos del 4300016289, 14403) OK.
+  Nuevo `n8n/instalar.sh` (copia, importación y publicación de los flujos que se le indiquen); revisada su sintaxis,
+  sin ejecutar.
+
+### 18/12/2026: crear tablas y asignarlas a clientes (sonda, sin implementar)
+- Endpoints nuevos (Swagger, 22 en total): `POST /api/{preciosEspeciales|descuentos|surtidos}/crear`
+  `{subEmpresa, descripcion, codigoTabla?}` y `…/asignarCliente` `{codigoTabla, subEmpresa, codigoCliente}`.
+- Probado con un flujo temporal (borrado), en precios especiales:
+  | Caso | Respuesta |
+  |---|---|
+  | `crear` sin número | 200 `{codigoTabla: 1000, descripcion, tipo: "PES"}` (siguiente número) |
+  | `crear` con número existente | 409 "Ya existe la tarifa de precios con código 1000." |
+  | `crear` sin `subEmpresa` / con `ZZZ` | 401 "El parámetro 'subEmpresa' es obligatorio." / "Subempresa no válida." |
+  | `asignarCliente` | 200 `{codigoCliente, subEmpresa, codigoTabla, descripcionTabla, tipo, codigoTablaAnterior}` |
+  | asignar la misma tabla otra vez | 200, `codigoTablaAnterior` = la misma |
+  | sin `codigoTabla` / sin `codigoCliente` | 400 con el parámetro que falta |
+  | cliente inexistente (los tres tipos) | 404 "No hay datos comerciales (CLP) para el cliente…" |
+  | tabla inexistente (777) | 404 "No se encontró la tarifa de precios con código 777." |
+  | tabla 987654 | 500 "Error interno… error de conversión" (el cliente no cambia) |
+- El 4300016289 pasó a la 1000 (solo cambió precios; descuentos siguió en la 14) y se devolvió a la 14 (211 clientes),
+  comprobado. Queda en pruebas la tabla de precios 1000 "PRUEBA CHAT IA", vacía y sin clientes.
+- 998 y 999: precios 998 "PES CLIENTE SIN PES" (576 clientes) y 999 "PES CLIENTE BLOQUEADO" (34.328); descuentos 998
+  "CDP CLIENTE SIN CDP" (293) y 999 "CDP CLIENTE BLOQUEADO" (34.328); surtidos: ninguna de las dos existe (404).
 
 ### 03/12/2026: proveedores del artículo (articulos/listarProveedores), instalado el 03/12
 - Endpoint nuevo `GET /api/articulos/listarProveedores?codigoArticulo=&subEmpresa=AYC` →

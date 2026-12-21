@@ -1,22 +1,20 @@
-// Código del nodo "Normalizar surtido" del flujo chat-ia-clientes-ayc.json (se copia
-// dentro del JSON con build_workflow.py, precedido de comun.js). Convierte la respuesta de
-// surtidos/listarProductos en { tabla, avisos, clientes_factura, marcas, grupos, total, hay_mas, productos }.
+// Código del nodo "Normalizar surtido" del flujo de herramientas (build_workflow.py lo copia en el JSON, precedido de
+// comun.js). Convierte la respuesta de surtidos/listarProductos en el texto preparado para el agente.
 //
-// Un surtido es la lista cerrada de lo que se puede vender al cliente. Cada línea es
-// {codigoMarca, descripcionMarca, codigoGrupo, descripcionGrupo, codigoArticulo, descripcion,
-// fechaDesde, fechaFin} (fechaFin 31/12/2500 = sin fin; las descripciones faltan si el código
-// va vacío). Según lo que venga relleno (09/11/2026):
-//   - codigoArticulo numérico → artículo (marca y grupo son los del artículo, informativos);
-//   - sin artículo, con marca y sin grupo → TODA la marca ("marcas");
-//   - sin artículo, con grupo → todo ese grupo ("grupos"), de una marca o sin marca (los grupos no siempre son de
-//     una sola marca: el 0777 de CUSTODIO es del grupo GRANEA, "GR ENVUELTO DSOL 1");
+// Un surtido (tabla CSA, "Relación subdistribuidor, cliente, artículo") es la lista cerrada de lo que se puede vender al
+// cliente. Cada línea es {codigoMarca, descripcionMarca, codigoGrupo, descripcionGrupo, codigoPreFamilia,
+// codigoFamilia, codigoArticulo, descripcion, clienteFactura, filtrarProveedorSN, fechaDesde, fechaFin} (fechaFin
+// 31/12/2500 = sin fin). Según lo que venga relleno (lineaCondicion, en comun.js):
+//   - codigoArticulo numérico → artículo (sus agrupaciones son informativas);
+//   - sin artículo, con grupo, prefamilia, marca o familia (una o varias) → agrupación: entran todos los artículos que
+//     cumplen todas las que lleva (p. ej. marca DULCES + grupo GRANEA + prefamilia 1 en la 242);
 //   - código no numérico (SOLOENDOSO, FINDESERVI, CSACLIENTE...) → marca del ERP ("avisos").
-// La API NO expande marcas ni grupos en artículos.
+// La API NO expande las agrupaciones en artículos.
 //
-// Cada línea es además de un cliente factura (clienteFactura, 11/11/2026): el subdistribuidor que hace el endoso
-// (p. ej. Vicky Foods 4400000173). 0000000001 = genérico: vale sea quien sea el que factura (nombres en comun.js,
-// NOMBRES_CF). Con la entrada cliente_factura solo se devuelven las líneas de ese cliente factura.
-// filtrarProveedorSN = 'S' (30/11/2026): ese cliente factura solo vende sus propios productos (ver cfSoloSuyos en comun.js).
+// Cada línea es además de un subdistribuidor (clienteFactura en la API): el que hace el endoso (p. ej. Vicky Foods
+// 4400000173). 0000000001 = genérico: vale sea quien sea (nombres en comun.js, NOMBRES_CF). Con la entrada
+// cliente_factura solo se devuelven las líneas de ese subdistribuidor.
+// filtrarProveedorSN = 'S' (30/11/2026): ese subdistribuidor solo vende sus propios productos (cfSoloSuyos en comun.js).
 const LIMITE = 60;
 const e = $('Entrada').first().json;
 const tb = $('Tabla').first().json;
@@ -31,20 +29,8 @@ const { palabras, aciertos } = buscador(e.articulo);
 const esArticulo = (c) => /^\d+$/.test(c);
 
 const todas = lista.map((p) => {
-  const hasta = t(p.fechaFin);
-  const l = {
-    codigo_cf: t(p.clienteFactura),
-    articulo: t(p.codigoArticulo),
-    descripcion: sp(p.descripcion),
-    codigo_marca: t(p.codigoMarca),
-    marca: sp(p.descripcionMarca) || t(p.codigoMarca),
-    codigo_grupo: t(p.codigoGrupo),
-    grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),
-    desde: t(p.fechaDesde),
-    hasta: hasta && !hasta.endsWith('/2500') ? hasta : '',
-  };
+  const l = lineaCondicion(p, null, hoy);
   l.cliente_factura = nombreCf(l.codigo_cf);
-  l.vigente = (!l.desde || iso(l.desde) <= hoy) && (!hasta || hoy <= iso(hasta));
   return l;
 });
 const soloSuyos = cfSoloSuyos(lista);
@@ -52,18 +38,14 @@ const cfFiltro = t(e.cliente_factura);
 const lineas = cfFiltro ? todas.filter((l) => l.codigo_cf === cfFiltro) : todas;
 const fechas = (l) => ({ cliente_factura: l.cliente_factura, desde: l.desde, hasta: l.hasta, vigente: l.vigente });
 // Los avisos (SOLOENDOSO...) son de la tabla: se miran en todas las líneas.
-const avisos = todas.filter((l) => l.articulo && !esArticulo(l.articulo)).map((l) => `${l.articulo}: ${l.descripcion}`);
-// Marcas completas y grupos: son pocas líneas y van siempre, sin filtrar, para que el agente
-// pueda decir si un artículo que no aparece suelto entra por su marca o su grupo.
-const sinArticulo = lineas.filter((l) => !l.articulo && (l.codigo_marca || l.codigo_grupo));
-const marcas = sinArticulo.filter((l) => !l.codigo_grupo)
-  .map((l) => ({ codigo_marca: l.codigo_marca, marca: l.marca, ...fechas(l) }));
-const grupos = sinArticulo.filter((l) => l.codigo_grupo)
-  .map((l) => ({ codigo_marca: l.codigo_marca, marca: l.marca, codigo_grupo: l.codigo_grupo, grupo: l.grupo, ...fechas(l) }));
+const avisos = todas.filter((l) => l.clase === 'aviso').map((l) => `${l.articulo}: ${l.descripcion}`);
+// Agrupaciones: son pocas líneas y van siempre, sin filtrar, para que el agente pueda decir si un artículo que no
+// aparece suelto entra por alguna.
+const agrupaciones = lineas.filter((l) => l.clase === 'agrupacion');
 const articulos = lineas.filter((l) => esArticulo(l.articulo)).map((l) => ({
   articulo: l.articulo, descripcion: l.descripcion, marca: l.marca, grupo: l.grupo, ...fechas(l),
 }));
-// Primero los clientes factura concretos y al final el genérico.
+// Primero los subdistribuidores concretos y al final el genérico.
 const ordenCf = (n) => (n === 'Genérico' ? 'ZZZ' : n);
 // El filtro busca en código, descripción, marca y grupo ("dulcesol" encuentra los artículos DSOL de la marca).
 const texto = (l) => `${l.articulo} ${l.descripcion} ${l.marca} ${l.grupo}`;
@@ -72,17 +54,17 @@ const productos = articulos
   .sort((a, b) => ordenCf(a.cliente_factura).localeCompare(ordenCf(b.cliente_factura), 'es')
     || a.marca.localeCompare(b.marca, 'es') || a.descripcion.localeCompare(b.descripcion, 'es')
     || iso(a.desde).localeCompare(iso(b.desde)));
-// Resumen por cliente factura: código, nombre, nº de marcas completas, de grupos y de artículos, y artículos
-// por marca (para surtidos grandes: el agente solo recibe LIMITE artículos).
+// Resumen por subdistribuidor: código, nombre, nº de agrupaciones y de artículos, y artículos por marca (para surtidos
+// grandes: el agente solo recibe LIMITE artículos).
 const resumen = {};
-lineas.filter((l) => l.codigo_marca || l.codigo_grupo || esArticulo(l.articulo)).forEach((l) => {
-  const r = resumen[l.codigo_cf] ||= { codigo: l.codigo_cf, nombre: l.cliente_factura, marcas: 0, grupos: 0, articulos: 0, articulos_por_marca: {} };
-  if (esArticulo(l.articulo)) {
+lineas.filter((l) => l.clase === 'agrupacion' || l.clase === 'articulo').forEach((l) => {
+  const r = resumen[l.codigo_cf] ||= { codigo: l.codigo_cf, nombre: l.cliente_factura, agrupaciones: 0, articulos: 0, articulos_por_marca: {} };
+  if (l.clase === 'articulo') {
     r.articulos += 1;
     const m = l.marca || 'SIN MARCA';
     r.articulos_por_marca[m] = (r.articulos_por_marca[m] || 0) + 1;
-  } else if (!l.articulo) {
-    r[l.codigo_grupo ? 'grupos' : 'marcas'] += 1;
+  } else {
+    r.agrupaciones += 1;
   }
 });
 const clientesFactura = Object.values(resumen).sort((a, b) => ordenCf(a.nombre).localeCompare(ordenCf(b.nombre), 'es'));
@@ -95,22 +77,20 @@ function parecidos(todos, hallados) {
     .sort((a, b) => b[0] - a[0]).slice(0, 10).map(([, l]) => l);
 }
 
-// Artículo buscado que no está suelto en el surtido: su marca y su grupo salen de sus líneas en las tablas de precios
-// especiales (API artículo). entra_por: las marcas completas o grupos del surtido que lo incluyen (un grupo con marca
-// tiene que coincidir en las dos).
+// Artículo buscado que no está suelto en el surtido: sus agrupaciones salen de sus líneas en las tablas de precios
+// especiales (API artículo). entra_por: las agrupaciones del surtido que lo incluyen (tiene que cumplir todas las
+// dimensiones de la línea).
 const encontrados = palabras.length && !productos.length ? articulosFuera(e.articulo) : null;
 const fuera = encontrados && encontrados.length ? encontrados.map((a) => ({
-  ...a,
-  entra_por: [...marcas.filter((m) => a.codigo_marca && m.codigo_marca === a.codigo_marca),
-    ...grupos.filter((g) => a.codigo_grupo && g.codigo_grupo === a.codigo_grupo && (!g.codigo_marca || g.codigo_marca === a.codigo_marca))],
+  ...a, entra_por: agrupaciones.filter((g) => incluye(g, a)),
 })) : null;
 
-// Texto para el usuario (el agente lo muestra tal cual): surtido, avisos y, por cada cliente factura, marcas completas,
-// grupos y artículos sueltos agrupados por marca. Si hay más de LIMITE artículos, solo el recuento por marca.
+// Texto para el usuario (el agente lo muestra tal cual): surtido, avisos y, por cada subdistribuidor, agrupaciones
+// y artículos sueltos agrupados por marca. Si hay más de LIMITE artículos, solo el recuento por marca.
 const filtro = t(e.articulo);
 const lin = [`${tablaTxt('surtido', tb.tabla)}.`];
 if (cfFiltro) {
-  lin.push(`Solo las líneas de ${nombreCf(cfFiltro)} (${cfFiltro})${todas.length - lineas.length ? `; la tabla tiene ${todas.length - lineas.length} líneas más de otros clientes factura` : ''}.`);
+  lin.push(`Solo las líneas de ${nombreCf(cfFiltro)} (${cfFiltro})${todas.length - lineas.length ? `; la tabla tiene ${todas.length - lineas.length} líneas más de otros subdistribuidores` : ''}.`);
 }
 const avisosU = [...new Set(avisos)];
 if (avisosU.length) lin.push(`Avisos del surtido: ${avisosU.join('; ')}.`);
@@ -125,9 +105,7 @@ if (clientesFactura.length === 1) {
 }
 clientesFactura.forEach((c) => {
   if (clientesFactura.length > 1) lin.push(`\n${cabeceraCf(c)}:`);
-  marcas.filter((m) => m.cliente_factura === c.nombre).forEach((m) => lin.push(conFechas(`- Marca completa: ${m.marca}`, m)));
-  grupos.filter((g) => g.cliente_factura === c.nombre).forEach((g) => lin.push(conFechas(
-    `- Grupo ${g.grupo}${g.codigo_marca ? ` de ${g.marca}` : ' (de cualquier marca)'}`, g)));
+  agrupaciones.filter((g) => g.cliente_factura === c.nombre).forEach((g) => lin.push(conFechas(`- ${agrupacionTxt(g)} (todos sus artículos)`, g)));
   const suyos = productos.filter((p) => p.cliente_factura === c.nombre);
   if (!filtro) lin.push(`- Artículos sueltos: ${c.articulos}${listar ? '' : ` (por marca: ${Object.entries(c.articulos_por_marca).map(([m, n]) => `${m} ${n}`).join(', ')})`}`);
   if (listar) {
@@ -137,7 +115,7 @@ clientesFactura.forEach((c) => {
     });
   }
 });
-// Resumen explícito de quién tiene la restricción (si no, el agente la extiende a todos los clientes factura).
+// Resumen explícito de quién tiene la restricción (si no, el agente la extiende a todos los subdistribuidores).
 const conRestriccion = clientesFactura.filter((c) => soloSuyos.has(c.codigo));
 if (conRestriccion.length) {
   const sinRestriccion = clientesFactura.filter((c) => !soloSuyos.has(c.codigo));
@@ -145,7 +123,7 @@ if (conRestriccion.length) {
     + (sinRestriccion.length ? ` Los demás (${sinRestriccion.map((c) => (c.codigo === GENERICO ? 'Genérico' : cfTxt(c.codigo))).join(', ')}) NO tienen esa restricción.` : ''));
 }
 if (filtro && productos.length) lin.push(`\nArtículos sueltos que coinciden con «${filtro}»: ${productos.length}.`);
-if (!listar) lin.push(`\nSon ${productos.length} artículos sueltos: para verlos, filtra por marca, artículo o cliente factura.`);
+if (!listar) lin.push(`\nSon ${productos.length} artículos sueltos: para verlos, filtra por marca, artículo o subdistribuidor.`);
 if (filtro && !productos.length) {
   const par = parecidos(articulos, productos);
   if (par.length) {
@@ -157,12 +135,13 @@ if (filtro && !productos.length) {
 }
 if (fuera) {
   fuera.forEach((a) => {
-    const por = a.entra_por.map((x) => (x.codigo_grupo ? `el grupo ${x.grupo}` : `la marca completa ${x.marca}`) + ` (${x.cliente_factura})`);
-    lin.push(`- ${a.articulo} ${a.descripcion} (marca ${a.marca || '-'}, grupo ${a.grupo || '-'}) no está suelto: `
-      + (por.length ? `SÍ se le puede vender, por ${por.join(' y por ')}.` : 'NO está en su surtido (no entra por ninguna marca ni grupo).'));
+    const por = a.entra_por.map((x) => `${agrupacionTxt(x).toLowerCase()} (${x.cliente_factura})`);
+    const clasif = DIMENSIONES.map(([c, d, n]) => `${n} ${a[d] || a[c] || '-'}`).join(', ');
+    lin.push(`- ${a.articulo} ${a.descripcion} (${clasif}) no está suelto: `
+      + (por.length ? `SÍ se le puede vender, por ${por.join(' y por ')}.` : 'NO está en su surtido (no entra por ninguna agrupación).'));
   });
-} else if (encontrados && (marcas.length || grupos.length)) {
-  lin.push('No aparece en ninguna tabla de precios, así que no se sabe su marca ni su grupo: puede entrar por las marcas o grupos de arriba; con el código exacto se puede comprobar.');
+} else if (encontrados && agrupaciones.length) {
+  lin.push('No aparece en ninguna tabla de precios, así que no se sabe su grupo, prefamilia, marca ni familia: puede entrar por las agrupaciones de arriba; con el código exacto se puede comprobar.');
 }
 
 return [{

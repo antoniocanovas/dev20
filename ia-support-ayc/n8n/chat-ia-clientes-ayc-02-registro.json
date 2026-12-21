@@ -1,0 +1,712 @@
+{
+  "id": "AycRegistroCamb2",
+  "name": "Chat IA clientes AYC (pruebas) · registro de cambios",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ayc-cambios-02",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea0",
+      "name": "Cambios realizados",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b32",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AlbIaBasicAuth01",
+          "name": "Albaranes IA - Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Cambios ERP AYC"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.minus({ years: 1 }).toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "fecha",
+        "orderByDirection": "DESC"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea1",
+      "name": "Leer cambios",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Página \"Cambios realizados\": recibe las filas de la Data Table \"Cambios ERP AYC\" (último año, más recientes\n// primero). Sin ?formato=xlsx devuelve { html } para \"Responder cambios\"; con ?formato=xlsx devuelve una fila por\n// cambio (columnas de la hoja), filtradas con los mismos q/tipo/usuario/resultado de la página, para \"Hoja de cálculo\".\n// Sin nada guardado en el navegador: la página va en un marco aislado (sandbox de n8n), donde localStorage no funciona.\nconst filas = $input.all().map(i => i.json).filter(f => f && f.id !== undefined);\nconst query = $('Cambios realizados').first().json.query || {};\n\nconst esc = v => String(v ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst fechaHora = v => {\n  const d = DateTime.fromISO(String(v || '')).setZone('Europe/Madrid');\n  return d.isValid ? d.toFormat('dd/MM/yyyy HH:mm') : esc(v);\n};\nconst fin = v => (v === '31/12/2500' ? 'sin fin' : v);\nconst OPERACION = { alta: 'Alta', modificacion: 'Modificación' };\nconst TIPO = { 'precios especiales': 'Precio especial', descuentos: 'Descuento', surtido: 'Surtido' };\n\nconst textoBusqueda = f => [f.usuario, TIPO[f.tipo] || f.tipo, f.codigo_tabla, f.codigo_cliente, f.cliente_factura,\n  f.producto, OPERACION[f.operacion] || f.operacion, f.valor_anterior, f.valor_nuevo, f.fecha_desde, f.fecha_fin, f.mensaje]\n  .join(' ').toLowerCase();\n\nif (query.formato === 'xlsx') {\n  const q = String(query.q || '').trim().toLowerCase();\n  const elegidas = filas.filter(f => (!q || textoBusqueda(f).includes(q)) && (!query.tipo || f.tipo === query.tipo) &&\n    (!query.usuario || f.usuario === query.usuario) &&\n    (!query.resultado || (f.resultado === 'ok' ? 'ok' : 'error') === query.resultado));\n  const hoja = elegidas.map(f => ({\n    'Fecha': fechaHora(f.fecha),\n    'Usuario': f.usuario || '',\n    'Tipo': TIPO[f.tipo] || f.tipo || '',\n    'Tabla': f.codigo_tabla ?? '',\n    'Cliente': f.codigo_cliente || '',\n    'Subdistribuidor': f.cliente_factura || '',\n    'Producto': f.producto || '',\n    'Operación': OPERACION[f.operacion] || f.operacion || '',\n    'Valor anterior': f.valor_anterior || '',\n    'Valor nuevo': f.valor_nuevo || '',\n    'Fecha desde': f.fecha_desde || '',\n    'Fecha fin': fin(f.fecha_fin || ''),\n    'Resultado': f.resultado === 'ok' ? 'Guardado' : 'Error',\n    'Mensaje': f.mensaje || '',\n    'Petición': f.peticion || '',\n  }));\n  // Sin filas, una fila que lo diga: Convertir a fichero sin entradas no devolvería nada y el navegador esperaría.\n  return (hoja.length ? hoja : [{ 'Fecha': 'No hay cambios con estos filtros' }]).map(json => ({ json }));\n}\n\nconst opciones = (campo, nombres) => [...new Set(filas.map(f => f[campo]).filter(Boolean))].sort()\n  .map(v => `<option value=\"${esc(v)}\">${esc(nombres ? nombres[v] || v : v)}</option>`).join('');\n\nconst cuerpo = filas.map(f => {\n  const ok = f.resultado === 'ok';\n  const valores = f.valor_anterior || f.valor_nuevo\n    ? `${esc(f.valor_anterior || '—')} → <b>${esc(f.valor_nuevo || '—')}</b>` : '';\n  const buscar = textoBusqueda(f);\n  return `<tr data-tipo=\"${esc(f.tipo)}\" data-usuario=\"${esc(f.usuario)}\" data-resultado=\"${ok ? 'ok' : 'error'}\" data-buscar=\"${esc(buscar)}\">\n<td class=\"nw\">${fechaHora(f.fecha)}</td>\n<td>${esc(f.usuario)}</td>\n<td>${esc(TIPO[f.tipo] || f.tipo)}</td>\n<td class=\"num\">${esc(f.codigo_tabla)}</td>\n<td class=\"nw\">${esc(f.codigo_cliente)}${f.cliente_factura ? `<div class=\"sub\">subdistribuidor ${esc(f.cliente_factura)}</div>` : ''}</td>\n<td>${esc(f.producto)}</td>\n<td>${esc(OPERACION[f.operacion] || f.operacion)}</td>\n<td class=\"nw\">${valores}</td>\n<td class=\"nw\">${esc(f.fecha_desde)} – ${esc(fin(f.fecha_fin))}</td>\n<td><span class=\"estado ${ok ? 'ok' : 'error'}\">${ok ? 'Guardado' : 'Error'}</span>${ok ? '' : `<div class=\"sub\">${esc(f.mensaje)}</div>`}\n${f.peticion ? `<details><summary>petición</summary><code>${esc(f.peticion)}</code></details>` : ''}</td>\n</tr>`;\n}).join('\\n');\n\nconst ahora = DateTime.now().setZone('Europe/Madrid').toFormat('dd/MM/yyyy HH:mm');\nconst html = `<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Cambios realizados · AYC</title>\n<style>\n:root { --fondo:#f6f7f9; --papel:#fff; --texto:#1f2328; --suave:#636c76; --borde:#d8dee4; --acento:#0b5cad;\n  --ok:#1a7f37; --ok-f:#dafbe1; --err:#cf222e; --err-f:#ffebe9; }\n@media (prefers-color-scheme: dark) { :root { --fondo:#0d1117; --papel:#161b22; --texto:#e6edf3; --suave:#8d96a0;\n  --borde:#30363d; --acento:#4493f8; --ok:#3fb950; --ok-f:#12261e; --err:#f85149; --err-f:#2d1416; } }\n* { box-sizing: border-box; }\nbody { margin:0; background:var(--fondo); color:var(--texto); font:14px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif; }\nheader { padding:20px 16px 8px; max-width:1400px; margin:0 auto; }\nh1 { margin:0 0 4px; font-size:22px; }\n.nota { color:var(--suave); margin:0; }\n.filtros { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; max-width:1400px; margin:0 auto; }\n.filtros input, .filtros select { font:inherit; padding:7px 10px; border:1px solid var(--borde); border-radius:6px;\n  background:var(--papel); color:var(--texto); }\n.filtros input { flex:1 1 240px; min-width:0; }\n.contador { align-self:center; color:var(--suave); }\n.exportar { align-self:center; margin-left:auto; padding:7px 14px; border-radius:6px; background:var(--acento); color:#fff;\n  font-weight:600; text-decoration:none; white-space:nowrap; }\n.exportar:hover { filter:brightness(1.1); }\n.marco { max-width:1400px; margin:0 auto 24px; padding:0 16px; }\n.tabla { overflow-x:auto; background:var(--papel); border:1px solid var(--borde); border-radius:8px; }\ntable { border-collapse:collapse; width:100%; }\nth, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--borde); }\nth { position:sticky; top:0; background:var(--papel); font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--suave); }\ntr:last-child td { border-bottom:0; }\n.nw { white-space:nowrap; }\n.num { text-align:right; }\n.sub { color:var(--suave); font-size:12px; }\n.estado { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }\n.estado.ok { color:var(--ok); background:var(--ok-f); }\n.estado.error { color:var(--err); background:var(--err-f); }\ndetails { margin-top:4px; font-size:12px; color:var(--suave); }\ndetails code { display:block; max-width:420px; white-space:pre-wrap; word-break:break-all; }\n.vacio { padding:32px 16px; text-align:center; color:var(--suave); }\n</style>\n</head>\n<body>\n<header>\n<h1>Cambios realizados</h1>\n<p class=\"nota\">Altas y modificaciones hechas desde el asistente de clientes AYC en los últimos 12 meses (los cambios más antiguos se borran automáticamente). Actualizado el ${ahora}.</p>\n</header>\n${filas.length ? `<div class=\"filtros\">\n<input id=\"q\" type=\"search\" placeholder=\"Buscar cliente, tabla, artículo, marca…\" aria-label=\"Buscar\">\n<select id=\"tipo\" aria-label=\"Tipo\"><option value=\"\">Todos los tipos</option>${opciones('tipo', TIPO)}</select>\n<select id=\"usuario\" aria-label=\"Usuario\"><option value=\"\">Todos los usuarios</option>${opciones('usuario')}</select>\n<select id=\"resultado\" aria-label=\"Resultado\"><option value=\"\">Guardados y errores</option><option value=\"ok\">Solo guardados</option><option value=\"error\">Solo errores</option></select>\n<span class=\"contador\" id=\"contador\">${filas.length} cambio(s)</span>\n<a class=\"exportar\" id=\"exportar\" href=\"?formato=xlsx\" download>⬇ Exportar a hoja de cálculo</a>\n</div>\n<div class=\"marco\"><div class=\"tabla\"><table>\n<thead><tr><th>Fecha</th><th>Usuario</th><th>Tipo</th><th>Tabla</th><th>Cliente</th><th>Producto</th><th>Operación</th><th>Valor</th><th>Vigencia</th><th>Resultado</th></tr></thead>\n<tbody>\n${cuerpo}\n</tbody></table></div></div>\n<script>\n(function () {\n  var q = document.getElementById('q'), tipo = document.getElementById('tipo'),\n      usuario = document.getElementById('usuario'), resultado = document.getElementById('resultado'),\n      contador = document.getElementById('contador'), exportar = document.getElementById('exportar'),\n      filas = document.querySelectorAll('tbody tr');\n  function filtrar() {\n    var t = q.value.trim().toLowerCase(), n = 0;\n    filas.forEach(function (f) {\n      var ver = (!t || f.dataset.buscar.indexOf(t) >= 0) && (!tipo.value || f.dataset.tipo === tipo.value) &&\n        (!usuario.value || f.dataset.usuario === usuario.value) && (!resultado.value || f.dataset.resultado === resultado.value);\n      f.hidden = !ver; if (ver) n++;\n    });\n    contador.textContent = n + ' de ' + filas.length + ' cambio(s)';\n    // La exportación lleva los mismos filtros que se ven en pantalla.\n    var p = ['formato=xlsx'];\n    [['q', q.value.trim()], ['tipo', tipo.value], ['usuario', usuario.value], ['resultado', resultado.value]]\n      .forEach(function (c) { if (c[1]) p.push(c[0] + '=' + encodeURIComponent(c[1])); });\n    exportar.href = '?' + p.join('&');\n  }\n  [q, tipo, usuario, resultado].forEach(function (e) { e.addEventListener('input', filtrar); });\n})();\n</script>` : '<div class=\"marco\"><div class=\"tabla vacio\">No hay cambios en los últimos 12 meses.</div></div>'}\n</body>\n</html>`;\n\nreturn [{ json: { html } }];\n"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea2",
+      "name": "Página cambios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea6-c",
+              "leftValue": "={{ $(\"Cambios realizados\").first().json.query.formato === \"xlsx\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea6",
+      "name": "¿Exportar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ \"cambios-ayc-\" + $now.setZone(\"Europe/Madrid\").toFormat(\"yyyyMMdd-HHmm\") + \".xlsx\" }}",
+          "sheetName": "Cambios",
+          "headerRow": true
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea7",
+      "name": "Hoja de cálculo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "inputDataFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "={{ \"attachment; filename=\\\"\" + $binary.data.fileName + \"\\\"\" }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea8",
+      "name": "Descargar hoja",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea3",
+      "name": "Responder cambios",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ayc-vencimientos-02",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0",
+      "name": "Informe vencimientos",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        450
+      ],
+      "webhookId": "6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c32",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "AlbIaBasicAuth01",
+          "name": "Albaranes IA - Basic Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sin fecha: hasta el último día del mes en curso.\nconst q = $('Informe vencimientos').first().json.query || {};\nconst tipo = ['preciosEspeciales', 'descuentos', 'surtidos'].includes(q.tipo) ? q.tipo : 'preciosEspeciales';\nconst hasta = String(q.hasta || '').trim() || DateTime.now().setZone('Europe/Madrid').endOf('month').toFormat('dd/MM/yyyy');\nreturn [{ json: { accion: 'lineas', tipo, vence_hasta: hasta, vence_desde: String(q.desde || '').trim(),\n  formato: 'fechafin', salida: 'filas' } }];\n"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const MODO = 'preparar';\nconst FECHAFIN_URL = 'https://ia-support-n8n.kw2y1s.easypanel.host/webhook/ayc-vencimientos-02';\n// Funciones comunes de los nodos Code del flujo chat-ia-clientes-ayc.json. build_workflow.py pone este fichero\n// delante del código de cada nodo, así que lo que se define aquí no se puede volver a declarar en los otros .js.\nconst t = (v) => String(v ?? '').trim();\n// Quita los espacios de relleno de las descripciones del ERP.\nconst sp = (v) => t(v).replace(/\\s{2,}/g, ' ');\n// dd/mm/aaaa → aaaa-mm-dd, para comparar fechas como texto.\nconst iso = (f) => t(f).split('/').reverse().join('-');\nconst hoyIso = () => $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd');\nconst fallo = (mensaje) => [{ json: { error: mensaje } }];\n\n// Acciones de las herramientas de tablas: base de la URL de la API (/api/<base>/...), nombre para los mensajes y\n// campo del valor (null en surtidos).\nconst TIPOS = {\n  preciosEspeciales: { base: 'preciosEspeciales', que: 'precios especiales', campo: 'precio' },\n  descuentos: { base: 'descuentos', que: 'descuentos', campo: 'descuento' },\n  surtidos: { base: 'surtidos', que: 'surtido', campo: null },\n};\nTIPOS.actualizarPreciosEspeciales = TIPOS.preciosEspeciales;\nTIPOS.actualizarDescuentos = TIPOS.descuentos;\nTIPOS.actualizarSurtidos = TIPOS.surtidos;\n\n// Subdistribuidor de las líneas de surtido (en la API, clienteFactura; los usuarios lo llaman subdistribuidor desde el\n// 21/12/2026: la empresa a la que facturamos, que ha vendido en el cliente y nos contrata el suministro en su nombre).\n// La API no da el nombre: los conocidos van aquí; el resto, por su código.\nconst GENERICO = '0000000001';\n// Los subdistribuidores son también fichas de cliente (44000…): los nombres salen de consultarClientes (21/12/2026).\n// Uno nuevo sale como \"Subdistribuidor 44000…\" hasta que se añade aquí.\nconst NOMBRES_CF = {\n  [GENERICO]: 'Genérico',\n  '4400000173': 'VICKY FOODS PRODUCTS SLU',\n  '4400000175': 'VICKY FOODS PRODUCTS SLU ALIME. INFANTIL',\n  '4400000554': 'JESUS NAVARRO, S.A.',\n  '4400000555': 'JESUS NAVARRO, S.A. (OTRAS MARCAS)',\n  '4400000556': 'JESUS NAVARRO, S.A. (IVA REDUCIDO)',\n  '4400000557': 'JESUS NAVARRO, S.A. (PASTELERIA)',\n  '4400000558': 'JESUS NAVARRO, S.A. (BIO)',\n  '4400000159': 'PANDIETA, SDAD. COOP. LTDA.',\n  '4400000660': 'TRIGORICO, S.L.U.',\n  '4400001075': 'DULGANDIA, S.L. UNIPERSONAL',\n};\nconst nombreCf = (c) => NOMBRES_CF[c] || (c ? `Subdistribuidor ${c}` : 'Sin subdistribuidor');\n// Nombre y código sin repetir el código cuando no se conoce el nombre: \"VICKY FOODS PRODUCTS SLU (4400000173)\", \"subdistribuidor 4400000554\".\nconst cfTxt = (c) => (NOMBRES_CF[c] ? `${NOMBRES_CF[c]} (${c})` : nombreCf(c));\n// Subdistribuidores con filtrarProveedorSN = 'S' en alguna línea (30/11/2026): ese subdistribuidor solo vende sus propios\n// productos; si se añade al surtido con él un artículo de otro proveedor, la API devuelve un 400 (\"no pertenece al\n// proveedor del subdistribuidor\"). Desde el 03/12/2026, articulos/listarProveedores da los proveedores de un artículo y\n// Plan actualización lo comprueba antes de la vista previa.\nconst cfSoloSuyos = (lineas) => new Set(lineas.filter((l) => t(l.filtrarProveedorSN).toUpperCase() === 'S').map((l) => t(l.clienteFactura)));\n// Proveedor de un subdistribuidor: el mismo número con 40 delante en vez de 44 (4400000554 → 4000000554, JESUS NAVARRO /\n// Carmencita; 4400000173 → 4000000173, VICKY FOODS). Comprobado el 03/12/2026 con los surtidos y con el mensaje del 400.\nconst proveedorCf = (cf) => (/^44\\d{8}$/.test(cf) ? `40${cf.slice(2)}` : '');\nconst AVISO_SOLO_SUYOS = 'solo vende sus propios productos: no se le puede añadir un producto de otro proveedor';\n\n// Mensaje de la API dentro de un error de n8n: '404 - {\"mensaje\":\"No hay datos comerciales (CLP) ...\"}'.\nconst mensajeApi = (err) => (String(err?.message || '').match(/\"(?:mensaje|message)\"\\s*:\\s*\"([^\"]*)\"/) || [])[1];\n\n// Lee la salida de un nodo HTTP de la API ({ data } en texto, o { error } si no ha respondido).\n// Devuelve { datos } o { error } con un mensaje para el usuario. lista = true: se espera un array.\nfunction leerApi(r, que, lista = false) {\n  if (r.error) {\n    return { error: mensajeApi(r.error) || `La API de ${que} no responde o ha dado un error. Prueba de nuevo en unos segundos.` };\n  }\n  let d;\n  try {\n    d = JSON.parse(r.data);\n  } catch (err) {\n    return { error: `La API de ${que} ha devuelto una respuesta no válida.` };\n  }\n  if (lista && !Array.isArray(d)) return { error: d?.mensaje || `La API de ${que} ha dado un error.` };\n  return { datos: d };\n}\n\n// Búsqueda por palabras en las descripciones, sin tildes ni mayúsculas y sin palabras vacías\n// (\"poker de vainilla\" → POKER, VAINILLA). aciertos(texto) = cuántas palabras de la búsqueda contiene el texto.\nconst plano = (s) => t(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();\nconst VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'Y', 'EN', 'AL', 'A', 'UN', 'UNA', 'PARA', 'POR']);\nfunction buscador(busqueda) {\n  const palabras = plano(busqueda).split(/[\\s,.;]+/).filter((w) => w && !VACIAS.has(w));\n  return { palabras, aciertos: (texto) => { const p = plano(texto); return palabras.filter((w) => p.includes(w)).length; } };\n}\n\n// Código de artículo sin ceros a la izquierda (0129 = 129).\nconst sinCeros = (c) => t(c).replace(/^0+(?=.)/, '');\n\n// Línea de precios especiales, descuentos o surtido de listarProductos → { tabla, descripcion_tabla, articulo,\n// descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia, familia, <campo>, desde, hasta, vigente, clase }.\n// Surtido (campo null): sin valor y con codigo_cf (subdistribuidor); clase aviso = marca especial (SOLOENDOSO...).\n// hasta vacío = sin fin (31/12/2500). clase: articulo | aviso | agrupacion | general (sin artículo ni agrupación).\n// Agrupaciones (21/12/2026): grupo, prefamilia, marca y familia son clasificaciones INDEPENDIENTES del artículo. Una\n// línea sin artículo puede llevar una o varias (en la 242: marca DULCES + grupo GRANEA + prefamilia 1) y vale para los\n// artículos que cumplen todas las que lleva. La API no da la descripción de la prefamilia ni de la familia.\nfunction lineaCondicion(p, campo, hoy) {\n  const hasta = t(p.fechaFin);\n  const l = {\n    tabla: t(p.codigoTabla),\n    descripcion_tabla: sp(p.descripcionTabla),\n    articulo: t(p.codigoArticulo),\n    descripcion: sp(p.descripcion),\n    codigo_marca: t(p.codigoMarca),\n    marca: sp(p.descripcionMarca) || t(p.codigoMarca),\n    codigo_grupo: t(p.codigoGrupo),\n    grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),\n    prefamilia: t(p.codigoPreFamilia),\n    familia: t(p.codigoFamilia),\n    ...(campo ? { [campo]: p[campo] } : { codigo_cf: t(p.clienteFactura) }),\n    desde: t(p.fechaDesde),\n    hasta: hasta && !hasta.endsWith('/2500') ? hasta : '',\n  };\n  l.vigente = (!l.desde || iso(l.desde) <= hoy) && (!l.hasta || hoy <= iso(l.hasta));\n  l.clase = l.articulo ? (campo || /^\\d+$/.test(l.articulo) ? 'articulo' : 'aviso')\n    : DIMENSIONES.some(([c]) => l[c]) ? 'agrupacion' : 'general';\n  return l;\n}\n\n// Dimensiones de agrupación: [campo del código en la línea normalizada, campo de la descripción, nombre]. El orden es\n// el de los textos (\"Grupo X + prefamilia Y + marca Z + familia W\").\nconst DIMENSIONES = [['codigo_grupo', 'grupo', 'grupo'], ['prefamilia', 'prefamilia', 'prefamilia'],\n  ['codigo_marca', 'marca', 'marca'], ['familia', 'familia', 'familia']];\n// \"Grupo GR ENVUELTO DSOL 1 + marca DULCESOL\" (o con códigos, si no hay descripción).\nconst agrupacionTxt = (l) => {\n  const s = DIMENSIONES.filter(([c]) => l[c]).map(([c, d, n]) => `${n} ${l[d] || l[c]}`).join(' + ');\n  return s.charAt(0).toUpperCase() + s.slice(1);\n};\n// ¿Vale la línea de agrupación para el artículo? Tiene que coincidir en todas las dimensiones que lleva la línea.\n// art: { codigo_marca, codigo_grupo, prefamilia, familia } (los que se sepan).\nconst incluye = (l, art) => DIMENSIONES.every(([c]) => !l[c] || l[c] === art[c]);\n\n// Agrupaciones (marca, grupo, prefamilia y familia) de artículos que no tienen línea propia en la tabla consultada,\n// sacadas de las líneas de ese artículo en cualquier tabla (nodo \"API artículo\": listarProductos sin tabla). Devuelve\n// como mucho 5 artículos distintos { articulo, descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia,\n// familia } que coinciden con la búsqueda (código o palabras).\nfunction articulosFuera(busqueda) {\n  const nodo = $('API artículo');\n  if (!nodo.isExecuted) return null;\n  const { datos, error } = leerApi(nodo.first().json, 'artículos', true);\n  if (error) return null;\n  const b = t(busqueda);\n  const { palabras, aciertos } = buscador(b);\n  const porCodigo = /^\\d+$/.test(b);\n  const vistos = new Map();\n  for (const p of datos) {\n    const a = t(p.codigoArticulo);\n    if (!a || vistos.has(sinCeros(a))) continue;\n    const r = { articulo: a, descripcion: sp(p.descripcion), codigo_marca: t(p.codigoMarca),\n      marca: sp(p.descripcionMarca) || t(p.codigoMarca), codigo_grupo: t(p.codigoGrupo), grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),\n      prefamilia: t(p.codigoPreFamilia), familia: t(p.codigoFamilia) };\n    const ok = porCodigo ? sinCeros(a) === sinCeros(b) : aciertos(`${a} ${r.descripcion} ${r.marca} ${r.grupo}`) === palabras.length;\n    if (ok) vistos.set(sinCeros(a), r);\n  }\n  return [...vistos.values()].slice(0, 5);\n}\n\n// Líneas que afectan a un artículo sin línea propia (21/12/2026): las de agrupación que lo incluyen; si no hay ninguna,\n// la general. Si son varias, el chat las enseña todas sin decir cuál aplica el ERP: el orden entre grupo, prefamilia,\n// marca y familia está pendiente de confirmar con AYC (antes, 18/11: grupo de su marca > marca > grupo sin marca).\n// lineas: de la clase agrupacion o general, ya vigentes. Devuelve una lista (vacía si no le afecta ninguna).\nfunction lineasAplicables(art, lineas) {\n  const ag = lineas.filter((l) => l.clase === 'agrupacion' && incluye(l, art));\n  return ag.length ? ag : lineas.filter((l) => l.clase === 'general');\n}\n\n// --- Presentación (18/11/2026): los nodos Normalizar devuelven el texto ya preparado (campo texto), para que el\n// agente lo muestre tal cual en vez de montarlo él (menos reglas en el prompt, menos tokens y totales exactos).\nconst numEs = (v, dec = 4) => Number(v).toLocaleString('es-ES', { maximumFractionDigits: dec });\n// 1,35 € / 6,5 %.\nconst valorTxt = (campo, v) => (v === undefined || v === null || v === '' ? ''\n  : campo === 'precio' ? `${Number(v).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} €`\n    : `${numEs(v)} %`);\n// Fechas de una línea: \"a partir del dd/mm/aaaa\" si aún no ha empezado, \"hasta dd/mm/aaaa\" si tiene fin.\nconst fechasTxt = (l) => [l.vigente === false && l.desde && iso(l.desde) > hoyIso() ? `a partir del ${l.desde}` : '',\n  l.hasta ? `hasta ${l.hasta}` : ''].filter(Boolean).join(', ');\nconst conFechas = (s, l) => { const f = fechasTxt(l); return f ? `${s} (${f})` : s; };\n// \"Tabla 14 (04CDP CAD 14 UPPER TIENDAS), la comparten 211 clientes\".\nconst tablaTxt = (que, tb) => `Tabla de ${que} ${Number(tb.codigo)}${tb.descripcion ? ` (${tb.descripcion})` : ''}`\n  + (tb.num_clientes > 1 ? `, la comparten ${tb.num_clientes} clientes` : tb.num_clientes === 1 ? ', solo la tiene este cliente' : '');\n// Agrupa una lista por clave conservando el orden de aparición: [[clave, elementos], ...].\nfunction agrupar(lista, clave) {\n  const m = new Map();\n  lista.forEach((x) => { const k = clave(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });\n  return [...m.entries()];\n}\n\n// Código de los nodos \"Preparar líneas\" y \"Normalizar líneas\" del flujo chat-ia-clientes-ayc.json (build_workflow.py lo\n// copia en el JSON, precedido de comun.js; MODO lo pone build_workflow.py delante).\n// Herramienta buscar_lineas: líneas de precios especiales, de descuentos o de surtido de TODAS las tablas, sin saber el cliente\n// (p. ej. \"¿qué líneas vencen el 30/11/2026?\", \"¿en qué tablas está el 14403?\", \"descuentos de la marca DULCES\").\n// GET /api/<base>/listarProductos sin codigoTabla: devuelve todas las tablas, también las líneas caducadas\n// (18/11/2026: 9141 líneas de precios, 3,5 MB, ~2,6 s; 7019 de descuentos, ~2 s). La API solo filtra por artículo,\n// marca y grupo; las fechas y las palabras se filtran aquí. Surtidos, sin tabla desde el 18/11/2026 (antes la exigía).\n// Fechas (decidido con el usuario el 18/11/2026):\n//   - vence_hasta: líneas con fecha fin entre vence_desde (por defecto hoy) y vence_hasta; las sin fin no salen.\n//   - sin vence_hasta: solo las no caducadas (fin a partir de hoy o sin fin), salvo caducadas = \"si\" o un\n//     vence_desde anterior a hoy.\n// codigo_tabla (18/11/2026): solo las líneas de esa tabla. Se filtra aquí y no con codigoTabla en la API, porque con\n// tabla la API solo devuelve las vigentes y cambiaría el resultado (caducadas, futuras).\n// Páginas de LIMITE líneas: pagina = 1, 2, 3... (\"muestra las siguientes\" = la misma consulta con la página siguiente).\n// codigo_prefamilia y codigo_familia (21/12/2026): la API no filtra por ellos; se filtra aquí (por las líneas de artículo,\n// que llevan las agrupaciones del artículo, y por las de agrupación que los llevan).\n// formato = \"fechafin\" (comando /FECHAFIN fecha, 21/12/2026): informe de las líneas con fecha fin entre un mes antes de\n// vence_hasta y vence_hasta (vence_desde se calcula aquí si no viene). Son cientos de líneas (el modelo cortaba la tabla\n// hacia la fila 50 y gastaba ~85.000 tokens): al chat va un resumen por tabla y el enlace a la página \"Informe de\n// vencimientos\" (FECHAFIN_URL, flujo del registro), que usa este mismo código con salida = \"filas\" y recibe todas las\n// filas (código y nombre de la tabla, código y nombre del producto, valor o subdistribuidor y fecha fin), sin páginas.\nconst LIMITE = 150;\nconst e = $('Entrada').first().json;\nconst tipo = TIPOS[t(e.tipo)];\nconst informe = t(e.formato).toLowerCase() === 'fechafin';\n\nfunction fecha(v, nombre) {\n  const s = t(v);\n  if (!s) return { valor: '' };\n  const m = s.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$/);\n  const d = m && new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));\n  if (!m || d.getUTCDate() !== +m[1] || d.getUTCMonth() !== +m[2] - 1) return { error: `${nombre} no válida (${s}). Usa dd/mm/aaaa.` };\n  return { valor: `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` };\n}\n\nif (MODO === 'preparar') {\n  if (!tipo) return fallo('Indica si son precios especiales, descuentos o surtidos.');\n  const desde = fecha(e.vence_desde, 'Fecha vence desde');\n  const hasta = fecha(e.vence_hasta, 'Fecha vence hasta');\n  if (desde.error || hasta.error) return fallo(desde.error || hasta.error);\n  if (informe && !hasta.valor) return fallo('Falta la fecha del informe: /FECHAFIN dd/mm/aaaa.');\n  const art = t(e.articulo);\n  if (t(e.codigo_tabla) && !/^\\d+$/.test(t(e.codigo_tabla))) return fallo(`Número de tabla no válido: ${t(e.codigo_tabla)}.`);\n  if (t(e.pagina) && !/^\\d+$/.test(t(e.pagina))) return fallo(`Página no válida: ${t(e.pagina)}.`);\n  if (!art && !t(e.codigo_marca) && !t(e.codigo_grupo) && !t(e.codigo_prefamilia) && !t(e.codigo_familia)\n    && !t(e.codigo_tabla) && !hasta.valor && !desde.valor) {\n    return fallo('Indica algún filtro: artículo, grupo, prefamilia, marca, familia, tabla o fechas de vencimiento (son miles de líneas).');\n  }\n  return [{ json: {\n    base: tipo.base,\n    // Con un código numérico filtra la API; con palabras se descarga todo y se filtra en Normalizar líneas.\n    codigo_articulo: /^\\d+$/.test(art) ? art : '',\n    codigo_marca: t(e.codigo_marca).toUpperCase(),\n    codigo_grupo: t(e.codigo_grupo).toUpperCase(),\n  } }];\n}\n\nconst { datos: lista, error } = leerApi($input.first().json, tipo.que, true);\nif (error) return fallo(error);\nconst hoy = hoyIso();\nconst hasta = fecha(e.vence_hasta).valor;\n// Informe /FECHAFIN: desde un mes antes de la fecha (puede ser anterior a hoy: salen también las ya caducadas).\nconst unMesAntes = (f) => { const [a, m, d] = f.split('-').map(Number); const x = new Date(Date.UTC(a, m - 2, d));\n  if (x.getUTCMonth() !== (m + 10) % 12) x.setUTCDate(0); return x.toISOString().slice(0, 10); };\nconst desde = fecha(e.vence_desde).valor || (informe && hasta ? unMesAntes(hasta) : '');\nconst caducadas = /^s/i.test(t(e.caducadas)) || (desde && desde < hoy);\nconst art = t(e.articulo);\nconst porCodigo = /^\\d+$/.test(art);\nconst { palabras, aciertos } = buscador(porCodigo ? '' : art);\nconst tablaFiltro = t(e.codigo_tabla) ? String(Number(e.codigo_tabla)) : '';\nconst pagina = Math.max(1, Number(t(e.pagina)) || 1);\nconst prefFiltro = t(e.codigo_prefamilia).toUpperCase();\nconst famFiltro = t(e.codigo_familia).toUpperCase();\nconst isoEs = (f) => f.split('-').reverse().join('/');\n\nconst lineas = lista.map((p) => lineaCondicion(p, tipo.campo, hoy)).filter((l) => {\n  const fin = l.hasta ? iso(l.hasta) : '9999-12-31';\n  if (tablaFiltro && String(Number(l.tabla)) !== tablaFiltro) return false;\n  if (hasta) {\n    if (!l.hasta || fin < (desde || hoy) || fin > hasta) return false;\n  } else if ((desde && fin < desde) || (!caducadas && fin < hoy)) {\n    return false;\n  }\n  if (prefFiltro && l.prefamilia.toUpperCase() !== prefFiltro) return false;\n  if (famFiltro && l.familia.toUpperCase() !== famFiltro) return false;\n  return aciertos(`${l.articulo} ${l.descripcion} ${l.marca} ${l.grupo}`) === palabras.length;\n})\n  .sort((a, b) => (a.hasta ? iso(a.hasta) : '9999').localeCompare(b.hasta ? iso(b.hasta) : '9999')\n    || Number(a.tabla) - Number(b.tabla) || a.descripcion.localeCompare(b.descripcion, 'es'));\n\n// Texto para el usuario (el agente lo muestra tal cual): resumen, y las líneas de la página agrupadas por tabla y, dentro,\n// por marca, con los subtotales calculados aquí (el modelo los contaba mal).\nconst porTabla = {};\nlineas.forEach((l) => {\n  const r = porTabla[l.tabla] ||= { tabla: l.tabla, descripcion: l.descripcion_tabla, lineas: 0 };\n  r.lineas += 1;\n});\nconst numTablas = Object.keys(porTabla).length;\nconst paginas = Math.max(1, Math.ceil(lineas.length / LIMITE));\nconst pag = lineas.slice((pagina - 1) * LIMITE, pagina * LIMITE);\nconst hayMas = lineas.length > pagina * LIMITE;\nconst que = tipo.campo ? tipo.que : 'surtido';\nconst queLinea = (l) => (l.clase === 'articulo' ? `${l.articulo} ${l.descripcion}`\n  : l.clase === 'agrupacion' ? `${agrupacionTxt(l)} (todos sus artículos)`\n    : l.clase === 'aviso' ? `Aviso ${l.articulo}: ${l.descripcion}` : 'General, para todos los artículos');\nconst extra = (l) => (tipo.campo ? `: ${valorTxt(tipo.campo, l[tipo.campo])}`\n  : l.codigo_cf && l.codigo_cf !== GENERICO ? ` [solo con endoso de ${nombreCf(l.codigo_cf)}]` : '');\nconst filtrosTxt = [art && `«${art}»`, t(e.codigo_grupo) && `grupo ${t(e.codigo_grupo)}`, prefFiltro && `prefamilia ${prefFiltro}`,\n  t(e.codigo_marca) && `marca ${t(e.codigo_marca)}`, famFiltro && `familia ${famFiltro}`,\n  tablaFiltro && `tabla ${tablaFiltro}`, hasta && `que vencen ${desde ? `del ${isoEs(desde)} ` : 'desde hoy '}hasta el ${isoEs(hasta)}`,\n  caducadas && !hasta && 'incluidas las caducadas'].filter(Boolean).join(', ');\nconst nombreTipo = { preciosEspeciales: 'Precios especiales', descuentos: 'Descuentos', surtidos: 'Surtidos' }[tipo.base];\nconst lin = [`Líneas de ${que}${filtrosTxt ? ` (${filtrosTxt})` : ''}: ${lineas.length} en ${numTablas} tabla${numTablas === 1 ? '' : 's'}.`];\nif (!lineas.length) lin.push('No hay ninguna.');\nelse if (pagina > paginas) lin.push(`No hay más líneas: son ${lineas.length} y ya se han mostrado todas.`);\nelse if (paginas > 1) lin.push(`Página ${pagina} de ${paginas}: líneas ${(pagina - 1) * LIMITE + 1} a ${Math.min(lineas.length, pagina * LIMITE)}.`);\n// Informe /FECHAFIN: todas las líneas (sin páginas) para la página; al chat, el resumen por tabla y el enlace.\nif (informe) {\n  const codigoProd = (l) => (l.clase === 'articulo' || l.clase === 'aviso' ? l.articulo\n    : l.clase === 'agrupacion' ? DIMENSIONES.filter(([c]) => l[c]).map(([c]) => l[c]).join(' + ') : '');\n  const filas = lineas.map((l) => ({\n    codigo_tabla: Number(l.tabla),\n    nombre_tabla: l.descripcion_tabla,\n    codigo_producto: codigoProd(l),\n    nombre_producto: l.clase === 'articulo' || l.clase === 'aviso' ? l.descripcion : queLinea(l),\n    valor: tipo.campo ? valorTxt(tipo.campo, l[tipo.campo]) : '',\n    subdistribuidor: tipo.campo ? '' : nombreCf(l.codigo_cf || GENERICO),\n    fecha_fin: l.hasta || 'sin fin',\n  }));\n  if (t(e.salida) === 'filas') {\n    return [{ json: { tipo: tipo.base, nombre_tipo: nombreTipo, desde: desde ? isoEs(desde) : '', hasta: isoEs(hasta),\n      total: lineas.length, tablas: numTablas, filas } }];\n  }\n  const url = `${FECHAFIN_URL}?tipo=${tipo.base}&hasta=${encodeURIComponent(isoEs(hasta))}`\n    + (t(e.vence_desde) ? `&desde=${encodeURIComponent(isoEs(desde))}` : '');\n  const res = [`${nombreTipo} que vencen del ${isoEs(desde)} al ${isoEs(hasta)}: ${lineas.length ? `${lineas.length} línea${lineas.length === 1 ? '' : 's'} en ${numTablas} tabla${numTablas === 1 ? '' : 's'}` : 'ninguna'}.`];\n  const tablas = Object.values(porTabla).sort((a, b) => Number(a.tabla) - Number(b.tabla));\n  tablas.slice(0, 40).forEach((r) => res.push(`- ${tipo.campo ? 'Tabla' : 'Surtido'} ${Number(r.tabla)} (${r.descripcion}): ${r.lineas} línea${r.lineas === 1 ? '' : 's'}`));\n  if (tablas.length > 40) res.push(`- y ${tablas.length - 40} tablas más`);\n  if (lineas.length) res.push(`[Ver el informe completo de ${nombreTipo.toLowerCase()} y exportarlo a hoja de cálculo](${url})`);\n  return [{ json: { tipo: tipo.que, total: lineas.length, tablas: numTablas, texto: res.join('\\n') } }];\n}\nagrupar(pag, (l) => l.tabla).forEach(([tabla, ls]) => {\n  const pt = porTabla[tabla];\n  lin.push(`\\nTabla ${tabla} (${pt.descripcion}): ${pt.lineas} línea${pt.lineas === 1 ? '' : 's'}${ls.length < pt.lineas ? `, ${ls.length} en esta página` : ''}`);\n  agrupar(ls, (l) => (l.clase === 'articulo' ? l.marca || 'SIN MARCA' : '')).forEach(([marca, ms]) => {\n    if (marca) lin.push(`  ${marca} (${ms.length}):`);\n    ms.forEach((l) => lin.push(conFechas(`  - ${queLinea(l)}${extra(l)}`, l)));\n  });\n});\nif (hayMas) {\n  lin.push(`\\nQuedan ${lineas.length - pagina * LIMITE} líneas: se pueden pedir las siguientes o acotar por tabla, marca, grupo, artículo o fechas.`);\n  if (numTablas > 1) lin.push(`Por tabla: ${Object.values(porTabla).sort((a, b) => b.lineas - a.lineas).slice(0, 15).map((r) => `${r.tabla} ${r.descripcion} (${r.lineas})`).join('; ')}.`);\n}\n\nreturn [{\n  json: {\n    tipo: tipo.que,\n    total: lineas.length,\n    pagina,\n    paginas,\n    hay_mas: hayMas,\n    texto: lin.join('\\n'),\n  },\n}];\n"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb2",
+      "name": "Preparar líneas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb3-c",
+              "leftValue": "={{ !$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb3",
+      "name": "¿Líneas preparado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ \"http://88.27.249.204:50880/api/\" + $json.base + \"/listarProductos\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "codigoArticulo",
+              "value": "={{ $json.codigo_articulo }}"
+            },
+            {
+              "name": "codigoMarca",
+              "value": "={{ $json.codigo_marca }}"
+            },
+            {
+              "name": "codigoGrupo",
+              "value": "={{ $json.codigo_grupo }}"
+            },
+            {
+              "name": "subEmpresa",
+              "value": "AYC"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb4",
+      "name": "API líneas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AycApiKeyHeader1",
+          "name": "API AYC (X-api-key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 300,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const MODO = 'normalizar';\nconst FECHAFIN_URL = 'https://ia-support-n8n.kw2y1s.easypanel.host/webhook/ayc-vencimientos-02';\n// Funciones comunes de los nodos Code del flujo chat-ia-clientes-ayc.json. build_workflow.py pone este fichero\n// delante del código de cada nodo, así que lo que se define aquí no se puede volver a declarar en los otros .js.\nconst t = (v) => String(v ?? '').trim();\n// Quita los espacios de relleno de las descripciones del ERP.\nconst sp = (v) => t(v).replace(/\\s{2,}/g, ' ');\n// dd/mm/aaaa → aaaa-mm-dd, para comparar fechas como texto.\nconst iso = (f) => t(f).split('/').reverse().join('-');\nconst hoyIso = () => $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd');\nconst fallo = (mensaje) => [{ json: { error: mensaje } }];\n\n// Acciones de las herramientas de tablas: base de la URL de la API (/api/<base>/...), nombre para los mensajes y\n// campo del valor (null en surtidos).\nconst TIPOS = {\n  preciosEspeciales: { base: 'preciosEspeciales', que: 'precios especiales', campo: 'precio' },\n  descuentos: { base: 'descuentos', que: 'descuentos', campo: 'descuento' },\n  surtidos: { base: 'surtidos', que: 'surtido', campo: null },\n};\nTIPOS.actualizarPreciosEspeciales = TIPOS.preciosEspeciales;\nTIPOS.actualizarDescuentos = TIPOS.descuentos;\nTIPOS.actualizarSurtidos = TIPOS.surtidos;\n\n// Subdistribuidor de las líneas de surtido (en la API, clienteFactura; los usuarios lo llaman subdistribuidor desde el\n// 21/12/2026: la empresa a la que facturamos, que ha vendido en el cliente y nos contrata el suministro en su nombre).\n// La API no da el nombre: los conocidos van aquí; el resto, por su código.\nconst GENERICO = '0000000001';\n// Los subdistribuidores son también fichas de cliente (44000…): los nombres salen de consultarClientes (21/12/2026).\n// Uno nuevo sale como \"Subdistribuidor 44000…\" hasta que se añade aquí.\nconst NOMBRES_CF = {\n  [GENERICO]: 'Genérico',\n  '4400000173': 'VICKY FOODS PRODUCTS SLU',\n  '4400000175': 'VICKY FOODS PRODUCTS SLU ALIME. INFANTIL',\n  '4400000554': 'JESUS NAVARRO, S.A.',\n  '4400000555': 'JESUS NAVARRO, S.A. (OTRAS MARCAS)',\n  '4400000556': 'JESUS NAVARRO, S.A. (IVA REDUCIDO)',\n  '4400000557': 'JESUS NAVARRO, S.A. (PASTELERIA)',\n  '4400000558': 'JESUS NAVARRO, S.A. (BIO)',\n  '4400000159': 'PANDIETA, SDAD. COOP. LTDA.',\n  '4400000660': 'TRIGORICO, S.L.U.',\n  '4400001075': 'DULGANDIA, S.L. UNIPERSONAL',\n};\nconst nombreCf = (c) => NOMBRES_CF[c] || (c ? `Subdistribuidor ${c}` : 'Sin subdistribuidor');\n// Nombre y código sin repetir el código cuando no se conoce el nombre: \"VICKY FOODS PRODUCTS SLU (4400000173)\", \"subdistribuidor 4400000554\".\nconst cfTxt = (c) => (NOMBRES_CF[c] ? `${NOMBRES_CF[c]} (${c})` : nombreCf(c));\n// Subdistribuidores con filtrarProveedorSN = 'S' en alguna línea (30/11/2026): ese subdistribuidor solo vende sus propios\n// productos; si se añade al surtido con él un artículo de otro proveedor, la API devuelve un 400 (\"no pertenece al\n// proveedor del subdistribuidor\"). Desde el 03/12/2026, articulos/listarProveedores da los proveedores de un artículo y\n// Plan actualización lo comprueba antes de la vista previa.\nconst cfSoloSuyos = (lineas) => new Set(lineas.filter((l) => t(l.filtrarProveedorSN).toUpperCase() === 'S').map((l) => t(l.clienteFactura)));\n// Proveedor de un subdistribuidor: el mismo número con 40 delante en vez de 44 (4400000554 → 4000000554, JESUS NAVARRO /\n// Carmencita; 4400000173 → 4000000173, VICKY FOODS). Comprobado el 03/12/2026 con los surtidos y con el mensaje del 400.\nconst proveedorCf = (cf) => (/^44\\d{8}$/.test(cf) ? `40${cf.slice(2)}` : '');\nconst AVISO_SOLO_SUYOS = 'solo vende sus propios productos: no se le puede añadir un producto de otro proveedor';\n\n// Mensaje de la API dentro de un error de n8n: '404 - {\"mensaje\":\"No hay datos comerciales (CLP) ...\"}'.\nconst mensajeApi = (err) => (String(err?.message || '').match(/\"(?:mensaje|message)\"\\s*:\\s*\"([^\"]*)\"/) || [])[1];\n\n// Lee la salida de un nodo HTTP de la API ({ data } en texto, o { error } si no ha respondido).\n// Devuelve { datos } o { error } con un mensaje para el usuario. lista = true: se espera un array.\nfunction leerApi(r, que, lista = false) {\n  if (r.error) {\n    return { error: mensajeApi(r.error) || `La API de ${que} no responde o ha dado un error. Prueba de nuevo en unos segundos.` };\n  }\n  let d;\n  try {\n    d = JSON.parse(r.data);\n  } catch (err) {\n    return { error: `La API de ${que} ha devuelto una respuesta no válida.` };\n  }\n  if (lista && !Array.isArray(d)) return { error: d?.mensaje || `La API de ${que} ha dado un error.` };\n  return { datos: d };\n}\n\n// Búsqueda por palabras en las descripciones, sin tildes ni mayúsculas y sin palabras vacías\n// (\"poker de vainilla\" → POKER, VAINILLA). aciertos(texto) = cuántas palabras de la búsqueda contiene el texto.\nconst plano = (s) => t(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();\nconst VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'Y', 'EN', 'AL', 'A', 'UN', 'UNA', 'PARA', 'POR']);\nfunction buscador(busqueda) {\n  const palabras = plano(busqueda).split(/[\\s,.;]+/).filter((w) => w && !VACIAS.has(w));\n  return { palabras, aciertos: (texto) => { const p = plano(texto); return palabras.filter((w) => p.includes(w)).length; } };\n}\n\n// Código de artículo sin ceros a la izquierda (0129 = 129).\nconst sinCeros = (c) => t(c).replace(/^0+(?=.)/, '');\n\n// Línea de precios especiales, descuentos o surtido de listarProductos → { tabla, descripcion_tabla, articulo,\n// descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia, familia, <campo>, desde, hasta, vigente, clase }.\n// Surtido (campo null): sin valor y con codigo_cf (subdistribuidor); clase aviso = marca especial (SOLOENDOSO...).\n// hasta vacío = sin fin (31/12/2500). clase: articulo | aviso | agrupacion | general (sin artículo ni agrupación).\n// Agrupaciones (21/12/2026): grupo, prefamilia, marca y familia son clasificaciones INDEPENDIENTES del artículo. Una\n// línea sin artículo puede llevar una o varias (en la 242: marca DULCES + grupo GRANEA + prefamilia 1) y vale para los\n// artículos que cumplen todas las que lleva. La API no da la descripción de la prefamilia ni de la familia.\nfunction lineaCondicion(p, campo, hoy) {\n  const hasta = t(p.fechaFin);\n  const l = {\n    tabla: t(p.codigoTabla),\n    descripcion_tabla: sp(p.descripcionTabla),\n    articulo: t(p.codigoArticulo),\n    descripcion: sp(p.descripcion),\n    codigo_marca: t(p.codigoMarca),\n    marca: sp(p.descripcionMarca) || t(p.codigoMarca),\n    codigo_grupo: t(p.codigoGrupo),\n    grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),\n    prefamilia: t(p.codigoPreFamilia),\n    familia: t(p.codigoFamilia),\n    ...(campo ? { [campo]: p[campo] } : { codigo_cf: t(p.clienteFactura) }),\n    desde: t(p.fechaDesde),\n    hasta: hasta && !hasta.endsWith('/2500') ? hasta : '',\n  };\n  l.vigente = (!l.desde || iso(l.desde) <= hoy) && (!l.hasta || hoy <= iso(l.hasta));\n  l.clase = l.articulo ? (campo || /^\\d+$/.test(l.articulo) ? 'articulo' : 'aviso')\n    : DIMENSIONES.some(([c]) => l[c]) ? 'agrupacion' : 'general';\n  return l;\n}\n\n// Dimensiones de agrupación: [campo del código en la línea normalizada, campo de la descripción, nombre]. El orden es\n// el de los textos (\"Grupo X + prefamilia Y + marca Z + familia W\").\nconst DIMENSIONES = [['codigo_grupo', 'grupo', 'grupo'], ['prefamilia', 'prefamilia', 'prefamilia'],\n  ['codigo_marca', 'marca', 'marca'], ['familia', 'familia', 'familia']];\n// \"Grupo GR ENVUELTO DSOL 1 + marca DULCESOL\" (o con códigos, si no hay descripción).\nconst agrupacionTxt = (l) => {\n  const s = DIMENSIONES.filter(([c]) => l[c]).map(([c, d, n]) => `${n} ${l[d] || l[c]}`).join(' + ');\n  return s.charAt(0).toUpperCase() + s.slice(1);\n};\n// ¿Vale la línea de agrupación para el artículo? Tiene que coincidir en todas las dimensiones que lleva la línea.\n// art: { codigo_marca, codigo_grupo, prefamilia, familia } (los que se sepan).\nconst incluye = (l, art) => DIMENSIONES.every(([c]) => !l[c] || l[c] === art[c]);\n\n// Agrupaciones (marca, grupo, prefamilia y familia) de artículos que no tienen línea propia en la tabla consultada,\n// sacadas de las líneas de ese artículo en cualquier tabla (nodo \"API artículo\": listarProductos sin tabla). Devuelve\n// como mucho 5 artículos distintos { articulo, descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia,\n// familia } que coinciden con la búsqueda (código o palabras).\nfunction articulosFuera(busqueda) {\n  const nodo = $('API artículo');\n  if (!nodo.isExecuted) return null;\n  const { datos, error } = leerApi(nodo.first().json, 'artículos', true);\n  if (error) return null;\n  const b = t(busqueda);\n  const { palabras, aciertos } = buscador(b);\n  const porCodigo = /^\\d+$/.test(b);\n  const vistos = new Map();\n  for (const p of datos) {\n    const a = t(p.codigoArticulo);\n    if (!a || vistos.has(sinCeros(a))) continue;\n    const r = { articulo: a, descripcion: sp(p.descripcion), codigo_marca: t(p.codigoMarca),\n      marca: sp(p.descripcionMarca) || t(p.codigoMarca), codigo_grupo: t(p.codigoGrupo), grupo: sp(p.descripcionGrupo) || t(p.codigoGrupo),\n      prefamilia: t(p.codigoPreFamilia), familia: t(p.codigoFamilia) };\n    const ok = porCodigo ? sinCeros(a) === sinCeros(b) : aciertos(`${a} ${r.descripcion} ${r.marca} ${r.grupo}`) === palabras.length;\n    if (ok) vistos.set(sinCeros(a), r);\n  }\n  return [...vistos.values()].slice(0, 5);\n}\n\n// Líneas que afectan a un artículo sin línea propia (21/12/2026): las de agrupación que lo incluyen; si no hay ninguna,\n// la general. Si son varias, el chat las enseña todas sin decir cuál aplica el ERP: el orden entre grupo, prefamilia,\n// marca y familia está pendiente de confirmar con AYC (antes, 18/11: grupo de su marca > marca > grupo sin marca).\n// lineas: de la clase agrupacion o general, ya vigentes. Devuelve una lista (vacía si no le afecta ninguna).\nfunction lineasAplicables(art, lineas) {\n  const ag = lineas.filter((l) => l.clase === 'agrupacion' && incluye(l, art));\n  return ag.length ? ag : lineas.filter((l) => l.clase === 'general');\n}\n\n// --- Presentación (18/11/2026): los nodos Normalizar devuelven el texto ya preparado (campo texto), para que el\n// agente lo muestre tal cual en vez de montarlo él (menos reglas en el prompt, menos tokens y totales exactos).\nconst numEs = (v, dec = 4) => Number(v).toLocaleString('es-ES', { maximumFractionDigits: dec });\n// 1,35 € / 6,5 %.\nconst valorTxt = (campo, v) => (v === undefined || v === null || v === '' ? ''\n  : campo === 'precio' ? `${Number(v).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} €`\n    : `${numEs(v)} %`);\n// Fechas de una línea: \"a partir del dd/mm/aaaa\" si aún no ha empezado, \"hasta dd/mm/aaaa\" si tiene fin.\nconst fechasTxt = (l) => [l.vigente === false && l.desde && iso(l.desde) > hoyIso() ? `a partir del ${l.desde}` : '',\n  l.hasta ? `hasta ${l.hasta}` : ''].filter(Boolean).join(', ');\nconst conFechas = (s, l) => { const f = fechasTxt(l); return f ? `${s} (${f})` : s; };\n// \"Tabla 14 (04CDP CAD 14 UPPER TIENDAS), la comparten 211 clientes\".\nconst tablaTxt = (que, tb) => `Tabla de ${que} ${Number(tb.codigo)}${tb.descripcion ? ` (${tb.descripcion})` : ''}`\n  + (tb.num_clientes > 1 ? `, la comparten ${tb.num_clientes} clientes` : tb.num_clientes === 1 ? ', solo la tiene este cliente' : '');\n// Agrupa una lista por clave conservando el orden de aparición: [[clave, elementos], ...].\nfunction agrupar(lista, clave) {\n  const m = new Map();\n  lista.forEach((x) => { const k = clave(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });\n  return [...m.entries()];\n}\n\n// Código de los nodos \"Preparar líneas\" y \"Normalizar líneas\" del flujo chat-ia-clientes-ayc.json (build_workflow.py lo\n// copia en el JSON, precedido de comun.js; MODO lo pone build_workflow.py delante).\n// Herramienta buscar_lineas: líneas de precios especiales, de descuentos o de surtido de TODAS las tablas, sin saber el cliente\n// (p. ej. \"¿qué líneas vencen el 30/11/2026?\", \"¿en qué tablas está el 14403?\", \"descuentos de la marca DULCES\").\n// GET /api/<base>/listarProductos sin codigoTabla: devuelve todas las tablas, también las líneas caducadas\n// (18/11/2026: 9141 líneas de precios, 3,5 MB, ~2,6 s; 7019 de descuentos, ~2 s). La API solo filtra por artículo,\n// marca y grupo; las fechas y las palabras se filtran aquí. Surtidos, sin tabla desde el 18/11/2026 (antes la exigía).\n// Fechas (decidido con el usuario el 18/11/2026):\n//   - vence_hasta: líneas con fecha fin entre vence_desde (por defecto hoy) y vence_hasta; las sin fin no salen.\n//   - sin vence_hasta: solo las no caducadas (fin a partir de hoy o sin fin), salvo caducadas = \"si\" o un\n//     vence_desde anterior a hoy.\n// codigo_tabla (18/11/2026): solo las líneas de esa tabla. Se filtra aquí y no con codigoTabla en la API, porque con\n// tabla la API solo devuelve las vigentes y cambiaría el resultado (caducadas, futuras).\n// Páginas de LIMITE líneas: pagina = 1, 2, 3... (\"muestra las siguientes\" = la misma consulta con la página siguiente).\n// codigo_prefamilia y codigo_familia (21/12/2026): la API no filtra por ellos; se filtra aquí (por las líneas de artículo,\n// que llevan las agrupaciones del artículo, y por las de agrupación que los llevan).\n// formato = \"fechafin\" (comando /FECHAFIN fecha, 21/12/2026): informe de las líneas con fecha fin entre un mes antes de\n// vence_hasta y vence_hasta (vence_desde se calcula aquí si no viene). Son cientos de líneas (el modelo cortaba la tabla\n// hacia la fila 50 y gastaba ~85.000 tokens): al chat va un resumen por tabla y el enlace a la página \"Informe de\n// vencimientos\" (FECHAFIN_URL, flujo del registro), que usa este mismo código con salida = \"filas\" y recibe todas las\n// filas (código y nombre de la tabla, código y nombre del producto, valor o subdistribuidor y fecha fin), sin páginas.\nconst LIMITE = 150;\nconst e = $('Entrada').first().json;\nconst tipo = TIPOS[t(e.tipo)];\nconst informe = t(e.formato).toLowerCase() === 'fechafin';\n\nfunction fecha(v, nombre) {\n  const s = t(v);\n  if (!s) return { valor: '' };\n  const m = s.match(/^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})$/);\n  const d = m && new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));\n  if (!m || d.getUTCDate() !== +m[1] || d.getUTCMonth() !== +m[2] - 1) return { error: `${nombre} no válida (${s}). Usa dd/mm/aaaa.` };\n  return { valor: `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` };\n}\n\nif (MODO === 'preparar') {\n  if (!tipo) return fallo('Indica si son precios especiales, descuentos o surtidos.');\n  const desde = fecha(e.vence_desde, 'Fecha vence desde');\n  const hasta = fecha(e.vence_hasta, 'Fecha vence hasta');\n  if (desde.error || hasta.error) return fallo(desde.error || hasta.error);\n  if (informe && !hasta.valor) return fallo('Falta la fecha del informe: /FECHAFIN dd/mm/aaaa.');\n  const art = t(e.articulo);\n  if (t(e.codigo_tabla) && !/^\\d+$/.test(t(e.codigo_tabla))) return fallo(`Número de tabla no válido: ${t(e.codigo_tabla)}.`);\n  if (t(e.pagina) && !/^\\d+$/.test(t(e.pagina))) return fallo(`Página no válida: ${t(e.pagina)}.`);\n  if (!art && !t(e.codigo_marca) && !t(e.codigo_grupo) && !t(e.codigo_prefamilia) && !t(e.codigo_familia)\n    && !t(e.codigo_tabla) && !hasta.valor && !desde.valor) {\n    return fallo('Indica algún filtro: artículo, grupo, prefamilia, marca, familia, tabla o fechas de vencimiento (son miles de líneas).');\n  }\n  return [{ json: {\n    base: tipo.base,\n    // Con un código numérico filtra la API; con palabras se descarga todo y se filtra en Normalizar líneas.\n    codigo_articulo: /^\\d+$/.test(art) ? art : '',\n    codigo_marca: t(e.codigo_marca).toUpperCase(),\n    codigo_grupo: t(e.codigo_grupo).toUpperCase(),\n  } }];\n}\n\nconst { datos: lista, error } = leerApi($input.first().json, tipo.que, true);\nif (error) return fallo(error);\nconst hoy = hoyIso();\nconst hasta = fecha(e.vence_hasta).valor;\n// Informe /FECHAFIN: desde un mes antes de la fecha (puede ser anterior a hoy: salen también las ya caducadas).\nconst unMesAntes = (f) => { const [a, m, d] = f.split('-').map(Number); const x = new Date(Date.UTC(a, m - 2, d));\n  if (x.getUTCMonth() !== (m + 10) % 12) x.setUTCDate(0); return x.toISOString().slice(0, 10); };\nconst desde = fecha(e.vence_desde).valor || (informe && hasta ? unMesAntes(hasta) : '');\nconst caducadas = /^s/i.test(t(e.caducadas)) || (desde && desde < hoy);\nconst art = t(e.articulo);\nconst porCodigo = /^\\d+$/.test(art);\nconst { palabras, aciertos } = buscador(porCodigo ? '' : art);\nconst tablaFiltro = t(e.codigo_tabla) ? String(Number(e.codigo_tabla)) : '';\nconst pagina = Math.max(1, Number(t(e.pagina)) || 1);\nconst prefFiltro = t(e.codigo_prefamilia).toUpperCase();\nconst famFiltro = t(e.codigo_familia).toUpperCase();\nconst isoEs = (f) => f.split('-').reverse().join('/');\n\nconst lineas = lista.map((p) => lineaCondicion(p, tipo.campo, hoy)).filter((l) => {\n  const fin = l.hasta ? iso(l.hasta) : '9999-12-31';\n  if (tablaFiltro && String(Number(l.tabla)) !== tablaFiltro) return false;\n  if (hasta) {\n    if (!l.hasta || fin < (desde || hoy) || fin > hasta) return false;\n  } else if ((desde && fin < desde) || (!caducadas && fin < hoy)) {\n    return false;\n  }\n  if (prefFiltro && l.prefamilia.toUpperCase() !== prefFiltro) return false;\n  if (famFiltro && l.familia.toUpperCase() !== famFiltro) return false;\n  return aciertos(`${l.articulo} ${l.descripcion} ${l.marca} ${l.grupo}`) === palabras.length;\n})\n  .sort((a, b) => (a.hasta ? iso(a.hasta) : '9999').localeCompare(b.hasta ? iso(b.hasta) : '9999')\n    || Number(a.tabla) - Number(b.tabla) || a.descripcion.localeCompare(b.descripcion, 'es'));\n\n// Texto para el usuario (el agente lo muestra tal cual): resumen, y las líneas de la página agrupadas por tabla y, dentro,\n// por marca, con los subtotales calculados aquí (el modelo los contaba mal).\nconst porTabla = {};\nlineas.forEach((l) => {\n  const r = porTabla[l.tabla] ||= { tabla: l.tabla, descripcion: l.descripcion_tabla, lineas: 0 };\n  r.lineas += 1;\n});\nconst numTablas = Object.keys(porTabla).length;\nconst paginas = Math.max(1, Math.ceil(lineas.length / LIMITE));\nconst pag = lineas.slice((pagina - 1) * LIMITE, pagina * LIMITE);\nconst hayMas = lineas.length > pagina * LIMITE;\nconst que = tipo.campo ? tipo.que : 'surtido';\nconst queLinea = (l) => (l.clase === 'articulo' ? `${l.articulo} ${l.descripcion}`\n  : l.clase === 'agrupacion' ? `${agrupacionTxt(l)} (todos sus artículos)`\n    : l.clase === 'aviso' ? `Aviso ${l.articulo}: ${l.descripcion}` : 'General, para todos los artículos');\nconst extra = (l) => (tipo.campo ? `: ${valorTxt(tipo.campo, l[tipo.campo])}`\n  : l.codigo_cf && l.codigo_cf !== GENERICO ? ` [solo con endoso de ${nombreCf(l.codigo_cf)}]` : '');\nconst filtrosTxt = [art && `«${art}»`, t(e.codigo_grupo) && `grupo ${t(e.codigo_grupo)}`, prefFiltro && `prefamilia ${prefFiltro}`,\n  t(e.codigo_marca) && `marca ${t(e.codigo_marca)}`, famFiltro && `familia ${famFiltro}`,\n  tablaFiltro && `tabla ${tablaFiltro}`, hasta && `que vencen ${desde ? `del ${isoEs(desde)} ` : 'desde hoy '}hasta el ${isoEs(hasta)}`,\n  caducadas && !hasta && 'incluidas las caducadas'].filter(Boolean).join(', ');\nconst nombreTipo = { preciosEspeciales: 'Precios especiales', descuentos: 'Descuentos', surtidos: 'Surtidos' }[tipo.base];\nconst lin = [`Líneas de ${que}${filtrosTxt ? ` (${filtrosTxt})` : ''}: ${lineas.length} en ${numTablas} tabla${numTablas === 1 ? '' : 's'}.`];\nif (!lineas.length) lin.push('No hay ninguna.');\nelse if (pagina > paginas) lin.push(`No hay más líneas: son ${lineas.length} y ya se han mostrado todas.`);\nelse if (paginas > 1) lin.push(`Página ${pagina} de ${paginas}: líneas ${(pagina - 1) * LIMITE + 1} a ${Math.min(lineas.length, pagina * LIMITE)}.`);\n// Informe /FECHAFIN: todas las líneas (sin páginas) para la página; al chat, el resumen por tabla y el enlace.\nif (informe) {\n  const codigoProd = (l) => (l.clase === 'articulo' || l.clase === 'aviso' ? l.articulo\n    : l.clase === 'agrupacion' ? DIMENSIONES.filter(([c]) => l[c]).map(([c]) => l[c]).join(' + ') : '');\n  const filas = lineas.map((l) => ({\n    codigo_tabla: Number(l.tabla),\n    nombre_tabla: l.descripcion_tabla,\n    codigo_producto: codigoProd(l),\n    nombre_producto: l.clase === 'articulo' || l.clase === 'aviso' ? l.descripcion : queLinea(l),\n    valor: tipo.campo ? valorTxt(tipo.campo, l[tipo.campo]) : '',\n    subdistribuidor: tipo.campo ? '' : nombreCf(l.codigo_cf || GENERICO),\n    fecha_fin: l.hasta || 'sin fin',\n  }));\n  if (t(e.salida) === 'filas') {\n    return [{ json: { tipo: tipo.base, nombre_tipo: nombreTipo, desde: desde ? isoEs(desde) : '', hasta: isoEs(hasta),\n      total: lineas.length, tablas: numTablas, filas } }];\n  }\n  const url = `${FECHAFIN_URL}?tipo=${tipo.base}&hasta=${encodeURIComponent(isoEs(hasta))}`\n    + (t(e.vence_desde) ? `&desde=${encodeURIComponent(isoEs(desde))}` : '');\n  const res = [`${nombreTipo} que vencen del ${isoEs(desde)} al ${isoEs(hasta)}: ${lineas.length ? `${lineas.length} línea${lineas.length === 1 ? '' : 's'} en ${numTablas} tabla${numTablas === 1 ? '' : 's'}` : 'ninguna'}.`];\n  const tablas = Object.values(porTabla).sort((a, b) => Number(a.tabla) - Number(b.tabla));\n  tablas.slice(0, 40).forEach((r) => res.push(`- ${tipo.campo ? 'Tabla' : 'Surtido'} ${Number(r.tabla)} (${r.descripcion}): ${r.lineas} línea${r.lineas === 1 ? '' : 's'}`));\n  if (tablas.length > 40) res.push(`- y ${tablas.length - 40} tablas más`);\n  if (lineas.length) res.push(`[Ver el informe completo de ${nombreTipo.toLowerCase()} y exportarlo a hoja de cálculo](${url})`);\n  return [{ json: { tipo: tipo.que, total: lineas.length, tablas: numTablas, texto: res.join('\\n') } }];\n}\nagrupar(pag, (l) => l.tabla).forEach(([tabla, ls]) => {\n  const pt = porTabla[tabla];\n  lin.push(`\\nTabla ${tabla} (${pt.descripcion}): ${pt.lineas} línea${pt.lineas === 1 ? '' : 's'}${ls.length < pt.lineas ? `, ${ls.length} en esta página` : ''}`);\n  agrupar(ls, (l) => (l.clase === 'articulo' ? l.marca || 'SIN MARCA' : '')).forEach(([marca, ms]) => {\n    if (marca) lin.push(`  ${marca} (${ms.length}):`);\n    ms.forEach((l) => lin.push(conFechas(`  - ${queLinea(l)}${extra(l)}`, l)));\n  });\n});\nif (hayMas) {\n  lin.push(`\\nQuedan ${lineas.length - pagina * LIMITE} líneas: se pueden pedir las siguientes o acotar por tabla, marca, grupo, artículo o fechas.`);\n  if (numTablas > 1) lin.push(`Por tabla: ${Object.values(porTabla).sort((a, b) => b.lineas - a.lineas).slice(0, 15).map((r) => `${r.tabla} ${r.descripcion} (${r.lineas})`).join('; ')}.`);\n}\n\nreturn [{\n  json: {\n    tipo: tipo.que,\n    total: lineas.length,\n    pagina,\n    paginas,\n    hay_mas: hayMas,\n    texto: lin.join('\\n'),\n  },\n}];\n"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb5",
+      "name": "Normalizar líneas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Página \"Informe de vencimientos\" (comando /FECHAFIN del chat, 21/12/2026), en el flujo del registro de cambios.\n// Recibe de \"Normalizar líneas\" (lineas.js con salida = \"filas\") { tipo, nombre_tipo, desde, hasta, total, tablas,\n// filas } o { error }. Sin ?formato=xlsx devuelve { html } para \"Responder vencimientos\"; con ?formato=xlsx, una fila\n// por línea (columnas de la hoja, con el mismo filtro q de la página) para \"Hoja vencimientos\".\n// Parámetros: tipo (preciosEspeciales, descuentos, surtidos), hasta (dd/mm/aaaa), desde (opcional: un mes antes).\nconst query = $('Informe vencimientos').first().json.query || {};\nconst r = $input.first().json || {};\nconst filas = r.filas || [];\nconst surtido = r.tipo === 'surtidos';\n\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst textoBusqueda = (f) => [f.codigo_tabla, f.nombre_tabla, f.codigo_producto, f.nombre_producto, f.valor,\n  f.subdistribuidor, f.fecha_fin].join(' ').toLowerCase();\nconst queTabla = surtido ? 'surtido' : 'tabla';\n\nif (query.formato === 'xlsx') {\n  const q = String(query.q || '').trim().toLowerCase();\n  const hoja = filas.filter((f) => !q || textoBusqueda(f).includes(q)).map((f) => ({\n    [`Código ${queTabla}`]: f.codigo_tabla,\n    [`Nombre ${queTabla}`]: f.nombre_tabla,\n    'Código producto': f.codigo_producto,\n    'Nombre producto': f.nombre_producto,\n    [surtido ? 'Subdistribuidor' : 'Valor']: surtido ? f.subdistribuidor : f.valor,\n    'Fecha fin': f.fecha_fin,\n  }));\n  // Sin filas, una que lo diga: Convertir a fichero sin entradas no devolvería nada y el navegador esperaría.\n  return (hoja.length ? hoja : [{ [`Código ${queTabla}`]: r.error || 'No hay líneas con estos filtros' }]).map((json) => ({ json }));\n}\n\nconst TIPOS = [['preciosEspeciales', 'Precios especiales'], ['descuentos', 'Descuentos'], ['surtidos', 'Surtidos']];\nconst hasta = r.hasta || query.hasta || '';\nconst enlaceTipo = ([c, n]) => (c === r.tipo ? `<b class=\"pest activa\">${n}</b>`\n  : `<a class=\"pest\" href=\"?tipo=${c}&hasta=${encodeURIComponent(hasta)}${query.desde ? `&desde=${encodeURIComponent(query.desde)}` : ''}\">${n}</a>`);\n\nconst cuerpo = filas.map((f) => `<tr data-buscar=\"${esc(textoBusqueda(f))}\">\n<td class=\"num\">${esc(f.codigo_tabla)}</td>\n<td>${esc(f.nombre_tabla)}</td>\n<td class=\"nw\">${esc(f.codigo_producto)}</td>\n<td>${esc(f.nombre_producto)}</td>\n<td class=\"nw\">${esc(surtido ? f.subdistribuidor : f.valor)}</td>\n<td class=\"nw\">${esc(f.fecha_fin)}</td>\n</tr>`).join('\\n');\n\nconst ahora = DateTime.now().setZone('Europe/Madrid').toFormat('dd/MM/yyyy HH:mm');\nconst resumen = r.error ? `<p class=\"aviso\">${esc(r.error)}</p>`\n  : `<p class=\"nota\">${esc(r.nombre_tipo)} con fecha fin del ${esc(r.desde)} al ${esc(r.hasta)}: ${r.total} línea(s) en ${r.tablas} ${queTabla}(s). Datos del ERP a las ${ahora}.</p>`;\nconst html = `<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Informe de vencimientos · AYC</title>\n<style>\n:root { --fondo:#f6f7f9; --papel:#fff; --texto:#1f2328; --suave:#636c76; --borde:#d8dee4; --acento:#0b5cad; --err:#cf222e; }\n@media (prefers-color-scheme: dark) { :root { --fondo:#0d1117; --papel:#161b22; --texto:#e6edf3; --suave:#8d96a0;\n  --borde:#30363d; --acento:#4493f8; --err:#f85149; } }\n* { box-sizing: border-box; }\nbody { margin:0; background:var(--fondo); color:var(--texto); font:14px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif; }\nheader, .filtros, .marco { max-width:1400px; margin:0 auto; padding-left:16px; padding-right:16px; }\nheader { padding-top:20px; padding-bottom:8px; }\nh1 { margin:0 0 8px; font-size:22px; }\n.nota { color:var(--suave); margin:8px 0 0; }\n.aviso { color:var(--err); margin:8px 0 0; font-weight:600; }\n.pestanas { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }\n.pest { padding:6px 12px; border:1px solid var(--borde); border-radius:6px; background:var(--papel); color:var(--texto); text-decoration:none; }\n.pest.activa { background:var(--acento); border-color:var(--acento); color:#fff; }\nform.fecha { display:flex; gap:6px; align-items:center; margin-left:auto; }\n.filtros { display:flex; flex-wrap:wrap; gap:8px; padding-top:12px; padding-bottom:12px; }\ninput, button { font:inherit; padding:7px 10px; border:1px solid var(--borde); border-radius:6px; background:var(--papel); color:var(--texto); }\nbutton { cursor:pointer; }\n.filtros input { flex:1 1 240px; min-width:0; }\n.contador { align-self:center; color:var(--suave); }\n.exportar { align-self:center; margin-left:auto; padding:7px 14px; border-radius:6px; background:var(--acento); color:#fff;\n  font-weight:600; text-decoration:none; white-space:nowrap; }\n.exportar:hover { filter:brightness(1.1); }\n.marco { margin-bottom:24px; }\n.tabla { overflow-x:auto; background:var(--papel); border:1px solid var(--borde); border-radius:8px; }\ntable { border-collapse:collapse; width:100%; }\nth, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--borde); }\nth { position:sticky; top:0; background:var(--papel); font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--suave); }\ntr:last-child td { border-bottom:0; }\n.nw { white-space:nowrap; }\n.num { text-align:right; }\n.vacio { padding:32px 16px; text-align:center; color:var(--suave); }\n</style>\n</head>\n<body>\n<header>\n<h1>Informe de vencimientos</h1>\n<div class=\"pestanas\">${TIPOS.map(enlaceTipo).join('')}\n<form class=\"fecha\" method=\"get\"><input type=\"hidden\" name=\"tipo\" value=\"${esc(r.tipo || query.tipo || 'preciosEspeciales')}\">\n<label for=\"hasta\">Vencen hasta</label><input id=\"hasta\" name=\"hasta\" type=\"text\" inputmode=\"numeric\" placeholder=\"dd/mm/aaaa\" value=\"${esc(hasta)}\" size=\"10\" pattern=\"\\\\d{2}/\\\\d{2}/\\\\d{4}\">\n<button type=\"submit\">Ver</button></form></div>\n${resumen}\n</header>\n${filas.length ? `<div class=\"filtros\">\n<input id=\"q\" type=\"search\" placeholder=\"Buscar tabla, artículo, agrupación…\" aria-label=\"Buscar\">\n<span class=\"contador\" id=\"contador\">${filas.length} línea(s)</span>\n<a class=\"exportar\" id=\"exportar\" href=\"?tipo=${esc(r.tipo)}&hasta=${encodeURIComponent(hasta)}${query.desde ? `&desde=${encodeURIComponent(query.desde)}` : ''}&formato=xlsx\" download>⬇ Exportar a hoja de cálculo</a>\n</div>\n<div class=\"marco\"><div class=\"tabla\"><table>\n<thead><tr><th>Código ${queTabla}</th><th>Nombre ${queTabla}</th><th>Código producto</th><th>Nombre producto</th><th>${surtido ? 'Subdistribuidor' : 'Valor'}</th><th>Fecha fin</th></tr></thead>\n<tbody>\n${cuerpo}\n</tbody></table></div></div>\n<script>\n(function () {\n  var q = document.getElementById('q'), contador = document.getElementById('contador'),\n      exportar = document.getElementById('exportar'), base = exportar.getAttribute('href'),\n      filas = document.querySelectorAll('tbody tr');\n  q.addEventListener('input', function () {\n    var t = q.value.trim().toLowerCase(), n = 0;\n    filas.forEach(function (f) { var ver = !t || f.dataset.buscar.indexOf(t) >= 0; f.hidden = !ver; if (ver) n++; });\n    contador.textContent = n + ' de ' + filas.length + ' línea(s)';\n    // La exportación lleva el mismo filtro que se ve en pantalla.\n    exportar.href = base + (t ? '&q=' + encodeURIComponent(t) : '');\n  });\n})();\n</script>` : `<div class=\"marco\"><div class=\"tabla vacio\">${r.error ? 'Indica la fecha en dd/mm/aaaa.' : 'No hay líneas que venzan en esas fechas.'}</div></div>`}\n</body>\n</html>`;\n\nreturn [{ json: { html } }];\n"
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb6",
+      "name": "Página vencimientos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb7-c",
+              "leftValue": "={{ $(\"Informe vencimientos\").first().json.query.formato === \"xlsx\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb7",
+      "name": "¿Exportar vencimientos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ \"vencimientos-ayc-\" + ($(\"Informe vencimientos\").first().json.query.tipo || \"preciosEspeciales\") + \"-\" + $now.setZone(\"Europe/Madrid\").toFormat(\"yyyyMMdd-HHmm\") + \".xlsx\" }}",
+          "sheetName": "Vencimientos",
+          "headerRow": true
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb8",
+      "name": "Hoja vencimientos",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "inputDataFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "={{ \"attachment; filename=\\\"\" + $binary.data.fileName + \"\\\"\" }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb9",
+      "name": "Descargar vencimientos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1980,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eba",
+      "name": "Responder vencimientos",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1760,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea4",
+      "name": "Cada día",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Cambios ERP AYC"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "lt",
+              "keyValue": "={{ $now.minus({ years: 1 }).toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea5",
+      "name": "Borrar cambios de más de 1 año",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Cambios realizados": {
+      "main": [
+        [
+          {
+            "node": "Leer cambios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer cambios": {
+      "main": [
+        [
+          {
+            "node": "Página cambios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Página cambios": {
+      "main": [
+        [
+          {
+            "node": "¿Exportar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Exportar?": {
+      "main": [
+        [
+          {
+            "node": "Hoja de cálculo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder cambios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hoja de cálculo": {
+      "main": [
+        [
+          {
+            "node": "Descargar hoja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día": {
+      "main": [
+        [
+          {
+            "node": "Borrar cambios de más de 1 año",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Informe vencimientos": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Preparar líneas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar líneas": {
+      "main": [
+        [
+          {
+            "node": "¿Líneas preparado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Líneas preparado?": {
+      "main": [
+        [
+          {
+            "node": "API líneas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Página vencimientos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API líneas": {
+      "main": [
+        [
+          {
+            "node": "Normalizar líneas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar líneas": {
+      "main": [
+        [
+          {
+            "node": "Página vencimientos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Página vencimientos": {
+      "main": [
+        [
+          {
+            "node": "¿Exportar vencimientos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Exportar vencimientos?": {
+      "main": [
+        [
+          {
+            "node": "Hoja vencimientos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder vencimientos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hoja vencimientos": {
+      "main": [
+        [
+          {
+            "node": "Descargar vencimientos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

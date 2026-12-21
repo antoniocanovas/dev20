@@ -29,7 +29,7 @@ if (query.formato === 'xlsx') {
     'Tipo': TIPO[f.tipo] || f.tipo || '',
     'Tabla': f.codigo_tabla ?? '',
     'Cliente': f.codigo_cliente || '',
-    'Cliente factura': f.cliente_factura || '',
+    'Subdistribuidor': f.cliente_factura || '',
     'Producto': f.producto || '',
     'Operación': OPERACION[f.operacion] || f.operacion || '',
     'Valor anterior': f.valor_anterior || '',
@@ -57,7 +57,7 @@ const cuerpo = filas.map(f => {
 <td>${esc(f.usuario)}</td>
 <td>${esc(TIPO[f.tipo] || f.tipo)}</td>
 <td class="num">${esc(f.codigo_tabla)}</td>
-<td class="nw">${esc(f.codigo_cliente)}${f.cliente_factura ? `<div class="sub">factura ${esc(f.cliente_factura)}</div>` : ''}</td>
+<td class="nw">${esc(f.codigo_cliente)}${f.cliente_factura ? `<div class="sub">subdistribuidor ${esc(f.cliente_factura)}</div>` : ''}</td>
 <td>${esc(f.producto)}</td>
 <td>${esc(OPERACION[f.operacion] || f.operacion)}</td>
 <td class="nw">${valores}</td>

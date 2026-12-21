@@ -3,9 +3,11 @@
 # del servidor: se usa la credencial de n8n).
 #   sh pruebas/n8n_tmp.sh subflujo '{"accion":"surtidos","codigo_cliente":"4300016289","articulo":"poker"}'
 #   sh pruebas/n8n_tmp.sh agente '¿Puedo venderle Poker de vainilla al 4300016289?'
+#   sh pruebas/n8n_tmp.sh pagina '{"tipo":"surtidos","hasta":"31/12/2026"}'   # informe de vencimientos (/FECHAFIN)
 #   sh pruebas/n8n_tmp.sh limpiar      # borra el flujo temporal y sus ejecuciones (al terminar)
-# Las pruebas de agente usan el flujo PUBLICADO: instalar antes la versión nueva (ver README). Con COPIA=02, la copia de
-# pruebas ChatIaClienAYC02. Ojo: n8n execute corta la salida hacia los 4 MB (subflujos que descargan todas las líneas).
+# subflujo prueba el flujo de herramientas (n8n/chat-ia-clientes-ayc-herramientas.json) y agente el del chat
+# (n8n/chat-ia-clientes-ayc.json). Las herramientas del agente llaman al flujo PUBLICADO AycHerramientas1: instalar antes
+# la versión nueva (ver README). Con COPIA=02, la copia de pruebas (AycHerramientas2). Ojo: n8n execute corta la salida hacia los 4 MB (subflujos que descargan todas las líneas).
 # Lanzar los casos de uno en uno: muchas peticiones a la vez tumban la API de AYC.
 set -e
 SSH="ssh -p 22022 root@217.154.182.5"
@@ -20,7 +22,7 @@ if [ "$1" = limpiar ]; then
     docker exec -u root \$(docker ps -q -f name=ia-support_n8n.1) rm -f /tmp/t.json; rm -f /tmp/tmp_pruebas.json"
   exit
 fi
-case "$1" in subflujo) E=$(python3 -c "import json,sys;d=dict.fromkeys(['accion','dato','codigo_cliente','codigo_tabla','articulo','cliente_factura','codigo_marca','codigo_grupo','valor','fecha_desde','fecha_fin','confirmacion','tipo','vence_desde','vence_hasta','caducadas','pagina'],'');d.update(json.loads(sys.argv[1]));print(json.dumps(d,ensure_ascii=False))" "$2");; agente) E=$2;; *) echo "uso: $0 subflujo|agente|limpiar ..."; exit 1;; esac
+case "$1" in subflujo) E=$(python3 -c "import json,sys;d=dict.fromkeys(['accion','dato','codigo_cliente','codigo_tabla','articulo','cliente_factura','codigo_marca','codigo_grupo','valor','fecha_desde','fecha_fin','confirmacion','tipo','vence_desde','vence_hasta','caducadas','pagina','codigo_prefamilia','codigo_familia','formato'],'');d.update(json.loads(sys.argv[1]));print(json.dumps(d,ensure_ascii=False))" "$2");; agente|pagina) E=$2;; *) echo "uso: $0 subflujo|agente|pagina|limpiar ..."; exit 1;; esac
 python3 "$D/flujo_tmp.py" "$1" "$E" "$W/t.json"
 scp -q -P 22022 "$W/t.json" root@217.154.182.5:/tmp/tmp_pruebas.json
 $SSH 'C=$(docker ps -q -f name=ia-support_n8n.1); docker cp /tmp/tmp_pruebas.json $C:/tmp/t.json && docker exec $C n8n import:workflow --input=/tmp/t.json >/dev/null 2>&1

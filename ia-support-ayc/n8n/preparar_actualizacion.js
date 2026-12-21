@@ -8,29 +8,31 @@ const tb = $('Tabla').first().json;
 if (tb.error) return fallo(tb.error);
 const tabla = tb.tabla;
 if (!/^\d+$/.test(tabla.codigo) || Number(tabla.codigo) <= 0) return fallo(`Número de tabla no válido: ${tabla.codigo}.`);
-// 999 y 998 son "sin precios especiales / descuentos / surtido" y las comparten decenas de miles de clientes.
+// En precios y descuentos, 998 es "cliente sin precios especiales / descuentos" y 999 "cliente bloqueado" (en surtidos no
+// existen como tabla). Las comparten miles de clientes: sus líneas no se tocan.
 if (['998', '999'].includes(String(Number(tabla.codigo)))) {
-  return fallo(`La tabla ${Number(tabla.codigo)} es la de los clientes sin ${tipo.que} y la comparten miles de clientes: `
-    + 'no se modifica. Si el cliente necesita condiciones propias, hay que asignarle otra tabla en el ERP.');
+  return fallo(`La tabla ${Number(tabla.codigo)} es la de los clientes ${Number(tabla.codigo) === 998 ? `sin ${tipo.que}` : 'bloqueados'} y la comparten miles de clientes: `
+    + 'no se modifica. Si el cliente necesita condiciones propias, hay que asignarle otra tabla.');
 }
 
-// Producto: artículo, o marca completa, o grupo (de una marca).
+// Producto: un artículo, o una agrupación (21/12/2026): grupo, prefamilia, marca y familia, una o varias a la vez
+// (la línea vale para los artículos que cumplen todas).
 const producto = {
   codigoArticulo: t(e.articulo).toUpperCase(),
   codigoMarca: t(e.codigo_marca).toUpperCase(),
   codigoGrupo: t(e.codigo_grupo).toUpperCase(),
+  codigoPreFamilia: t(e.codigo_prefamilia).toUpperCase(),
+  codigoFamilia: t(e.codigo_familia).toUpperCase(),
 };
-if (!producto.codigoArticulo && !producto.codigoMarca && !producto.codigoGrupo) {
-  return fallo('Falta el código del artículo (o la marca o el grupo, si la línea es de marca completa o de grupo).');
+const AGRUPACION = ['codigoGrupo', 'codigoPreFamilia', 'codigoMarca', 'codigoFamilia'];
+if (!producto.codigoArticulo && AGRUPACION.every((c) => !producto[c])) {
+  return fallo('Falta el código del artículo, o el de la agrupación (grupo, prefamilia, marca o familia) si la línea es de una agrupación.');
 }
 if (producto.codigoArticulo && !/^[A-Z0-9]{1,10}$/.test(producto.codigoArticulo)) {
   return fallo(`"${e.articulo}" no es un código de artículo. Busca antes el artículo para saber su código (p. ej. 14403).`);
 }
-if (producto.codigoArticulo) {
-  producto.codigoMarca = '';
-  producto.codigoGrupo = '';
-}
-if (producto.codigoMarca.length > 6 || producto.codigoGrupo.length > 6) return fallo('Los códigos de marca y de grupo tienen como mucho 6 caracteres.');
+if (producto.codigoArticulo) AGRUPACION.forEach((c) => { producto[c] = ''; });
+if (AGRUPACION.some((c) => producto[c].length > 6)) return fallo('Los códigos de grupo, prefamilia, marca y familia tienen como mucho 6 caracteres.');
 
 // Valor: obligatorio en precios y descuentos (la API guardaría 0 si faltara). aNumero viene de numero_es.js.
 let valor = null;
@@ -58,8 +60,11 @@ const hasta = fecha(e.fecha_fin, 'Fecha fin');
 if (desde.error || hasta.error) return fallo(desde.error || hasta.error);
 if (desde.valor && hasta.valor && iso(hasta.valor) < iso(desde.valor)) return fallo('La fecha fin no puede ser anterior a la fecha desde.');
 
-const clienteFactura = tipo.base === 'surtidos' ? t(e.cliente_factura) : '';
-if (clienteFactura && !/^\d{10}$/.test(clienteFactura)) return fallo(`Cliente factura no válido: ${clienteFactura} (son 10 cifras, p. ej. 4400000173).`);
+// Subdistribuidor: su código (10 cifras) o su nombre ("para servicios por JESUS NAVARRO"); el nombre lo resuelve Plan
+// actualización con los subdistribuidores de la tabla (21/12/2026).
+const cfDato = tipo.base === 'surtidos' ? t(e.cliente_factura) : '';
+const clienteFactura = /^\d{10}$/.test(cfDato) ? cfDato : '';
+const cfNombre = cfDato && !clienteFactura ? cfDato : '';
 
 return [{
   json: {
@@ -74,6 +79,7 @@ return [{
     fecha_desde: desde.valor,
     fecha_fin: hasta.valor,
     cliente_factura: clienteFactura,
+    cf_nombre: cfNombre,
     confirmacion: t(e.confirmacion),
   },
 }];

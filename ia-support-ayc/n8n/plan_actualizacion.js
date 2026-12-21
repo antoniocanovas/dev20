@@ -5,7 +5,7 @@
 // prepara el cuerpo del POST .../actualizar y:
 //   - sin confirmación (o si no coincide): devuelve la vista previa con codigo_confirmacion;
 //   - con la confirmación de esa misma vista previa: { ejecutar: true, ... }.
-// Si falta un dato (qué línea, qué cliente factura) devuelve { tipo: 'pregunta', mensaje }.
+// Si falta un dato (qué línea, qué subdistribuidor) devuelve { tipo: 'pregunta', mensaje }.
 const p = $('Preparar actualización').first().json;
 const pregunta = (mensaje, extra = {}) => [{ json: { tipo: 'pregunta', mensaje, ...extra } }];
 
@@ -39,10 +39,10 @@ if (Array.isArray(ct?.clientes)) {
 }
 
 const surtido = p.base === 'surtidos';
-// Clientes factura de la tabla que solo venden sus propios productos (filtrarProveedorSN = 'S').
+// Subdistribuidores de la tabla que solo venden sus propios productos (filtrarProveedorSN = 'S').
 const soloSuyos = surtido ? cfSoloSuyos(lista) : new Set();
 const opcionCf = (c) => ({ codigo: c, nombre: nombreCf(c), ...(soloSuyos.has(c) ? { solo_sus_productos: true } : {}) });
-// ¿Puede ese cliente factura llevar el artículo? true / false; null si no se sabe (marca o grupo, o la API falló).
+// ¿Puede ese subdistribuidor llevar el artículo? true / false; null si no se sabe (agrupación, o la API falló).
 const puede = (c) => (!soloSuyos.has(c) ? true : !art ? null : art.proveedores.some((v) => v.codigo === proveedorCf(c)));
 const textoCf = (c) => `${cfTxt(c)}${!soloSuyos.has(c) ? '' : puede(c) === false ? ' (solo sus productos: este artículo no es suyo, no se puede)'
   : puede(c) ? ' (solo sus productos; este artículo es suyo)' : ' (solo sus productos)'}`;
@@ -50,20 +50,42 @@ const hoy = $now.setZone('Europe/Madrid').toFormat('dd/MM/yyyy');
 const SIN_FIN = '31/12/2500';
 const pr = p.producto;
 
-// Líneas de este mismo producto: del artículo (sin tener en cuenta ceros a la izquierda), o de la marca o el grupo
-// sin artículo. listarProductos no devuelve las caducadas.
+// Líneas de este mismo producto: del artículo (sin tener en cuenta ceros a la izquierda), o de la misma agrupación
+// (mismo grupo, prefamilia, marca y familia, vacíos incluidos) sin artículo. listarProductos no devuelve las caducadas.
+const AGRUPACION = ['codigoGrupo', 'codigoPreFamilia', 'codigoMarca', 'codigoFamilia'];
+const NOMBRE_DIM = { codigoGrupo: 'grupo', codigoPreFamilia: 'prefamilia', codigoMarca: 'marca', codigoFamilia: 'familia' };
 const delProducto = (l) => (pr.codigoArticulo
   ? sinCeros(l.codigoArticulo) === sinCeros(pr.codigoArticulo)
-  : !t(l.codigoArticulo) && t(l.codigoMarca) === pr.codigoMarca && t(l.codigoGrupo) === pr.codigoGrupo);
+  : !t(l.codigoArticulo) && AGRUPACION.every((c) => t(l[c]).toUpperCase() === pr[c]));
+// "grupo TARCRI + marca X" (códigos tal como se piden).
+const agrupacionPr = AGRUPACION.filter((c) => pr[c]).map((c) => `${NOMBRE_DIM[c]} ${pr[c]}`).join(' + ');
+// Líneas de la tabla (artículos incluidos, que llevan sus agrupaciones) que están dentro de la agrupación pedida.
+const dentro = (l) => AGRUPACION.every((c) => !pr[c] || t(l[c]).toUpperCase() === pr[c]);
 let lineas = lista.filter(delProducto);
 
-// Surtido: cada línea es de un cliente factura. Si se indica, solo cuentan las suyas.
+// Surtido: cada línea es de un subdistribuidor. Si se indica, solo cuentan las suyas.
 let cf = p.cliente_factura;
+// Subdistribuidor dado por su nombre: el de la tabla cuyo nombre lo contiene; si no está en la tabla, uno conocido
+// (NOMBRES_CF). Si coinciden varios, se pregunta solo entre ellos.
+if (surtido && p.cf_nombre) {
+  const { palabras: pal, aciertos: aci } = buscador(p.cf_nombre);
+  const enTabla = [...new Set([GENERICO, ...lista.map((l) => t(l.clienteFactura)).filter(Boolean)])];
+  const coincide = (c) => pal.length && aci(nombreCf(c)) === pal.length;
+  let candidatos = enTabla.filter(coincide);
+  if (!candidatos.length) candidatos = Object.keys(NOMBRES_CF).filter(coincide);
+  if (candidatos.length !== 1) {
+    return pregunta(candidatos.length
+      ? `Hay ${candidatos.length} subdistribuidores que coinciden con «${p.cf_nombre}»: ${candidatos.map(textoCf).join(', ')}. ¿Con cuál?`
+      : `No conozco ningún subdistribuidor «${p.cf_nombre}». En la tabla ${p.tabla.codigo} hay: ${enTabla.map(textoCf).join(', ')}. ¿Con cuál?`,
+    { opciones: (candidatos.length ? candidatos : enTabla).map(opcionCf) });
+  }
+  cf = candidatos[0];
+}
 if (surtido && cf) lineas = lineas.filter((l) => t(l.clienteFactura) === cf);
 if (surtido && !cf && lineas.length) {
   const cfs = [...new Set(lineas.map((l) => t(l.clienteFactura)))];
   if (cfs.length > 1) {
-    return pregunta(`Este producto está en el surtido con varios clientes factura: ${cfs.map(textoCf).join(', ')}. ¿Cuál quieres cambiar?`,
+    return pregunta(`Este producto está en el surtido con varios subdistribuidores: ${cfs.map(textoCf).join(', ')}. ¿Cuál quieres cambiar?`,
       { opciones: cfs.map(opcionCf) });
   }
   cf = cfs[0];
@@ -82,21 +104,21 @@ if (p.fecha_desde) {
 }
 const esAlta = !linea;
 
-// Surtido, alta sin cliente factura: el de las otras líneas de la misma marca en la tabla; si no hay, el genérico.
-// De un artículo nuevo no se sabe la marca antes de guardar (no hay API de artículos): se pregunta, con los clientes
-// factura que ya hay en la tabla (y el genérico).
+// Surtido, alta sin subdistribuidor: en una agrupación, el de las líneas de la tabla que están dentro de ella (artículos
+// u otras agrupaciones); si no hay, el genérico. De un artículo nuevo no se sabe la agrupación antes de guardar (no hay
+// API de artículos): se pregunta, con los subdistribuidores que ya hay en la tabla (y el genérico).
 if (surtido && esAlta && !cf) {
   if (pr.codigoArticulo) {
     const cfs = [...new Set([GENERICO, ...lista.map((l) => t(l.clienteFactura)).filter(Boolean)])];
-    return pregunta('¿Con qué cliente factura se añade al surtido? El genérico (0000000001) vale haga quien haga el endoso; '
+    return pregunta('¿Con qué subdistribuidor se añade al surtido? El genérico (0000000001) vale haga quien haga el endoso; '
       + `uno concreto solo cuando el endoso lo hace él. En la tabla ${p.tabla.codigo} hay: ${cfs.map(textoCf).join(', ')}.`
       + (art ? ` El proveedor del artículo es ${provTxt}.` : '')
       + (cfs.some((c) => soloSuyos.has(c)) ? ' Los marcados con "solo sus productos" solo venden lo suyo: con ellos no se puede añadir un producto de otro proveedor.' : ''),
     { opciones: cfs.filter((c) => puede(c) !== false).map(opcionCf) });
   }
-  const cfs = [...new Set(lista.filter((l) => t(l.codigoMarca) === pr.codigoMarca).map((l) => t(l.clienteFactura)))];
+  const cfs = [...new Set(lista.filter(dentro).map((l) => t(l.clienteFactura)).filter(Boolean))];
   if (cfs.length > 1) {
-    return pregunta(`La marca ${pr.codigoMarca} tiene líneas con varios clientes factura en la tabla ${p.tabla.codigo}: `
+    return pregunta(`En la tabla ${p.tabla.codigo} hay líneas de ${agrupacionPr} con varios subdistribuidores: `
       + `${cfs.map(textoCf).join(', ')}. ¿Con cuál se añade?`, { opciones: cfs.map(opcionCf) });
   }
   cf = cfs[0] || GENERICO;
@@ -121,10 +143,7 @@ if (!esAlta && (!p.campo || Number(linea[p.campo]) === p.valor)
 // Cuerpo del POST: el código del artículo como en la línea existente; la API rellena lo demás.
 const producto = {};
 if (pr.codigoArticulo) producto.codigoArticulo = esAlta ? pr.codigoArticulo : t(linea.codigoArticulo);
-else {
-  if (pr.codigoMarca) producto.codigoMarca = pr.codigoMarca;
-  if (pr.codigoGrupo) producto.codigoGrupo = pr.codigoGrupo;
-}
+else AGRUPACION.forEach((c) => { if (pr[c]) producto[c] = pr[c]; });
 if (p.campo) producto[p.campo] = p.valor;
 if (p.fecha_desde || !esAlta) producto.fechaDesde = desde;
 if (p.fecha_fin) producto.fechaFin = p.fecha_fin;
@@ -156,7 +175,7 @@ const resumen = {
       ...(art ? { proveedor: provTxt } : {}),
       ...(art && sinCeros(art.codigo) !== sinCeros(producto.codigoArticulo) ? { codigo_interno: art.codigo } : {}),
     }
-    : { marca: pr.codigoMarca, grupo: pr.codigoGrupo },
+    : { agrupacion: agrupacionPr, ...Object.fromEntries(AGRUPACION.filter((c) => pr[c]).map((c) => [NOMBRE_DIM[c], pr[c]])) },
   valor_anterior: p.campo && linea ? fmt(linea[p.campo]) : '',
   valor_nuevo: p.campo ? fmt(p.valor) : '',
   fechas_anteriores: linea ? verLinea(linea) : null,
@@ -164,23 +183,24 @@ const resumen = {
   hasta: hasta === SIN_FIN ? 'sin fin' : hasta,
   cliente_factura: surtido ? opcionCf(cf) : null,
 };
-// Alta de un artículo en el surtido con un cliente factura que solo vende sus productos: si el artículo es de otro
+// Alta de un artículo en el surtido con un subdistribuidor que solo vende sus productos: si el artículo es de otro
 // proveedor, la API la rechazaría (400): se dice ya, sin vista previa, y se ofrecen los que sí pueden.
 if (surtido && esAlta && pr.codigoArticulo && puede(cf) === false) {
   const otros = [...new Set([GENERICO, ...lista.map((l) => t(l.clienteFactura)).filter(Boolean)])].filter((c) => c !== cf && puede(c) !== false);
   return pregunta(`${cfTxt(cf)} ${AVISO_SOLO_SUYOS}, y el artículo ${pr.codigoArticulo}${sinCeros(art.codigo) !== sinCeros(pr.codigoArticulo) ? ` (código interno ${art.codigo})` : ''} es de ${provTxt}: la API no dejaría `
-    + `añadirlo con él. ¿Lo añado con otro cliente factura? En la tabla ${p.tabla.codigo} pueden: ${otros.map(textoCf).join(', ')}.`,
+    + `añadirlo con él. ¿Lo añado con otro subdistribuidor? En la tabla ${p.tabla.codigo} pueden: ${otros.map(textoCf).join(', ')}.`,
   { opciones: otros.map(opcionCf) });
 }
-// Marca o grupo con un cliente factura que solo vende sus productos (o sin respuesta de listarProveedores): no se puede
-// comprobar antes; se avisa. Si el producto ya está con él en esta tabla, es suyo.
+// Agrupación con un subdistribuidor que solo vende sus productos (o sin respuesta de listarProveedores): no se puede
+// comprobar antes cuántos de sus artículos son suyos (falta un endpoint de artículos, pedido al desarrollador el
+// 21/12/2026); se avisa. Si el producto ya está con él en esta tabla, es suyo.
 if (surtido && esAlta && soloSuyos.has(cf) && puede(cf) === null) {
   const yaSuyo = lista.some((l) => t(l.clienteFactura) === cf && (pr.codigoArticulo
     ? sinCeros(l.codigoArticulo) === sinCeros(pr.codigoArticulo)
-    : !t(l.codigoArticulo) && t(l.codigoMarca) === pr.codigoMarca));
+    : delProducto(l)));
   if (!yaSuyo) {
     resumen.aviso_proveedor = `${cfTxt(cf)} ${AVISO_SOLO_SUYOS}. Si este producto no está en su lista, la API no dejará `
-      + 'añadirlo (no se compra a ese proveedor); en ese caso se puede añadir con el genérico o con otro cliente factura.';
+      + 'añadirlo (no se compra a ese proveedor); en ese caso se puede añadir con el genérico o con otro subdistribuidor.';
   }
 }
 

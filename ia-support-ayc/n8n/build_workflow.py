@@ -1,30 +1,33 @@
-"""Genera chat-ia-clientes-ayc.json (flujo de n8n) a partir de este script y de los .js de esta carpeta.
+"""Genera los tres flujos de n8n del chat de clientes AYC a partir de este script y de los .js de esta carpeta.
 
-    python3 build_workflow.py        # flujo publicado: ChatIaClienAYC01 → chat-ia-clientes-ayc.json
-    python3 build_workflow.py 02     # copia de pruebas: ChatIaClienAYC02 → chat-ia-clientes-ayc-02.json
+    python3 build_workflow.py        # publicados: ChatIaClienAYC01, AycHerramientas1 y AycRegistroCamb1
+    python3 build_workflow.py 02     # copia de pruebas: ChatIaClienAYC02, AycHerramientas2 y AycRegistroCamb2
 
-La copia 02 (desde el 18/11/2026) es el mismo flujo con otro id, otro nombre y otra URL de chat, para probar cambios sin
-tocar el publicado. Usa la misma API (entorno de pruebas del ERP) y el mismo registro de cambios.
-
-Un solo flujo con dos entradas:
-- Chat → Agente clientes, con las herramientas consultar_clientes, consultar_precios_especiales,
-  consultar_descuentos y consultar_surtido, y actualizar_precio_especial, actualizar_descuento y actualizar_surtido.
-- Consulta (Execute Workflow Trigger) → Ver cliente → (API resolver cliente → Resolver cliente, si el cliente llega como
-  nombre o CIF) → Entrada → ¿Condiciones? → ...: es lo que ejecutan las herramientas (se llama a sí mismo
-  por su id fijo, WORKFLOW_ID; n8n solo admite un Execute Workflow Trigger por flujo, así que el campo accion
-  elige el camino):
-  - clientesTabla (consultar_clientes_tabla): Preparar clientes tabla → API clientes tabla (listarClientes) →
-    Normalizar clientes tabla.
-  - lineas (buscar_lineas): Preparar líneas → API líneas (listarProductos sin tabla) → Normalizar líneas.
-  - clientes: API clientes → Normalizar, para poner el dato en mayúsculas, quitar los espacios de relleno y
-    devolver como mucho 10 clientes al modelo.
-  - el resto (preciosEspeciales / descuentos / surtidos y actualizar…): ¿Buscar tabla? → API tabla (consultar) →
+Desde el 20/12/2026 el chat está repartido en tres flujos (antes era uno solo que se llamaba a sí mismo):
+- Chat (chat-ia-clientes-ayc.json, id ChatIaClienAYC01): Chat → Agente clientes (modelo Claude de Anthropic, memoria
+  y las herramientas consultar_clientes, consultar_precios_especiales, consultar_descuentos, consultar_surtido,
+  consultar_clientes_tabla, buscar_lineas, actualizar_precio_especial, actualizar_descuento y actualizar_surtido).
+  Todas las herramientas llaman al flujo de herramientas por su id fijo.
+- Herramientas (chat-ia-clientes-ayc-herramientas.json, id AycHerramientas1): Consulta (Execute Workflow Trigger) →
+  Ver cliente → (API resolver cliente → Resolver cliente, si el cliente llega como nombre o CIF) → Entrada →
+  Acción (Switch por el campo accion):
+  - tablas (preciosEspeciales / descuentos / surtidos y actualizar…): ¿Buscar tabla? → API tabla (consultar) →
     Tabla → ¿Actualizar?. Si se da codigo_tabla se salta consultar.
     - consultar: ¿Hay tabla? → API productos (listarProductos) → Ver artículo → (API artículo, si el artículo buscado
       no tiene línea propia: su marca y su grupo) → ¿Surtido? → Normalizar condiciones o Normalizar surtido.
     - actualizar…: Preparar actualización → API clientes act (listarClientes) → API líneas act →
       (con artículo: API proveedores act, listarProveedores) → Plan actualización → (vista previa | ¿Ejecutar? →
       API actualizar → Resultado actualización → Tabla registro → Registro → Respuesta).
+  - clientes de una tabla (consultar_clientes_tabla): Preparar clientes tabla → API clientes tabla (listarClientes) →
+    Normalizar clientes tabla.
+  - líneas (buscar_lineas): Preparar líneas → API líneas (listarProductos sin tabla) → Normalizar líneas.
+  - buscar clientes (el resto, consultar_clientes): API clientes → Normalizar, para poner el dato en mayúsculas,
+    quitar los espacios de relleno y devolver como mucho 10 clientes al modelo.
+- Registro de cambios (chat-ia-clientes-ayc-registro.json, id AycRegistroCamb1): página "Cambios realizados"
+  (Webhook GET ayc-cambios) con exportación a xlsx, y la purga diaria de los cambios de más de un año. Lee la Data
+  Table "Cambios ERP AYC", en la que escribe el flujo de herramientas.
+La copia 02 (desde el 18/11/2026) son los mismos tres flujos con otros ids, nombres y URLs, para probar cambios sin
+tocar los publicados. Usa la misma API (entorno de pruebas del ERP) y el mismo registro de cambios.
 Los nodos Code llevan delante comun.js (funciones comunes).
 """
 import json
@@ -36,17 +39,23 @@ API = 'http://88.27.249.204:50880/api'
 SUBEMPRESA = 'AYC'
 COPIAS = {
     '01': {'id': 'ChatIaClienAYC01', 'nombre': 'Chat IA clientes AYC', 'fichero': 'chat-ia-clientes-ayc.json',
+           'herramientas': 'AycHerramientas1', 'registro': 'AycRegistroCamb1',
            'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a31', 'titulo': 'Asistente de clientes AYC',
-           'cambios': 'ayc-cambios', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b31'},
+           'cambios': 'ayc-cambios', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b31',
+           'vencimientos': 'ayc-vencimientos', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c31'},
     '02': {'id': 'ChatIaClienAYC02', 'nombre': 'Chat IA clientes AYC (pruebas)', 'fichero': 'chat-ia-clientes-ayc-02.json',
+           'herramientas': 'AycHerramientas2', 'registro': 'AycRegistroCamb2',
            'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a32', 'titulo': 'Asistente de clientes AYC (PRUEBAS)',
-           'cambios': 'ayc-cambios-02', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b32'},
+           'cambios': 'ayc-cambios-02', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b32',
+           'vencimientos': 'ayc-vencimientos-02', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c32'},
 }
 COPIA = COPIAS[sys.argv[1] if len(sys.argv) > 1 else '01']
 N8N = 'https://ia-support-n8n.kw2y1s.easypanel.host'
 # Página de cambios realizados (Webhook GET con la misma Basic Auth que el chat). El enlace va al final del mensaje
 # de bienvenida y el CSS del chat lo saca a la cabecera como botón fijo; el chat abre los enlaces en otra pestaña.
 CAMBIOS_URL = f"{N8N}/webhook/{COPIA['cambios']}"
+# Página del informe de vencimientos (/FECHAFIN, 21/12/2026): el chat da el resumen y este enlace (lineas.js).
+FECHAFIN_URL = f"{N8N}/webhook/{COPIA['vencimientos']}"
 CSS_CHAT = (f'.chat-message-markdown a[href="{CAMBIOS_URL}"] {{ position: fixed; top: 38px; right: 16px; z-index: 100; '
             'padding: 7px 14px; border-radius: 6px; background: #fff; color: #1f2328 !important; font-weight: 600; '
             'font-size: 14px; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.25); }\n'
@@ -55,50 +64,58 @@ CSS_CHAT = (f'.chat-message-markdown a[href="{CAMBIOS_URL}"] {{ position: fixed;
             '@media (max-width: 600px) { .chat-header { padding-right: 120px; } '
             f'.chat-message-markdown a[href="{CAMBIOS_URL}"] {{ top: 12px; right: 10px; padding: 5px 9px; font-size: 12px; }} }}\n')
 WORKFLOW_ID = COPIA['id']
+# Las herramientas del agente llaman a este flujo (id fijo); los ficheros se llaman como el del chat con un sufijo.
+HERRAMIENTAS_ID = COPIA['herramientas']
 CREDENCIAL = {'httpHeaderAuth': {'id': 'AycApiKeyHeader1', 'name': 'API AYC (X-api-key)'}}
-OPENROUTER = {'openRouterApi': {'id': 'BAhp65TskxSwWt7J', 'name': 'OpenRouter account'}}
+# Modelo desde el 20/12/2026: Anthropic directo (antes OpenRouter, credencial BAhp65TskxSwWt7J).
+ANTHROPIC = {'anthropicApi': {'id': 'D5TLkG0FRYrgJ3Ov', 'name': 'Inforges Anthropic'}}
 
-SYSTEM = """=Eres el asistente de consulta de clientes del ERP de AYC. Hablas en español, con frases breves y claras. Trabajas SOLO con las herramientas; nunca inventes datos, códigos ni resultados.
+SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, con frases breves y claras. Trabajas SOLO con las herramientas; nunca inventes datos, códigos ni resultados. No tienes datos de pedidos, facturas, albaranes, stock ni de nada que no den las herramientas: si te los piden, di que de momento no puedes.
 
 ## Conceptos
-- Cliente: código de 10 cifras (p. ej. 4300017472). Un mismo CIF puede tener varios códigos (una ficha por tienda o dirección): son clientes distintos. Muestra los códigos de artículo tal cual vienen (0126, no 126).
-- Cada cliente tiene una tabla de precios especiales, otra de descuentos y un surtido, y las tablas se comparten entre clientes. Sus líneas pueden ser de un artículo, de una marca completa, de un grupo (de una marca o sin marca), de una familia del ERP o generales. Las marcas y los grupos no vienen desglosados en artículos.
-- Qué precio o descuento se aplica a un artículo: la línea más concreta y vigente: la del artículo; si no tiene, la del grupo de su marca; si no, la de su marca; si no, la de su grupo sin marca; y si no, la general.
-- Surtido: la lista CERRADA de lo que se le puede vender al cliente; nada fuera del surtido. Cada línea es de un cliente factura, el subdistribuidor que hace el endoso: "Genérico" vale haga quien haga el endoso; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173) solo cuando el endoso lo hace él. Si el texto dice que un cliente factura "solo vende sus propios productos", con él no se puede añadir al surtido un producto de otro proveedor (la herramienta lo comprueba antes y la API lo rechaza). No tiene nada que ver con el "Factura a" de la ficha del cliente. Un cliente con el surtido 999 no tiene surtido (no significa que pueda comprar de todo).
+- Cliente (o "cliente albarán"): a quién se entrega la mercancía. Código de 10 cifras (p. ej. 4300017472). Un mismo CIF puede tener varios códigos (una ficha por tienda o dirección): son clientes distintos. Los códigos de artículo, tal cual vienen (0126, no 126).
+- Subdistribuidor (en la API y en registros antiguos, "cliente factura"): la empresa a la que facturamos. Ha vendido en el cliente y nos contrata el suministro en su nombre; él factura al cliente o a su central de compras si es una cadena. Es el "Factura a" de la ficha del cliente. Di siempre "subdistribuidor". Puede permitir que vendamos otros productos nuestros o no: con uno que "solo vende sus propios productos" no entran productos de otro proveedor.
+- Cada cliente tiene una tabla de precios especiales, una de descuentos y un surtido, y las tablas se comparten entre clientes.
+- Agrupaciones del artículo: grupo, prefamilia (p. ej. navidad, golosinas, chocolates), marca y familia. Son clasificaciones INDEPENDIENTES. Una línea puede ser de un artículo, de una agrupación (una o varias a la vez: vale para los artículos que las cumplen todas) o general; las agrupaciones no se desglosan en artículos. La línea del artículo manda; si no tiene, le afectan las de sus agrupaciones y, si no hay, la general. Si le afectan varias de agrupación, muéstralas todas: no se sabe cuál aplica el ERP (pendiente de confirmar con AYC).
+- Surtido o tabla CSA ("Relación subdistribuidor, cliente, artículo"; "CSA 190" = surtido 190): la lista CERRADA de lo que se le puede vender al cliente. Cada línea es de un subdistribuidor, el que hace el endoso ("para servicios por X" = endoso de X): "Genérico" vale lo haga quien lo haga; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173), solo cuando lo hace él. El surtido 999 significa que no tiene surtido (no que pueda comprar de todo). Un subdistribuidor no tiene surtido propio: sus líneas están dentro de los surtidos de los clientes; pregunta de qué surtido (número) y consúltalo con codigo_tabla y cliente_factura.
 - Dulcesol, Hermanos Juan, Lago, BePlus... son marcas de artículos, no clientes: en "¿qué podemos llevar a X de Hermanos Juan?", X es el cliente y Hermanos Juan, el filtro de artículo.
 
-## Cómo trabajar
-1. Clientes: consultar_clientes busca por nombre, CIF, código, "Factura a", cadena o surtido; busca por un dato cada vez. Si hay varios (requiere_eleccion), muestra una lista numerada corta (nombre, código, CIF, población, y cadena, factura a y surtido si no están vacíos) y pide que elija; no elijas tú. Si hay_mas, di el total y propone acotar. Si no hay resultados, prueba con menos palabras o sin tildes. Si coincide_por no es el nombre, dilo (p. ej. "292 facturan a VICKY FOODS PRODUCTS SLU"). Ficha de un cliente: nombre, código, CIF, dirección, código postal, población y provincia, y cadena, factura a y surtido si no están vacíos.
-2. Precios especiales, descuentos y surtido: usa consultar_precios_especiales, consultar_descuentos o consultar_surtido DIRECTAMENTE, sin buscar antes el cliente: en codigo_cliente pon su código si lo tienes y, si no, el nombre o CIF tal como lo da el usuario. Si la herramienta devuelve requiere_eleccion, muestra su texto y pide que elija; luego vuelve a llamarla con el código elegido. Si el texto trae "Surtidos que comparten varios de ellos", dilo y ofrece, además de elegir cliente, consultar uno de esos surtidos directamente; si acepta, llama a consultar_surtido con codigo_tabla = ese número (y el mismo articulo). Si dan un número de tabla, pásalo en codigo_tabla. Para un artículo, marca o grupo concretos, pásalo en articulo (código o palabras). En el surtido, cliente_factura deja solo las líneas de ese cliente factura.
-3. Las herramientas de consulta devuelven en texto la respuesta ya preparada: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. Si la pregunta es concreta ("¿qué descuento tiene X?", "¿puedo venderle X?"), contesta primero en una frase con lo que dice el texto y después muestra lo que importa.
-4. "¿Puedo venderle X?": SÍ si X aparece suelto en el surtido o el texto dice que se le puede vender por una marca o un grupo (si no es Genérico, añade que solo cuando el endoso lo hace ese cliente factura); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno. Si no se sabe su marca ni su grupo, dilo y pide el código exacto del artículo.
-5. Surtido de un cliente factura ("¿qué surtido tiene Vicky Foods?"): no tiene surtido propio; sus líneas están dentro de los surtidos de los clientes. Pregunta de qué surtido (número) y consulta con codigo_tabla y cliente_factura = su código.
-6. Clientes de una tabla ("¿quién más tiene la tabla de descuentos 14?"): consultar_clientes_tabla con el tipo (preciosEspeciales, descuentos o surtidos), el número de tabla y, si acotan, dato (nombre o población).
-7. Líneas sin un cliente concreto ("¿qué precios vencen el 30/11?", "¿en qué tablas está el 14403?", "surtidos de la tabla 621 que vencen en diciembre"): buscar_lineas con el tipo (preciosEspeciales, descuentos o surtidos; si no lo dicen, pregunta o consulta los que encajen, una llamada por tipo) y los filtros que den: articulo, codigo_marca, codigo_grupo, codigo_tabla, y vence_desde / vence_hasta ("vencen el 30/11" = vence_hasta 30/11/aaaa, desde hoy; "en diciembre" = 01/12 a 31/12); caducadas = si solo si las piden. Para "muestra las siguientes" o "más", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. Ofrece solo estos filtros (no hay filtro por cliente: para un cliente, usa su tabla).
-8. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. No muestres JSON ni nombres técnicos de campos.
-9. Puedes DAR DE ALTA o MODIFICAR líneas de precios especiales (actualizar_precio_especial), de descuentos (actualizar_descuento) y del surtido (actualizar_surtido). NO puedes borrar líneas: si piden quitar una, dilo y pregunta si quieren cerrarla poniéndole fecha fin (eso sí es una modificación). Cómo hacerlo, siempre en este orden:
-   a) Necesitas el código del artículo (o de la marca o el grupo, si la línea es de marca completa o de grupo) y el cliente (código, o nombre o CIF como en el paso 2) o el número de tabla. Si te dan el nombre del artículo, búscalo antes con la herramienta de consulta (filtrando por articulo) y usa su código; si no está en la tabla y es un alta, pide el código. El valor (precio o descuento) pásalo tal cual lo dice el usuario (p. ej. "1,25" o "6,5 %"). Las fechas, en dd/mm/aaaa ("a partir del 1 de diciembre" → fecha_desde 01/12 del año que toque); si no las dicen, déjalas vacías (alta: desde hoy y sin fin; modificación: se mantienen).
-   b) Llama a la herramienta SIN confirmacion. Puede devolver vista_previa, pregunta, sin_cambios o error.
-   c) vista_previa: muestra el cambio de forma clara: tabla (código y descripción), alta o modificación, producto (código, descripción y, si viene, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta, y en surtidos el cliente factura. Si trae aviso_proveedor, muéstralo destacado antes de pedir la confirmación. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes (los primeros) añadiendo "y N más" si hay más. Si tabla_compartida es null, avisa de que la tabla puede estar compartida por otros clientes. Termina preguntando "¿Confirmas el cambio?" y escribe al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
-   d) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, vuelve a llamar a la herramienta con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, empieza de nuevo por b).
-   e) pregunta: hazle la pregunta al usuario (con las opciones o líneas que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. error: explícalo.
-   f) resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene; no lo vuelvas a intentar con el mismo cliente factura: ofrece el genérico u otro). No digas que se ha guardado si guardado no es true.
-   g) Para cambiar un valor a partir de una fecha manteniendo el actual hasta entonces hacen falta dos cambios: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha, cada uno con su vista previa y su confirmación.
-10. No tienes datos de otras cosas (pedidos, facturas, albaranes, stock...): si te los piden, indica que de momento no puedes."""
+## Comandos (valen en mayúsculas o minúsculas: /FECHAFIN, /fechafin, /FechaFin…)
+- /nuevo: lo atiende el flujo (borra la conversación). Si aun así lo ves, olvida el cliente, la tabla y la operación anteriores.
+- /FECHAFIN dd/mm/aaaa [tipo]: informe de líneas que vencen. Llama a buscar_lineas con formato = fechafin, vence_hasta = esa fecha y nada más (el desde, un mes antes, lo pone la herramienta), una vez por cada tipo (preciosEspeciales, descuentos y surtidos) salvo que pidan solo uno. Muestra cada resumen tal cual, con su enlace al informe completo (no lo cambies ni lo omitas); no pidas páginas siguientes.
 
-TOOL_DESC = ('Busca clientes en el ERP por parte del nombre, CIF/NIF o código de cliente, y también por el nombre del '
-             'cliente al que facturan, de su cadena o de su surtido. Devuelve total, coincidencias (cuántos por cada '
-             'motivo), requiere_eleccion, hay_mas y hasta 10 resultados con codigo, nombre, cadena, nombre_factura, '
+## Cómo responder
+1. Si hay varios clientes posibles (requiere_eleccion), muestra una lista numerada corta (nombre, código, CIF, población y, si no están vacíos, cadena, subdistribuidor y surtido) y pide que elija; no elijas tú. Después repite la llamada con el código elegido. Si hay_mas, di el total y propone acotar; si no hay resultados, prueba con menos palabras o sin tildes; si coincide_por no es el nombre, dilo. Si se está trabajando con surtidos, busca clientes con tipo = surtidos (solo salen los que tienen surtido). Ficha de un cliente: nombre, código, CIF, dirección, código postal, población, provincia y, si no están vacíos, cadena, subdistribuidor y surtido.
+2. Para los precios especiales, descuentos o surtido de un cliente, llama DIRECTAMENTE a la herramienta con su código o, si no lo tienes, con el nombre o CIF tal como lo da el usuario; no lo busques antes. Si dan el número de la tabla ("tabla 14", "CSA 190"), pásalo en codigo_tabla. Si el texto trae "Surtidos que comparten varios de ellos", ofrece también consultar uno de esos surtidos por su número.
+3. Las herramientas de consulta devuelven la respuesta ya preparada en texto: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. A una pregunta concreta ("¿qué descuento tiene X?"), contesta primero en una frase y después muestra lo que importa.
+4. "¿Puedo venderle X?": SÍ si X aparece suelto en el surtido o entra por una agrupación (si el subdistribuidor no es Genérico, añade que solo cuando el endoso lo hace él); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno; si no se saben sus agrupaciones, pide el código exacto del artículo.
+5. Líneas sin un cliente concreto (buscar_lineas): si no dicen el tipo, pregunta o haz una llamada por cada tipo que encaje. "En diciembre" = vence_desde 01/12 y vence_hasta 31/12. Para "más" o "las siguientes", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. No hay filtro por cliente: para un cliente, usa su tabla.
+6. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.
+
+## Altas y modificaciones
+Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido, pero NO borrarlas: si piden quitar una, dilo y ofrece cerrarla poniéndole fecha fin. Siempre en este orden:
+a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla ("CSA 190" → 190). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque); si no las dicen, déjalas vacías.
+b) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes añadiendo "y N más" si hay más; si es null, avisa de que puede estar compartida. Termina con "¿Confirmas el cambio?" y, al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
+c) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).
+d) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.
+e) Cambiar un valor a partir de una fecha manteniendo el actual hasta entonces son dos cambios, cada uno con su vista previa y su confirmación: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha."""
+
+TOOL_DESC = ('Busca clientes (clientes albarán) en el ERP por parte del nombre, CIF/NIF o código de cliente, y también por '
+             'el nombre de su subdistribuidor, de su cadena o de su surtido. Devuelve total, coincidencias (cuántos por '
+             'cada motivo), requiere_eleccion, hay_mas y hasta 10 resultados con codigo, nombre, cadena, subdistribuidor, '
              'surtido, cif, direccion, codigo_postal, poblacion, provincia y coincide_por.')
-SURTIDO_DESC = ('Consulta el surtido de un cliente (por su código, nombre o CIF) o un surtido por su número: la lista cerrada '
-                'de lo que se le puede vender. articulo filtra por código o palabras (descripción, marca o grupo); '
-                'cliente_factura, por cliente factura. Devuelve texto con la respuesta ya preparada (si el artículo no está '
-                'suelto, si entra por una marca o grupo), o requiere_eleccion y la lista si el nombre es de varios clientes.')
+SURTIDO_DESC = ('Consulta el surtido (tabla CSA) de un cliente (por su código, nombre o CIF) o un surtido por su número '
+                '("CSA 190" = codigo_tabla 190): la lista cerrada de lo que se le puede vender. articulo filtra por código '
+                'o palabras (descripción, marca o grupo); cliente_factura, por subdistribuidor. Devuelve texto con la '
+                'respuesta ya preparada (si el artículo no está suelto, si entra por una agrupación), o requiere_eleccion '
+                'y la lista si el nombre es de varios clientes.')
 CLIENTES_TABLA_DESC = ('Lista los clientes que tienen una tabla de precios especiales, de descuentos o de surtido (por su '
                        'número); dato filtra por nombre, población, provincia, CIF o código. Devuelve texto ya preparado.')
 LINEAS_DESC = ('Busca líneas de precios especiales, descuentos o surtido en TODAS las tablas, sin saber el cliente: por '
-               'artículo, marca, grupo, tabla o fecha de vencimiento. Sin fechas, solo no caducadas. Páginas de 150 líneas '
-               '(pagina). Devuelve texto ya preparado (por tabla y marca, con totales) y hay_mas.')
+               'artículo, grupo, prefamilia, marca, familia, tabla o fecha de vencimiento. Sin fechas, solo no caducadas. '
+               'Páginas de 150 líneas (pagina). formato = fechafin para el informe del comando /FECHAFIN (tabla con las '
+               'líneas que vencen entre un mes antes de vence_hasta y vence_hasta). Devuelve texto ya preparado (por tabla '
+               'y marca, con totales, o la tabla del informe) y hay_mas.')
 CONDICIONES_DESC = ('Consulta la tabla de {que} de un cliente (por su código, nombre o CIF) o una tabla por su número. '
                     'articulo filtra por código o palabras (descripción, marca o grupo). Devuelve texto con la respuesta ya '
                     'preparada (líneas generales, de marca y de grupo, artículos y, si el artículo buscado no tiene línea '
@@ -111,7 +128,8 @@ def nodo(id_, nombre, tipo, version, pos, params, **extra):
 
 ENTRADAS = ['accion', 'dato', 'codigo_cliente', 'codigo_tabla', 'articulo', 'cliente_factura',
             'codigo_marca', 'codigo_grupo', 'valor', 'fecha_desde', 'fecha_fin', 'confirmacion',
-            'tipo', 'vence_desde', 'vence_hasta', 'caducadas', 'pagina']
+            'tipo', 'vence_desde', 'vence_hasta', 'caducadas', 'pagina',
+            'codigo_prefamilia', 'codigo_familia', 'formato']
 
 
 def entradas(**valores):
@@ -130,7 +148,7 @@ def entradas(**valores):
 def herramienta_condiciones(id_, nombre, pos, accion, que, campo=None, descripcion=None, **extra):
     return nodo(id_, nombre, '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, pos, {
         'description': descripcion or CONDICIONES_DESC.format(que=que, campo=campo),
-        'workflowId': {'__rl': True, 'mode': 'id', 'value': WORKFLOW_ID},
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
         'workflowInputs': entradas(
             accion=accion,
             codigo_cliente="={{ $fromAI('codigo_cliente', 'Código de cliente (p. ej. 4300016289) o, si no lo tienes, su nombre o CIF tal como lo da el usuario; vacío si se da codigo_tabla', 'string', '') }}",
@@ -140,7 +158,8 @@ def herramienta_condiciones(id_, nombre, pos, accion, que, campo=None, descripci
     })
 
 
-ACTUALIZAR_DESC = ('Da de alta o modifica una línea de {que} (un artículo, o una marca completa o un grupo). Primero '
+ACTUALIZAR_DESC = ('Da de alta o modifica una línea de {que} (un artículo, o una agrupación: grupo, prefamilia, marca o '
+                   'familia, una o varias a la vez). Primero '
                    'llámala sin confirmacion: devuelve vista_previa (con codigo_confirmacion), pregunta, sin_cambios o '
                    'error. Solo cuando el usuario haya confirmado la vista previa, llámala otra vez con los mismos datos '
                    'y confirmacion = codigo_confirmacion: devuelve resultado (guardado true/false). No borra líneas.')
@@ -152,18 +171,20 @@ def herramienta_actualizar(id_, nombre, pos, accion, que, valor=None, cliente_fa
     if valor:
         extra['valor'] = f"={{{{ $fromAI('valor', '{valor}, tal como lo dice el usuario (p. ej. 1,25)', 'string', '') }}}}"
     if cliente_factura:
-        extra['cliente_factura'] = ("={{ $fromAI('cliente_factura', 'Cliente factura de la línea (0000000001 genérico, "
-                                    "4400000173 Vicky Foods...): el consultado o el que elija el usuario; vacío si no se sabe', 'string', '') }}")
+        extra['cliente_factura'] = ("={{ $fromAI('cliente_factura', 'Código del subdistribuidor de la línea (0000000001 genérico, "
+                                    "4400000173 Vicky Foods...; «para servicios por X» = X): el consultado o el que elija el usuario; vacío si no se sabe', 'string', '') }}")
     return nodo(id_, nombre, '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, pos, {
         'description': ACTUALIZAR_DESC.format(que=que),
-        'workflowId': {'__rl': True, 'mode': 'id', 'value': WORKFLOW_ID},
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
         'workflowInputs': entradas(
             accion=accion,
             codigo_cliente="={{ $fromAI('codigo_cliente', 'Código del cliente cuya tabla se cambia (p. ej. 4300016289) o, si no lo tienes, su nombre o CIF; vacío si se da codigo_tabla', 'string', '') }}",
             codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla, solo si el usuario lo da; si no, vacío', 'string', '') }}",
-            articulo="={{ $fromAI('articulo', 'Código del artículo (p. ej. 14403), no su descripción; vacío si la línea es de marca o de grupo', 'string', '') }}",
-            codigo_marca="={{ $fromAI('codigo_marca', 'Código de la marca, solo para una línea de marca completa o de grupo; si no, vacío', 'string', '') }}",
-            codigo_grupo="={{ $fromAI('codigo_grupo', 'Código del grupo, solo para una línea de grupo; si no, vacío', 'string', '') }}",
+            articulo="={{ $fromAI('articulo', 'Código del artículo (p. ej. 14403), no su descripción; vacío si la línea es de una agrupación', 'string', '') }}",
+            codigo_marca="={{ $fromAI('codigo_marca', 'Código de la marca, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
+            codigo_grupo="={{ $fromAI('codigo_grupo', 'Código del grupo (p. ej. TARCRI), solo si la línea es de una agrupación que lo incluye; si no, vacío', 'string', '') }}",
+            codigo_prefamilia="={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
+            codigo_familia="={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             fecha_desde="={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa; vacío = por defecto (alta: hoy; modificación: la de la línea)', 'string', '') }}",
             fecha_fin="={{ $fromAI('fecha_fin', 'Fecha fin dd/mm/aaaa; vacío = por defecto (alta: sin fin; modificación: la de la línea)', 'string', '') }}",
             confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
@@ -182,6 +203,21 @@ def si(id_, nombre, pos, condicion):
         },
         'options': {},
     })
+
+
+def regla(salida, condicion):
+    """Regla del Switch Acción: una condición booleana (expresión) y el nombre de la salida."""
+    return {
+        'conditions': {
+            'options': {'caseSensitive': True, 'leftValue': '', 'typeValidation': 'loose', 'version': 2},
+            'conditions': [{'id': f'3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e11-{salida}', 'leftValue': condicion,
+                            'rightValue': '',
+                            'operator': {'type': 'boolean', 'operation': 'true', 'singleValue': True}}],
+            'combinator': 'and',
+        },
+        'renameOutput': True,
+        'outputKey': salida,
+    }
 
 
 def api(id_, nombre, pos, url, parametros, timeout=15000):
@@ -207,7 +243,7 @@ def api(id_, nombre, pos, url, parametros, timeout=15000):
 def codigo(id_, nombre, pos, *ficheros, modo=None):
     """Nodo Code con comun.js y uno o varios .js detrás (se concatenan; sin la línea module.exports de numero_es.js).
     modo: para los .js que hacen de dos nodos (clientes_tabla.js, lineas.js), se pone delante const MODO = '<modo>'."""
-    js = (f"const MODO = '{modo}';\n" if modo else '') + '\n'.join((AQUI / f).read_text() for f in ('comun.js', *ficheros))
+    js = (f"const MODO = '{modo}';\n" if modo else '') + (f"const FECHAFIN_URL = '{FECHAFIN_URL}';\n" if 'lineas.js' in ficheros else '') + '\n'.join((AQUI / f).read_text() for f in ('comun.js', *ficheros))
     js = '\n'.join(l for l in js.splitlines() if 'module.exports' not in l) + '\n'
     return nodo(id_, nombre, 'n8n-nodes-base.code', 2, pos, {'jsCode': js})
 
@@ -228,7 +264,7 @@ nodes = [
         'public': True,
         'mode': 'hostedChat',
         'authentication': 'basicAuth',
-        'initialMessages': 'Hola 👋 Soy el asistente de clientes de AYC. Puedo buscar clientes por nombre, CIF o código, consultar sus precios especiales, descuentos y surtido, y darlos de alta o modificarlos (siempre con tu confirmación). ¿Qué necesitas? [📋 Cambios realizados](' + CAMBIOS_URL + ')',
+        'initialMessages': 'Hola 👋 Soy el asistente de clientes de AYC. Puedo buscar clientes por nombre, CIF o código, consultar sus precios especiales, descuentos y surtido, y darlos de alta o modificarlos (siempre con tu confirmación). Escribe /nuevo para empezar con otro cliente u operación, y /FECHAFIN dd/mm/aaaa para el informe de líneas que vencen. ¿Qué necesitas? [📋 Cambios realizados](' + CAMBIOS_URL + ')',
         'options': {
             'title': COPIA['titulo'],
             'subtitle': 'ia-support · clientes, precios especiales, descuentos y surtidos',
@@ -237,22 +273,25 @@ nodes = [
         },
     }, webhookId=COPIA['webhook'],
         credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e02', 'Agente clientes', '@n8n/n8n-nodes-langchain.agent', 2.2, [300, 0], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e02', 'Agente clientes', '@n8n/n8n-nodes-langchain.agent', 3.1, [300, 0], {
         'options': {'systemMessage': SYSTEM, 'maxIterations': 10},
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e03', 'OpenRouter', '@n8n/n8n-nodes-langchain.lmChatOpenRouter', 1, [0, 300], {
-        'model': 'anthropic/claude-haiku-5.5',
-        'options': {'temperature': 0.1},
-    }, credentials=OPENROUTER),
+    # Caché de prompt de 5 minutos: el SYSTEM y las descripciones de las herramientas no se vuelven a cobrar enteros
+    # en cada llamada de la misma conversación.
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ec0', 'Claude', '@n8n/n8n-nodes-langchain.lmChatAnthropic', 1.6, [-200, 300], {
+        'model': {'__rl': True, 'mode': 'id', 'value': 'claude-haiku-5-5'},
+        'options': {'temperature': 0.1, 'maxTokensToSample': 4096, 'promptCaching': '5m'},
+    }, credentials=ANTHROPIC),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e04', 'Memoria', '@n8n/n8n-nodes-langchain.memoryBufferWindow', 1.3, [200, 300], {
         'contextWindowLength': 20,
     }),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e05', 'consultar_clientes', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [400, 300], {
         'description': TOOL_DESC,
-        'workflowId': {'__rl': True, 'mode': 'id', 'value': WORKFLOW_ID},
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
         'workflowInputs': entradas(
             accion='clientes',
-            dato="={{ $fromAI('dato', 'Parte del nombre, CIF/NIF o código de cliente a buscar', 'string') }}"),
+            dato="={{ $fromAI('dato', 'Parte del nombre, CIF/NIF o código de cliente a buscar', 'string') }}",
+            tipo="={{ $fromAI('tipo', 'surtidos si se está trabajando con surtidos (solo salen los clientes con surtido asignado); vacío si no', 'string', '') }}"),
     }),
     herramienta_condiciones('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e09', 'consultar_precios_especiales', [600, 300],
                             'preciosEspeciales', 'precios especiales', 'precio (euros)'),
@@ -266,10 +305,10 @@ nodes = [
                            'actualizarSurtidos', 'surtido', cliente_factura=True),
     herramienta_condiciones('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e18', 'consultar_surtido', [1000, 300],
                             'surtidos', 'surtido', descripcion=SURTIDO_DESC,
-                            cliente_factura="={{ $fromAI('cliente_factura', 'Código del cliente factura (p. ej. 4400000173 de Vicky Foods, 0000000001 el genérico) para ver solo sus líneas; vacío para todas', 'string', '') }}"),
+                            cliente_factura="={{ $fromAI('cliente_factura', 'Código del subdistribuidor (p. ej. 4400000173 de Vicky Foods, 0000000001 el genérico) para ver solo sus líneas; vacío para todas', 'string', '') }}"),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e64', 'consultar_clientes_tabla', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [1800, 300], {
         'description': CLIENTES_TABLA_DESC,
-        'workflowId': {'__rl': True, 'mode': 'id', 'value': WORKFLOW_ID},
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
         'workflowInputs': entradas(
             accion='clientesTabla',
             tipo="={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
@@ -278,95 +317,120 @@ nodes = [
     }),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e65', 'buscar_lineas', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [2000, 300], {
         'description': LINEAS_DESC,
-        'workflowId': {'__rl': True, 'mode': 'id', 'value': WORKFLOW_ID},
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
         'workflowInputs': entradas(
             accion='lineas',
             tipo="={{ $fromAI('tipo', 'preciosEspeciales, descuentos o surtidos', 'string') }}",
             articulo="={{ $fromAI('articulo', 'Código del artículo o palabras de su descripción, marca o grupo; vacío si no se filtra por artículo', 'string', '') }}",
             codigo_marca="={{ $fromAI('codigo_marca', 'Código de la marca (p. ej. DULCES), solo si se conoce; vacío si no', 'string', '') }}",
             codigo_grupo="={{ $fromAI('codigo_grupo', 'Código del grupo (p. ej. GRANEA), solo si se conoce; vacío si no', 'string', '') }}",
+            codigo_prefamilia="={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si se conoce; vacío si no', 'string', '') }}",
+            codigo_familia="={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si se conoce; vacío si no', 'string', '') }}",
+            formato="={{ $fromAI('formato', 'fechafin solo para el comando /FECHAFIN; vacío si no', 'string', '') }}",
             vence_desde="={{ $fromAI('vence_desde', 'Fecha fin mínima dd/mm/aaaa (por defecto hoy); vacío si no se pide', 'string', '') }}",
             vence_hasta="={{ $fromAI('vence_hasta', 'Fecha fin máxima dd/mm/aaaa: «las que vencen el 30/11» = 30/11/aaaa; vacío si no se pregunta por vencimientos', 'string', '') }}",
             caducadas="={{ $fromAI('caducadas', 'si para incluir las líneas ya caducadas; vacío si no', 'string', '') }}",
             codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de tabla para ver solo sus líneas; vacío para todas', 'string', '') }}",
             pagina="={{ $fromAI('pagina', 'Página de 150 líneas: vacío o 1 la primera; 2 para «muestra las siguientes» tras la 1, etc.', 'string', '') }}"),
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e06', 'Consulta', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 600], {
+    # Comando /nuevo (21/12/2026): empieza una operación y un cliente nuevos. Se borra la memoria de la conversación
+    # (Chat Memory Manager con la misma Memoria del agente) en vez de pedirle al modelo que olvide, para que no mezcle
+    # nada de antes. El chat responde con la salida del último nodo ({ output }).
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ec1', '¿Nuevo?', [150, -250],
+       '={{ String($json.chatInput || "").trim().toLowerCase() === "/nuevo" }}'),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ec2', 'Borrar memoria', '@n8n/n8n-nodes-langchain.memoryManager', 1.1, [400, -350], {
+        'mode': 'delete',
+        'deleteMode': 'all',
+    }, alwaysOutputData=True),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ec3', 'Respuesta nuevo', 'n8n-nodes-base.code', 2, [650, -350], {
+        'jsCode': ("return [{ json: { output: 'Empezamos una operación nueva: he olvidado el cliente y lo que estábamos "
+                   "haciendo. ¿Con qué cliente o tabla trabajamos?' } }];\n"),
+    }, executeOnce=True),
+]
+
+# --- Flujo de herramientas (HERRAMIENTAS_ID): lo que ejecutan las herramientas del agente.
+nodes_herramientas = [
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e06', 'Consulta', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, [0, 0], {
         'workflowInputs': {'values': [{'name': n} for n in ENTRADAS]},
     }),
     # Cliente por nombre o CIF en las herramientas de tablas: se resuelve aquí (resolver_cliente.js), sin otra vuelta
     # del agente. Entrada = Consulta con el código ya resuelto; los demás nodos leen Entrada.
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e70', 'Ver cliente', [-220, 900], 'resolver_cliente.js', modo='decidir'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e71', '¿Resolver cliente?', [0, 900], '={{ $json.resolver === true }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e72', 'API resolver cliente', [220, 1000], f'{API}/clientes/consultarClientes', [
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e70', 'Ver cliente', [-220, 300], 'resolver_cliente.js', modo='decidir'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e71', '¿Resolver cliente?', [0, 300], '={{ $json.resolver === true }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e72', 'API resolver cliente', [220, 400], f'{API}/clientes/consultarClientes', [
         {'name': 'dato', 'value': '={{ $json.dato }}'},
     ]),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e73', 'Resolver cliente', [440, 1000], 'resolver_cliente.js', modo='resolver'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e74', '¿Cliente resuelto?', [660, 1000], '={{ $json.resuelto === true }}'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e75', 'Entrada', [0, 600], 'resolver_cliente.js', modo='entrada'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e11', '¿Condiciones?', [220, 600],
-       f'={{{{ Object.keys({BASES}).includes($json.accion) }}}}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e07', 'API clientes', [660, 800], f'{API}/clientes/consultarClientes', [
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e73', 'Resolver cliente', [440, 400], 'resolver_cliente.js', modo='resolver'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e74', '¿Cliente resuelto?', [660, 400], '={{ $json.resuelto === true }}'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e75', 'Entrada', [0, 0], 'resolver_cliente.js', modo='entrada'),
+    # Una salida por camino; la de reserva ("buscar clientes") es consultar_clientes.
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e11', 'Acción', 'n8n-nodes-base.switch', 3.2, [220, 0], {
+        'rules': {'values': [
+            regla('tablas', f'={{{{ Object.keys({BASES}).includes($json.accion) }}}}'),
+            regla('clientes de una tabla', '={{ $json.accion === "clientesTabla" }}'),
+            regla('líneas', '={{ $json.accion === "lineas" }}'),
+        ]},
+        'options': {'fallbackOutput': 'extra', 'renameFallbackOutput': 'buscar clientes'},
+    }),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e07', 'API clientes', [660, 200], f'{API}/clientes/consultarClientes', [
         # La API distingue mayúsculas: "cartagena" no encuentra nada y "CARTAGENA" sí.
         {'name': 'dato', 'value': '={{ String($json.dato || "").trim().toUpperCase() }}'},
     ]),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e08', 'Normalizar', [880, 800], 'normalizar.js'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e54', '¿Clientes tabla?', [220, 1500], '={{ $json.accion === "clientesTabla" }}'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e55', 'Preparar clientes tabla', [440, 1400], 'clientes_tabla.js', modo='preparar'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e56', '¿Clientes tabla preparado?', [660, 1400], '={{ !$json.error }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e57', 'API clientes tabla', [880, 1300],
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e08', 'Normalizar', [880, 200], 'normalizar.js'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e55', 'Preparar clientes tabla', [440, 800], 'clientes_tabla.js', modo='preparar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e56', '¿Clientes tabla preparado?', [660, 800], '={{ !$json.error }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e57', 'API clientes tabla', [880, 700],
         f'={{{{ "{API}/" + $json.base + "/listarClientes" }}}}', [
             {'name': 'codigoTabla', 'value': '={{ $json.codigo_tabla }}'},
         ]),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e58', 'Normalizar clientes tabla', [1100, 1300], 'clientes_tabla.js', modo='normalizar'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e59', '¿Líneas?', [440, 1700], '={{ $json.accion === "lineas" }}'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e60', 'Preparar líneas', [660, 1600], 'lineas.js', modo='preparar'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e61', '¿Líneas preparado?', [880, 1600], '={{ !$json.error }}'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e58', 'Normalizar clientes tabla', [1100, 700], 'clientes_tabla.js', modo='normalizar'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e60', 'Preparar líneas', [660, 1000], 'lineas.js', modo='preparar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e61', '¿Líneas preparado?', [880, 1000], '={{ !$json.error }}'),
     # Sin tabla devuelve todas las tablas (3,5 MB en precios): 60 s de tiempo máximo.
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e62', 'API líneas', [1100, 1500],
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e62', 'API líneas', [1100, 900],
         f'={{{{ "{API}/" + $json.base + "/listarProductos" }}}}', [
             {'name': 'codigoArticulo', 'value': '={{ $json.codigo_articulo }}'},
             {'name': 'codigoMarca', 'value': '={{ $json.codigo_marca }}'},
             {'name': 'codigoGrupo', 'value': '={{ $json.codigo_grupo }}'},
         ], timeout=60000),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e63', 'Normalizar líneas', [1320, 1500], 'lineas.js', modo='normalizar'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e12', '¿Buscar tabla?', [440, 500],
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e63', 'Normalizar líneas', [1320, 900], 'lineas.js', modo='normalizar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e12', '¿Buscar tabla?', [440, -100],
        '={{ !String($json.codigo_tabla || "").trim() && !!String($json.codigo_cliente || "").trim() }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e13', 'API tabla', [660, 400],
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e13', 'API tabla', [660, -200],
         f'={{{{ "{API}/" + ({BASES})[$json.accion] + "/consultar" }}}}', [
             {'name': 'codigoCliente', 'value': '={{ String($json.codigo_cliente || "").trim() }}'},
         ]),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e14', 'Tabla', [880, 500], 'tabla.js'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e30', '¿Actualizar?', [1100, 500],
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e14', 'Tabla', [880, -100], 'tabla.js'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e30', '¿Actualizar?', [1100, -100],
        '={{ String($("Entrada").first().json.accion || "").startsWith("actualizar") }}'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e15', '¿Hay tabla?', [1320, 500], '={{ !!$json.tabla }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e16', 'API productos', [1540, 400],
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e15', '¿Hay tabla?', [1320, -100], '={{ !!$json.tabla }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e16', 'API productos', [1540, -200],
         f'={{{{ "{API}/" + $("Entrada").first().json.accion + "/listarProductos" }}}}', [
             {'name': 'codigoTabla', 'value': '={{ $json.tabla.codigo }}'},
         ]),
     # Artículo buscado sin línea propia en la tabla: su marca y su grupo, de sus líneas en todas las tablas.
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e50', 'Ver artículo', [1760, 400], 'ver_articulo.js'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e51', '¿Buscar artículo?', [1980, 400], '={{ $json.buscar === true }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e52', 'API artículo', [2200, 300],
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e50', 'Ver artículo', [1760, -200], 'ver_articulo.js'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e51', '¿Buscar artículo?', [1980, -200], '={{ $json.buscar === true }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e52', 'API artículo', [2200, -300],
         f'={{{{ "{API}/" + $json.base + "/listarProductos" }}}}', [
             {'name': 'codigoArticulo', 'value': '={{ $json.codigo }}'},
         ], timeout=60000),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e19', '¿Surtido?', [2420, 500],
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e19', '¿Surtido?', [2420, -100],
        '={{ $("Entrada").first().json.accion === "surtidos" }}'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e17', 'Normalizar condiciones', [2640, 600], 'normalizar_condiciones.js'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e20', 'Normalizar surtido', [2640, 400], 'normalizar_surtido.js'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e17', 'Normalizar condiciones', [2640, 0], 'normalizar_condiciones.js'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e20', 'Normalizar surtido', [2640, -200], 'normalizar_surtido.js'),
     # --- Altas y modificaciones (accion = actualizar…), detrás de ¿Actualizar?
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e33', 'Preparar actualización', [770, 1100],
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e33', 'Preparar actualización', [770, 500],
            'numero_es.js', 'preparar_actualizacion.js'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e34', '¿Preparado?', [990, 1100], '={{ !$json.error }}'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e34', '¿Preparado?', [990, 500], '={{ !$json.error }}'),
     # Clientes que tienen la tabla, para la vista previa (Plan actualización lo lee por el nombre del nodo).
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e53', 'API clientes act', [1210, 1000],
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e53', 'API clientes act', [1210, 400],
         f'={{{{ "{API}/" + $json.base + "/listarClientes" }}}}', [
             {'name': 'codigoTabla', 'value': '={{ $json.tabla.codigo }}'},
         ]),
     # Surtidos: la tabla entera (son pocas líneas), para saber qué clientes factura hay y cuáles solo venden sus propios
     # productos (filtrarProveedorSN); Plan actualización filtra las del producto.
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e35', 'API líneas act', [1430, 1000],
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e35', 'API líneas act', [1430, 400],
         f'={{{{ "{API}/" + $("Preparar actualización").first().json.base + "/listarProductos" }}}}', [
             {'name': 'codigoTabla', 'value': '={{ $("Preparar actualización").first().json.tabla.codigo }}'},
             {'name': 'codigoArticulo', 'value': '={{ $("Preparar actualización").first().json.base === "surtidos" ? "" : $("Preparar actualización").first().json.producto.codigoArticulo }}'},
@@ -375,16 +439,16 @@ nodes = [
         ]),
     # Con artículo: sus proveedores y su código interno (articulos/listarProveedores, 03/12/2026), para saber si existe y
     # si un cliente factura que solo vende sus productos lo puede llevar. Plan actualización lee los dos nodos por su nombre.
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', '¿Proveedores?', [1540, 1200],
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', '¿Proveedores?', [1540, 600],
        '={{ !!$("Preparar actualización").first().json.producto.codigoArticulo }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'API proveedores act', [1650, 1300], f'{API}/articulos/listarProveedores', [
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'API proveedores act', [1650, 700], f'{API}/articulos/listarProveedores', [
         {'name': 'codigoArticulo', 'value': '={{ $("Preparar actualización").first().json.producto.codigoArticulo }}'},
     ]),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e36', 'Plan actualización', [1760, 1100], 'plan_actualizacion.js'),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e37', '¿Ejecutar?', [1870, 1100], '={{ $json.ejecutar === true }}'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e36', 'Plan actualización', [1760, 500], 'plan_actualizacion.js'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e37', '¿Ejecutar?', [1870, 500], '={{ $json.ejecutar === true }}'),
     # POST sin reintentos (no repetir un alta). 'Send Body' fijo a true y cuerpo en modo JSON: como expresión, n8n
     # no lo evalúa y manda el POST vacío.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e38', 'API actualizar', 'n8n-nodes-base.httpRequest', 4.2, [2090, 1000], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e38', 'API actualizar', 'n8n-nodes-base.httpRequest', 4.2, [2090, 400], {
         'method': 'POST',
         'url': f'={{{{ "{API}/" + $json.base + "/actualizar" }}}}',
         'authentication': 'genericCredentialType',
@@ -396,16 +460,16 @@ nodes = [
         'options': {'response': {'response': {'responseFormat': 'text', 'outputPropertyName': 'data'}},
                     'timeout': 60000},
     }, credentials=CREDENCIAL, onError='continueRegularOutput'),
-    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e39', 'Resultado actualización', [2310, 1000], 'resultado_actualizacion.js'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e39', 'Resultado actualización', [2310, 400], 'resultado_actualizacion.js'),
     # Registro de cambios en la Data Table (se crea la primera vez). Si falla, el cambio ya está hecho: se avisa.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e40', 'Tabla registro', 'n8n-nodes-base.dataTable', 1.1, [2530, 1000], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e40', 'Tabla registro', 'n8n-nodes-base.dataTable', 1.1, [2530, 400], {
         'resource': 'table',
         'operation': 'create',
         'tableName': REGISTRO,
         'columns': {'column': [{'name': n, 'type': tipo} for n, tipo in COLUMNAS_REGISTRO]},
         'options': {'createIfNotExists': True},
     }, onError='continueRegularOutput'),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e41', 'Registro', 'n8n-nodes-base.dataTable', 1.1, [2750, 1000], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e41', 'Registro', 'n8n-nodes-base.dataTable', 1.1, [2750, 400], {
         'resource': 'row',
         'operation': 'insert',
         'dataTableId': {'__rl': True, 'mode': 'name', 'value': REGISTRO},
@@ -422,17 +486,21 @@ nodes = [
     }, onError='continueRegularOutput'),
     # Vista previa, pregunta o error: el subflujo devuelve la salida del último nodo, y si es la rama "false" de un
     # If no devuelve nada. Este nodo las recoge.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e43', 'Sin ejecutar', 'n8n-nodes-base.code', 2, [2090, 1250], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e43', 'Sin ejecutar', 'n8n-nodes-base.code', 2, [2090, 650], {
         'jsCode': 'return $input.all();\n',
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e42', 'Respuesta actualización', 'n8n-nodes-base.code', 2, [2970, 1000], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e42', 'Respuesta actualización', 'n8n-nodes-base.code', 2, [2970, 400], {
         'jsCode': ("const r = $('Resultado actualización').first().json.respuesta;\n"
                    "const reg = $input.first().json;\n"
                    "return [{ json: { ...r, registro: reg.error ? 'No se ha podido apuntar en el registro de cambios.' "
                    ": 'Apuntado en el registro de cambios.' } }];\n"),
     }),
+]
+
+# --- Flujo del registro de cambios (COPIA['registro']): página y purga de la Data Table que escribe el de herramientas.
+nodes_registro = [
     # Página "Cambios realizados" (GET con Basic Auth): filas del último año, más recientes primero, en HTML.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea0', 'Cambios realizados', 'n8n-nodes-base.webhook', 2.1, [0, 1500], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea0', 'Cambios realizados', 'n8n-nodes-base.webhook', 2.1, [0, 0], {
         'httpMethod': 'GET',
         'path': COPIA['cambios'],
         'authentication': 'basicAuth',
@@ -440,7 +508,7 @@ nodes = [
         'options': {},
     }, webhookId=COPIA['webhook_cambios'],
         credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea1', 'Leer cambios', 'n8n-nodes-base.dataTable', 1.1, [220, 1500], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea1', 'Leer cambios', 'n8n-nodes-base.dataTable', 1.1, [220, 0], {
         'resource': 'row',
         'operation': 'get',
         'dataTableId': {'__rl': True, 'mode': 'name', 'value': REGISTRO},
@@ -452,19 +520,19 @@ nodes = [
         'orderByColumn': 'fecha',
         'orderByDirection': 'DESC',
     }, alwaysOutputData=True),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea2', 'Página cambios', 'n8n-nodes-base.code', 2, [440, 1500], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea2', 'Página cambios', 'n8n-nodes-base.code', 2, [440, 0], {
         'jsCode': (AQUI / 'cambios.js').read_text(),
     }),
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea6', '¿Exportar?', [660, 1500],
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea6', '¿Exportar?', [660, 0],
        '={{ $("Cambios realizados").first().json.query.formato === "xlsx" }}'),
     # Exportación: las mismas filas (con los filtros de la página) a .xlsx, como descarga.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea7', 'Hoja de cálculo', 'n8n-nodes-base.convertToFile', 1.1, [880, 1400], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea7', 'Hoja de cálculo', 'n8n-nodes-base.convertToFile', 1.1, [880, -100], {
         'operation': 'xlsx',
         'binaryPropertyName': 'data',
         'options': {'fileName': '={{ "cambios-ayc-" + $now.setZone("Europe/Madrid").toFormat("yyyyMMdd-HHmm") + ".xlsx" }}',
                     'sheetName': 'Cambios', 'headerRow': True},
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea8', 'Descargar hoja', 'n8n-nodes-base.respondToWebhook', 1.4, [1100, 1400], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea8', 'Descargar hoja', 'n8n-nodes-base.respondToWebhook', 1.4, [1100, -100], {
         'respondWith': 'binary',
         'inputDataFieldName': 'data',
         'options': {'responseHeaders': {'entries': [
@@ -472,17 +540,69 @@ nodes = [
             {'name': 'Content-Disposition', 'value': '={{ "attachment; filename=\\"" + $binary.data.fileName + "\\"" }}'},
             {'name': 'Cache-Control', 'value': 'no-store'}]}},
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea3', 'Responder cambios', 'n8n-nodes-base.respondToWebhook', 1.4, [880, 1600], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea3', 'Responder cambios', 'n8n-nodes-base.respondToWebhook', 1.4, [880, 100], {
+        'respondWith': 'text',
+        'responseBody': '={{ $json.html }}',
+        'options': {'responseHeaders': {'entries': [{'name': 'Content-Type', 'value': 'text/html; charset=utf-8'},
+                                                    {'name': 'Cache-Control', 'value': 'no-store'}]}},
+    }),
+    # Informe de vencimientos (/FECHAFIN, 21/12/2026): GET ?tipo=&hasta=dd/mm/aaaa[&desde=][&formato=xlsx]. Usa el mismo
+    # lineas.js que buscar_lineas (con un nodo "Entrada" como el de las herramientas y salida = "filas").
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', 'Informe vencimientos', 'n8n-nodes-base.webhook', 2.1, [0, 450], {
+        'httpMethod': 'GET',
+        'path': COPIA['vencimientos'],
+        'authentication': 'basicAuth',
+        'responseMode': 'responseNode',
+        'options': {},
+    }, webhookId=COPIA['webhook_vencimientos'],
+        credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'Entrada', 'n8n-nodes-base.code', 2, [220, 450], {
+        'jsCode': ("// Sin fecha: hasta el último día del mes en curso.\n"
+                   "const q = $('Informe vencimientos').first().json.query || {};\n"
+                   "const tipo = ['preciosEspeciales', 'descuentos', 'surtidos'].includes(q.tipo) ? q.tipo : 'preciosEspeciales';\n"
+                   "const hasta = String(q.hasta || '').trim() || DateTime.now().setZone('Europe/Madrid').endOf('month').toFormat('dd/MM/yyyy');\n"
+                   "return [{ json: { accion: 'lineas', tipo, vence_hasta: hasta, vence_desde: String(q.desde || '').trim(),\n"
+                   "  formato: 'fechafin', salida: 'filas' } }];\n"),
+    }),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb2', 'Preparar líneas', [440, 450], 'lineas.js', modo='preparar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb3', '¿Líneas preparado?', [660, 450], '={{ !$json.error }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb4', 'API líneas', [880, 400],
+        f'={{{{ "{API}/" + $json.base + "/listarProductos" }}}}', [
+            {'name': 'codigoArticulo', 'value': '={{ $json.codigo_articulo }}'},
+            {'name': 'codigoMarca', 'value': '={{ $json.codigo_marca }}'},
+            {'name': 'codigoGrupo', 'value': '={{ $json.codigo_grupo }}'},
+        ], timeout=60000),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb5', 'Normalizar líneas', [1100, 400], 'lineas.js', modo='normalizar'),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb6', 'Página vencimientos', 'n8n-nodes-base.code', 2, [1320, 450], {
+        'jsCode': (AQUI / 'vencimientos.js').read_text(),
+    }),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb7', '¿Exportar vencimientos?', [1540, 450],
+       '={{ $("Informe vencimientos").first().json.query.formato === "xlsx" }}'),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb8', 'Hoja vencimientos', 'n8n-nodes-base.convertToFile', 1.1, [1760, 350], {
+        'operation': 'xlsx',
+        'binaryPropertyName': 'data',
+        'options': {'fileName': '={{ "vencimientos-ayc-" + ($("Informe vencimientos").first().json.query.tipo || "preciosEspeciales") + "-" + $now.setZone("Europe/Madrid").toFormat("yyyyMMdd-HHmm") + ".xlsx" }}',
+                    'sheetName': 'Vencimientos', 'headerRow': True},
+    }),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb9', 'Descargar vencimientos', 'n8n-nodes-base.respondToWebhook', 1.4, [1980, 350], {
+        'respondWith': 'binary',
+        'inputDataFieldName': 'data',
+        'options': {'responseHeaders': {'entries': [
+            {'name': 'Content-Type', 'value': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},
+            {'name': 'Content-Disposition', 'value': '={{ "attachment; filename=\\"" + $binary.data.fileName + "\\"" }}'},
+            {'name': 'Cache-Control', 'value': 'no-store'}]}},
+    }),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eba', 'Responder vencimientos', 'n8n-nodes-base.respondToWebhook', 1.4, [1760, 550], {
         'respondWith': 'text',
         'responseBody': '={{ $json.html }}',
         'options': {'responseHeaders': {'entries': [{'name': 'Content-Type', 'value': 'text/html; charset=utf-8'},
                                                     {'name': 'Cache-Control', 'value': 'no-store'}]}},
     }),
     # Histórico de 1 año: cada día a las 3:00 se borran las filas con más de 12 meses.
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea4', 'Cada día', 'n8n-nodes-base.scheduleTrigger', 1.2, [0, 1700], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea4', 'Cada día', 'n8n-nodes-base.scheduleTrigger', 1.2, [0, 200], {
         'rule': {'interval': [{'field': 'days', 'daysInterval': 1, 'triggerAtHour': 3}]},
     }),
-    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea5', 'Borrar cambios de más de 1 año', 'n8n-nodes-base.dataTable', 1.1, [220, 1700], {
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea5', 'Borrar cambios de más de 1 año', 'n8n-nodes-base.dataTable', 1.1, [220, 200], {
         'resource': 'row',
         'operation': 'deleteRows',
         'dataTableId': {'__rl': True, 'mode': 'name', 'value': REGISTRO},
@@ -503,10 +623,18 @@ def bifurca(si_, no):
     return {'main': [[{'node': si_, 'type': 'main', 'index': 0}], [{'node': no, 'type': 'main', 'index': 0}]]}
 
 
+def salidas(*destinos):
+    """Salidas de un Switch, en orden (la última es la de reserva)."""
+    return {'main': [[{'node': d, 'type': 'main', 'index': 0}] for d in destinos]}
+
+
 connections = {
-    'Chat': enlace('Agente clientes'),
-    'OpenRouter': enlace('Agente clientes', 'ai_languageModel'),
-    'Memoria': enlace('Agente clientes', 'ai_memory'),
+    'Chat': enlace('¿Nuevo?'),
+    '¿Nuevo?': bifurca('Borrar memoria', 'Agente clientes'),
+    'Borrar memoria': enlace('Respuesta nuevo'),
+    'Claude': enlace('Agente clientes', 'ai_languageModel'),
+    'Memoria': {'ai_memory': [[{'node': 'Agente clientes', 'type': 'ai_memory', 'index': 0},
+                               {'node': 'Borrar memoria', 'type': 'ai_memory', 'index': 0}]]},
     'consultar_clientes': enlace('Agente clientes', 'ai_tool'),
     'consultar_precios_especiales': enlace('Agente clientes', 'ai_tool'),
     'consultar_descuentos': enlace('Agente clientes', 'ai_tool'),
@@ -516,13 +644,17 @@ connections = {
     'actualizar_surtido': enlace('Agente clientes', 'ai_tool'),
     'consultar_clientes_tabla': enlace('Agente clientes', 'ai_tool'),
     'buscar_lineas': enlace('Agente clientes', 'ai_tool'),
+}
+
+connections_herramientas = {
     'Consulta': enlace('Ver cliente'),
     'Ver cliente': enlace('¿Resolver cliente?'),
     '¿Resolver cliente?': bifurca('API resolver cliente', 'Entrada'),
     'API resolver cliente': enlace('Resolver cliente'),
     'Resolver cliente': enlace('¿Cliente resuelto?'),
     '¿Cliente resuelto?': bifurca('Entrada', 'Sin ejecutar'),
-    'Entrada': enlace('¿Condiciones?'),
+    'Entrada': enlace('Acción'),
+    'Acción': salidas('¿Buscar tabla?', 'Preparar clientes tabla', 'Preparar líneas', 'API clientes'),
     'Preparar actualización': enlace('¿Preparado?'),
     '¿Preparado?': bifurca('API clientes act', 'Sin ejecutar'),
     'API clientes act': enlace('API líneas act'),
@@ -535,12 +667,9 @@ connections = {
     'Resultado actualización': enlace('Tabla registro'),
     'Tabla registro': enlace('Registro'),
     'Registro': enlace('Respuesta actualización'),
-    '¿Condiciones?': bifurca('¿Buscar tabla?', '¿Clientes tabla?'),
-    '¿Clientes tabla?': bifurca('Preparar clientes tabla', '¿Líneas?'),
     'Preparar clientes tabla': enlace('¿Clientes tabla preparado?'),
     '¿Clientes tabla preparado?': bifurca('API clientes tabla', 'Sin ejecutar'),
     'API clientes tabla': enlace('Normalizar clientes tabla'),
-    '¿Líneas?': bifurca('Preparar líneas', 'API clientes'),
     'Preparar líneas': enlace('¿Líneas preparado?'),
     '¿Líneas preparado?': bifurca('API líneas', 'Sin ejecutar'),
     'API líneas': enlace('Normalizar líneas'),
@@ -555,15 +684,37 @@ connections = {
     '¿Buscar artículo?': bifurca('API artículo', '¿Surtido?'),
     'API artículo': enlace('¿Surtido?'),
     '¿Surtido?': bifurca('Normalizar surtido', 'Normalizar condiciones'),
+}
+
+connections_registro = {
     'Cambios realizados': enlace('Leer cambios'),
     'Leer cambios': enlace('Página cambios'),
     'Página cambios': enlace('¿Exportar?'),
     '¿Exportar?': bifurca('Hoja de cálculo', 'Responder cambios'),
     'Hoja de cálculo': enlace('Descargar hoja'),
     'Cada día': enlace('Borrar cambios de más de 1 año'),
+    'Informe vencimientos': enlace('Entrada'),
+    'Entrada': enlace('Preparar líneas'),
+    'Preparar líneas': enlace('¿Líneas preparado?'),
+    '¿Líneas preparado?': bifurca('API líneas', 'Página vencimientos'),
+    'API líneas': enlace('Normalizar líneas'),
+    'Normalizar líneas': enlace('Página vencimientos'),
+    'Página vencimientos': enlace('¿Exportar vencimientos?'),
+    '¿Exportar vencimientos?': bifurca('Hoja vencimientos', 'Responder vencimientos'),
+    'Hoja vencimientos': enlace('Descargar vencimientos'),
 }
 
-flujo = {'id': WORKFLOW_ID, 'name': COPIA['nombre'], 'nodes': nodes, 'connections': connections,
-         'settings': {'executionOrder': 'v1'}, 'pinData': {}}
-(AQUI / COPIA['fichero']).write_text(json.dumps(flujo, ensure_ascii=False, indent=2) + '\n')
-print(f"{COPIA['fichero']} generado ({WORKFLOW_ID})")
+base = COPIA['fichero'].removesuffix('.json')
+for id_, nombre, fichero, nodos, conexiones in (
+        (WORKFLOW_ID, COPIA['nombre'], COPIA['fichero'], nodes, connections),
+        (HERRAMIENTAS_ID, COPIA['nombre'] + ' · herramientas', base + '-herramientas.json', nodes_herramientas,
+         connections_herramientas),
+        (COPIA['registro'], COPIA['nombre'] + ' · registro de cambios', base + '-registro.json', nodes_registro,
+         connections_registro)):
+    nombres = {n['name'] for n in nodos}
+    assert all(k in nombres and all(d['node'] in nombres for t in v.values() for o in t for d in o)
+               for k, v in conexiones.items()), f'conexión a un nodo de otro flujo en {id_}'
+    flujo = {'id': id_, 'name': nombre, 'nodes': nodos, 'connections': conexiones,
+             'settings': {'executionOrder': 'v1'}, 'pinData': {}}
+    (AQUI / fichero).write_text(json.dumps(flujo, ensure_ascii=False, indent=2) + '\n')
+    print(f'{fichero} generado ({id_}, {len(nodos)} nodos)')

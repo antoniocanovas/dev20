@@ -1,0 +1,36 @@
+Asunto: AcisaAPI – cambios para el chat de clientes AYC
+
+Hola:
+
+Hemos probado crear y asignarCliente en pruebas y funcionan bien. Para lo siguiente del chat necesitamos estos cambios:
+
+1. LÍNEAS DE AGRUPACIÓN CON UN SUBDISTRIBUIDOR "SÓLO SUS PRODUCTOS"
+Hoy, al añadir una línea de grupo, marca, prefamilia o familia con un subdistribuidor que tiene FiltrarProveedor = S, la API la rechaza. Necesitamos que la ACEPTE. Los artículos sueltos que no son del proveedor se pueden seguir rechazando como ahora. El chat avisará antes de cuántos artículos de la agrupación son de ese proveedor y cuántos no.
+Ejemplo: "añade el grupo TARCRI al surtido CSA 190 para servicios por JESUS NAVARRO (4400000554)".
+El cliente dice que pasa también en precios especiales y descuentos. Como esas líneas no llevan subdistribuidor, ¿con qué subdistribuidor se valida "Sólo sus productos" en esos dos tipos?
+
+2. ENDPOINT NUEVO: ARTÍCULOS DE UNA AGRUPACIÓN, CON SU PROVEEDOR
+Lo necesitamos para el aviso del punto 1. Propuesta:
+GET api/articulos/listar?subEmpresa=AYC&codigoGrupo=&codigoMarca=&codigoPreFamilia=&codigoFamilia=&codigoArticulo=
+- Filtros opcionales, combinados con AND, con al menos uno obligatorio.
+- Que devuelva por artículo: codigoArticulo, descripcion, codigoMarca, codigoGrupo, codigoPreFamilia, codigoFamilia, proveedores [codigoProveedor, nombreProveedor] y si está en fin de servicio.
+Con codigoArticulo nos serviría además para saber la marca, el grupo, la prefamilia y la familia de un artículo. Hoy solo los sabemos si el artículo tiene alguna línea en alguna tabla.
+
+3. FILTROS DE listarProductos
+Los tres listarProductos (precios especiales, descuentos y surtidos) filtran por artículo, marca y grupo. ¿Se pueden añadir codigoPreFamilia y codigoFamilia? Grupo, prefamilia, marca y familia son clasificaciones independientes y el chat va a dar de alta líneas de las cuatro.
+
+4. RECUENTOS EN listarClientes
+En los tres .../listarClientes?codigoTabla=, además de numeroClientes, necesitamos:
+- numeroBloqueados
+- numeroActivos
+- numeroSubdistribuidorBloqueado, es decir, clientes cuyo subdistribuidor está bloqueado.
+Si es fácil, añadid también los mismos datos en cada cliente de la lista (bloqueado, activo, subdistribuidorBloqueado). ¿Qué campos del ERP indican que un cliente está bloqueado o activo, y que su subdistribuidor está bloqueado?
+
+5. DETALLES VISTOS AL PROBAR crear Y asignarCliente
+- Si falta subEmpresa o no es válida, la API devuelve 401. Debería ser 400.
+- Con un codigoTabla demasiado largo (987654), asignarCliente da un 500 "Se ha producido un error de conversión". Debería ser un 400 que diga cuál es el máximo.
+- ¿Hay forma de borrar o renombrar una tabla? En pruebas ha quedado la de precios especiales 1000 "PRUEBA CHAT IA", vacía y sin clientes.
+- En surtidos no existen las tablas 998 ni 999, así que asignarCliente no puede quitarle el surtido a un cliente. ¿Cómo se deja un cliente sin surtido?
+- Tras renovar la base de pruebas, ¿conserva la tabla PES la columna PRECIOESINCREMENTOSN?
+
+Gracias.
