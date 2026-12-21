@@ -2,7 +2,7 @@ import re
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_round
+from odoo.tools import float_compare, float_round
 
 from .mys_bom_componente import TIPOS_COMPONENTE
 
@@ -121,6 +121,11 @@ class ProductTemplate(models.Model):
         string='Espacio tubos (mm)', default=400,
         help="Rejillas lineales: separación máxima entre tubos. Lleva largo de lama // espaciado tubos, y como mínimo 2 "
              "(con 400: 1000 mm -> 2, 1200 mm -> 3).")
+    mys_compuerta_inicio_rueda = fields.Float(
+        string='Inicio rueda (mm)', default=30,
+        help="Compuerta regulación: alto que ocupa la rueda de inicio. Lamas normales = (alto - inicio rueda) / "
+             "espaciado H: si sale con decimales, la parte entera; si sale exacto, uno menos. Y siempre una lama "
+             "de ajuste al final (200 de alto, 30, 20: 8,5 -> 8 + ajuste; 150: 6 -> 5 + ajuste).")
     mys_es_lineal = fields.Boolean(compute='_compute_mys_orientacion')
     mys_sin_marco = fields.Boolean(compute='_compute_mys_orientacion')
     mys_es_difusion = fields.Boolean(compute='_compute_mys_orientacion')
@@ -504,8 +509,13 @@ class ProductTemplate(models.Model):
         # Perfil del largo (arriba y abajo) y perfil lateral del alto, los dos sin sobremedida.
         add(producto('perfil'), 2, largo)
         add(producto('perfil_lateral_oculto'), 2, alto)
-        # Lamas: huecos - 2 (la última se sustituye por la lama de ajuste, siempre una, también del largo).
-        add(producto('lama'), max(int(alto // espaciado) - 2, 0), largo)
+        # Lamas: (alto - inicio rueda) / espaciado; con decimales, la parte entera; exacto, uno menos, porque la
+        # última siempre es la lama de ajuste (una, también del largo).
+        huecos = (alto - self.mys_compuerta_inicio_rueda) / espaciado
+        lamas = int(huecos)
+        if float_compare(huecos, lamas, precision_digits=6) <= 0:
+            lamas -= 1
+        add(producto('lama'), max(lamas, 0), largo)
         add(producto('lama_ajuste'), 1, largo)
         # Regulación: la línea de la regulación de la variante, con su cantidad.
         if regulacion:
@@ -521,14 +531,14 @@ class ProductTemplate(models.Model):
         add(producto('rueda_lama_grande'), -(-int(largo) // PASO_RUEDA))
         # Topes de lama grande: según el alto, uno por cada 50 mm a partir de 100 (100 -> 1, 150 -> 2, 200 -> 3).
         add(producto('tope_lama_compuerta'), max(int(alto // PASO_TOPE) - 1, 0))
-        # Final de media rueda (PENDIENTE DE CONFIRMAR con Mysair): uno; izquierda si alto / 50 es impar
-        # (150 -> 3), derecha si es par (200 -> 4).
-        final = 'final_rueda_izda' if int(alto // PASO_TOPE) % 2 else 'final_rueda_dcha'
+        # Final de media rueda: uno, según la medida horizontal (el largo,
+        # la única parametrizada); izquierda si largo / 50 es impar (150 -> 3), derecha si es par (200 -> 4).
+        final = 'final_rueda_izda' if int(largo // PASO_TOPE) % 2 else 'final_rueda_dcha'
         producto_final = producto(final)
         if not producto_final:
             raise UserError(self.env._(
-                "Una compuerta de %(alto)s mm de alto necesita %(tipo)s (falta para el color %(color)s).",
-                alto=int(alto), tipo=self._mys_nombre_tipo(final), color=color.name or self.env._("(sin color)")))
+                "Una compuerta de %(largo)s mm de largo necesita %(tipo)s (falta para el color %(color)s).",
+                largo=int(largo), tipo=self._mys_nombre_tipo(final), color=color.name or self.env._("(sin color)")))
         add(producto_final, 1)
         add(producto('tope_final_lama_fina'), 1)
 

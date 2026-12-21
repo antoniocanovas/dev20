@@ -32,6 +32,7 @@
                             <field name="mys_altura_via" invisible="not mys_es_difusion"/>
                             <field name="mys_guia_h_espaciado" string="Espaciado H (mm)"
                                    invisible="(mys_orientacion not in ('h', 'doble') and not mys_es_compuerta) or mys_es_difusion"/>
+                            <field name="mys_compuerta_inicio_rueda" invisible="not mys_es_compuerta"/>
                             <field name="mys_guia_v_espaciado" string="Espaciado V (mm)"
                                    invisible="mys_orientacion not in ('v', 'doble')"/>
                             <field name="mys_es_lineal" invisible="1"/>

@@ -621,7 +621,7 @@ class TestMysBom(TransactionCase):
         })
 
     def test_compuerta(self):
-        """Compuerta regulación: perfiles sin sobremedida, lamas - 2, lama de ajuste, regulación, ruedas y topes."""
+        """Compuerta regulación: perfiles sin sobremedida, lamas tras el inicio de rueda, lama de ajuste, regulación, ruedas y topes."""
         compuerta = self._compuerta()
         self.assertTrue(compuerta.mys_es_compuerta)
         self.assertTrue(compuerta.mys_sin_sobremedida)
@@ -637,25 +637,44 @@ class TestMysBom(TransactionCase):
         lineas = dict(compuerta._mys_lineas(900, 200, regulacion=self.palanca_v))
         self.assertAlmostEqual(lineas[self.perfil], 1.8)               # 2 x 900, sin sobremedida
         self.assertAlmostEqual(lineas[p['lateral']], 0.4)              # 2 x 200
-        self.assertAlmostEqual(lineas[self.lama], 8 * 0.9)             # 200 / 20 - 2 = 8 lamas
+        self.assertEqual(compuerta.mys_compuerta_inicio_rueda, 30)
+        self.assertAlmostEqual(lineas[self.lama], 8 * 0.9)             # (200 - 30) / 20 = 8,5 -> 8
         self.assertAlmostEqual(lineas[p['lama_ajuste']], 0.9)          # 1 del largo
         self.assertEqual(lineas[p['palanca']], 1)
         self.assertNotIn(p['tornillo_reg'], lineas)
         self.assertEqual(lineas[p['rueda_inicio']], 1)
         self.assertEqual(lineas[p['rueda_lama']], 2)                   # 900 -> 2 tramos de 500
         self.assertEqual(lineas[p['tope_lama']], 3)                    # 200 / 50 - 1
-        self.assertEqual(lineas[p['final_d']], 1)                      # 200 / 50 = 4, par -> derecha
+        self.assertEqual(lineas[p['final_d']], 1)                      # largo 900 / 50 = 18, par -> derecha
         self.assertNotIn(p['final_i'], lineas)
         self.assertEqual(lineas[p['tope_fina']], 1)
         self.assertEqual(lineas[self.tornillo], 8)
         # 500 x 150 con tornillo (cantidad 2 en su línea)
         lineas = dict(compuerta._mys_lineas(500, 150, regulacion=self.tornillo_reg_v))
-        self.assertAlmostEqual(lineas[self.lama], 5 * 0.5)             # 150 // 20 - 2 = 5
+        self.assertAlmostEqual(lineas[self.lama], 5 * 0.5)             # (150 - 30) / 20 = 6 exacto -> 5
         self.assertEqual(lineas[p['tornillo_reg']], 2)
         self.assertEqual(lineas[p['rueda_lama']], 1)
         self.assertEqual(lineas[p['tope_lama']], 2)                    # 150 / 50 - 1
-        self.assertEqual(lineas[p['final_i']], 1)                      # 3, impar -> izquierda
+        self.assertEqual(lineas[p['final_d']], 1)                      # largo 500 / 50 = 10, par -> derecha
+        self.assertNotIn(p['final_i'], lineas)
+        # El final depende del largo, no del alto: 450 x 200 -> 9, impar -> izquierda
+        lineas = dict(compuerta._mys_lineas(450, 200, regulacion=self.palanca_v))
+        self.assertEqual(lineas[p['final_i']], 1)
         self.assertNotIn(p['final_d'], lineas)
+        # Inicio rueda y espaciado editables: (200 - 40) / 25 = 6,4 -> 6; (150 - 50) / 25 = 4 exacto -> 3
+        compuerta.write({'mys_compuerta_inicio_rueda': 40, 'mys_guia_h_espaciado': 25})
+        lineas = dict(compuerta._mys_lineas(900, 200, regulacion=self.palanca_v))
+        self.assertAlmostEqual(lineas[self.lama], 6 * 0.9)
+        self.assertAlmostEqual(lineas[p['lama_ajuste']], 0.9)
+        compuerta.mys_compuerta_inicio_rueda = 50
+        lineas = dict(compuerta._mys_lineas(900, 150, regulacion=self.palanca_v))
+        self.assertAlmostEqual(lineas[self.lama], 3 * 0.9)
+        # Sin sitio para lamas normales: solo la de ajuste
+        compuerta.mys_compuerta_inicio_rueda = 150
+        lineas = dict(compuerta._mys_lineas(900, 150, regulacion=self.palanca_v))
+        self.assertNotIn(self.lama, lineas)
+        self.assertAlmostEqual(lineas[p['lama_ajuste']], 0.9)
+        compuerta.write({'mys_compuerta_inicio_rueda': 30, 'mys_guia_h_espaciado': 20})
         # LdM de todas las variantes; la lama de ajuste no sale como «sin fórmula»
         accion = compuerta.action_mys_update_bom()
         self.assertNotIn('sin fórmula', accion['params']['message'])

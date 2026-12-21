@@ -98,19 +98,19 @@ L = largo, A = alto, en mm, leídos del número del valor del atributo; S = sobr
 - **Comprobación:** si falta alguna, Actualizar LdM lo dice antes de generar.
 
 ### Compuerta regulación (suelta)
-Lamas horizontales con el Espaciado H, sin sobremedida.
+Lamas horizontales con el Espaciado H, sin sobremedida. **Inicio rueda (mm)** (solo en este tipo, 30 por defecto): alto que ocupa la rueda de inicio, se descuenta antes de repartir las lamas.
 
 | Componente | Cantidad |
 |---|---|
 | Perfil | 2 × L |
 | Perfil lateral | 2 × A |
-| Lama | A ÷ espaciado H − 2 lamas de L (la última es la lama de ajuste) |
+| Lama | (A − inicio rueda) ÷ espaciado H lamas de L: con decimales, la parte entera; exacto, uno menos (la última es la lama de ajuste). Con inicio 30 y espaciado 20: 200 → 8,5 → 8; 150 → 6 → 5 |
 | Lama de ajuste | 1 de L |
 | Regulación | la línea de la regulación de la variante (columna **Regulación**), con su cantidad |
 | Rueda inicio compuerta | 1 |
 | Rueda compuerta lama grande | 1 por cada 500 mm de L empezados (400 → 1, 1000 → 2, 1200 → 3) |
 | Tope lama grande compuerta | A ÷ 50 − 1 (100 → 1, 150 → 2, 200 → 3) |
-| Final media rueda derecha / izquierda | 1; **PENDIENTE DE CONFIRMAR**: izquierda si A ÷ 50 es impar (150), derecha si es par (200) |
+| Final media rueda derecha / izquierda | 1, según la medida horizontal (L, la única parametrizada): izquierda si L ÷ 50 es impar (150), derecha si es par (200) |
 | Tope final lama fina compuerta | 1 |
 
 **Regulación:**
@@ -183,7 +183,6 @@ Para cada variante y tipo:
   vía y el espacio tubos que usa su tipo.
 
 ## Pendiente
-- **Final de media rueda de la compuerta:** confirmar la regla izquierda / derecha.
 - **Sin fórmula:** Guía de ajuste y Lama de ajuste fuera de la compuerta.
 - **Regulación de difusión:** aún no la usa ninguna fórmula.
 

@@ -144,7 +144,7 @@ class TestMysBomDemo(TransactionCase):
         compuerta = self.env.ref('mys_bom_demo.compuerta_regulacion')
         compuerta.action_mys_update_bom()
         self.assertEqual(len(compuerta.product_variant_ids), 24)      # 4 largos x 3 altos x 2 regulaciones
-        # 300 x 150, tornillo: perfil 2 x 0,3; lateral 2 x 0,15; 150 // 20 - 2 = 5 lamas de 0,3; ajuste 0,3
+        # 300 x 150, tornillo: perfil 2 x 0,3; lateral 2 x 0,15; (150 - 30) / 20 = 6 exacto -> 5 lamas de 0,3; ajuste 0,3
         lineas = self._lineas(compuerta, '300', '150', 'Tornillo')
         self.assertAlmostEqual(lineas['MP-PER25'], 0.6)
         self.assertAlmostEqual(lineas['MP-PLAT'], 0.3)
@@ -155,8 +155,8 @@ class TestMysBomDemo(TransactionCase):
         self.assertEqual(lineas['MP-RINI'], 1)
         self.assertEqual(lineas['MP-RLAM'], 1)                        # 300 -> 1 tramo de 500
         self.assertEqual(lineas['MP-TLAM'], 2)                        # 150 / 50 - 1
-        self.assertEqual(lineas['MP-FMRI'], 1)                        # 3, impar -> izquierda
-        self.assertNotIn('MP-FMRD', lineas)
+        self.assertEqual(lineas['MP-FMRD'], 1)                        # largo 300 / 50 = 6, par -> derecha
+        self.assertNotIn('MP-FMRI', lineas)
         self.assertEqual(lineas['MP-TLFI'], 1)
         self.assertEqual(lineas['MP-TORN'], 8)
         self.assertNotIn('MP-ANG', lineas)
