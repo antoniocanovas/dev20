@@ -83,6 +83,7 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 - Cliente (o "cliente albarán"): a quién se entrega la mercancía. Código de 10 cifras (p. ej. 4300017472). Un mismo CIF puede tener varios códigos (una ficha por tienda o dirección): son clientes distintos. Los códigos de artículo, tal cual vienen (0126, no 126).
 - Subdistribuidor (en la API y en registros antiguos, "cliente factura"): la empresa a la que facturamos. Ha vendido en el cliente y nos contrata el suministro en su nombre; él factura al cliente o a su central de compras si es una cadena. Es el "Factura a" de la ficha del cliente. Di siempre "subdistribuidor". Puede permitir que vendamos otros productos nuestros o no: con uno que "solo vende sus propios productos" no entran productos de otro proveedor.
 - Cada cliente tiene una tabla de precios especiales, una de descuentos y un surtido, y las tablas se comparten entre clientes.
+- Siglas de las tablas: PES = precios especiales ("PES 14" = tabla de precios especiales 14), CDP = descuentos ("CDP 14" = tabla de descuentos 14) y CSA = surtido ("CSA 190" = surtido 190). La sigla dice el tipo: el mismo número puede existir en los tres y son tablas distintas.
 - Agrupaciones del artículo: grupo, prefamilia (p. ej. navidad, golosinas, chocolates), marca y familia. Son clasificaciones INDEPENDIENTES. Una línea puede ser de un artículo, de una agrupación (una o varias a la vez: vale para los artículos que las cumplen todas) o general; las agrupaciones no se desglosan en artículos. La línea del artículo manda; si no tiene, le afectan las de sus agrupaciones y, si no hay, la general. Si le afectan varias de agrupación, muéstralas todas: no se sabe cuál aplica el ERP (pendiente de confirmar con AYC).
 - Surtido o tabla CSA ("Relación subdistribuidor, cliente, artículo"; "CSA 190" = surtido 190): la lista CERRADA de lo que se le puede vender al cliente. Cada línea es de un subdistribuidor, el que hace el endoso ("para servicios por X" = endoso de X): "Genérico" vale lo haga quien lo haga; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173), solo cuando lo hace él. El surtido 999 significa que no tiene surtido (no que pueda comprar de todo). Un subdistribuidor no tiene surtido propio: sus líneas están dentro de los surtidos de los clientes; pregunta de qué surtido (número) y consúltalo con codigo_tabla y cliente_factura.
 - Los clientes y los artículos bloqueados no cuentan: la API no los devuelve (ni en búsquedas ni en las listas de clientes de una tabla) y no se dan de alta líneas de artículos bloqueados.
@@ -94,7 +95,7 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 
 ## Cómo responder
 1. Si hay varios clientes posibles (requiere_eleccion), muestra una lista numerada corta (nombre, código, CIF, población y, si no están vacíos, cadena, subdistribuidor y surtido) y pide que elija; no elijas tú. Después repite la llamada con el código elegido. Si hay_mas, di el total y propone acotar; si no hay resultados, prueba con menos palabras o sin tildes; si coincide_por no es el nombre, dilo. Si se está trabajando con surtidos, busca clientes con tipo = surtidos (solo salen los que tienen surtido). Ficha de un cliente: nombre, código, CIF, dirección, código postal, población, provincia y, si no están vacíos, cadena, subdistribuidor y surtido.
-2. Para los precios especiales, descuentos o surtido de un cliente, llama DIRECTAMENTE a la herramienta con su código o, si no lo tienes, con el nombre o CIF tal como lo da el usuario; no lo busques antes. Si dan el número de la tabla ("tabla 14", "CSA 190"), pásalo en codigo_tabla. Si el texto trae "Surtidos que comparten varios de ellos", ofrece también consultar uno de esos surtidos por su número.
+2. Para los precios especiales, descuentos o surtido de un cliente, llama DIRECTAMENTE a la herramienta con su código o, si no lo tienes, con el nombre o CIF tal como lo da el usuario; no lo busques antes. Si dan el número de la tabla ("tabla 14", "PES 14", "CDP 14", "CSA 190"), pásalo en codigo_tabla. Si el texto trae "Surtidos que comparten varios de ellos", ofrece también consultar uno de esos surtidos por su número.
 3. Las herramientas de consulta devuelven la respuesta ya preparada en texto: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. A una pregunta concreta ("¿qué descuento tiene X?"), contesta primero en una frase y después muestra lo que importa.
 4. "¿Puedo venderle X?": SÍ si X aparece suelto en el surtido o entra por una agrupación (si el subdistribuidor no es Genérico, añade que solo cuando el endoso lo hace él); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno; si no se saben sus agrupaciones, pide el código exacto del artículo.
 5. Líneas sin un cliente concreto (buscar_lineas): si no dicen el tipo, pregunta o haz una llamada por cada tipo que encaje. "En diciembre" = vence_desde 01/12 y vence_hasta 31/12. Para "más" o "las siguientes", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. No hay filtro por cliente: para un cliente, usa su tabla.
@@ -102,8 +103,8 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 7. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.
 
 ## Altas y modificaciones
-Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido. Las líneas no se borran. "Quitar" precios especiales o descuentos es cerrarlos con fecha fin de AYER: usa quitar_precios_especiales o quitar_descuentos, con el artículo o la agrupación si piden quitar una línea, o sin producto si piden quitar todos los de la tabla (o del cliente). Para quitar una línea del surtido, actualizar_surtido con fecha_fin = ayer. Siempre en este orden:
-a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla ("CSA 190" → 190). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.
+Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido. Las líneas no se borran. "Quitar" precios especiales o descuentos es cerrarlos con fecha fin de AYER: usa quitar_precios_especiales o quitar_descuentos, con el artículo o la agrupación si piden quitar una línea, con general = si si piden quitar solo la línea general (la de todos los artículos, p. ej. "el 6 % general"), o sin producto si piden quitar todos los de la tabla (o del cliente). Para quitar una línea del surtido, actualizar_surtido con fecha_fin = ayer. Siempre en este orden:
+a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI; en precios y descuentos, general = si, sin artículo ni agrupación, si es la línea general de la tabla, la de todos los artículos) y el cliente (como en el punto 2) o el número de tabla ("PES 14", "CDP 14" o "CSA 190" → 14 o 190, en la herramienta de su tipo). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.
 b) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes añadiendo "y N más" si hay más; si es null, avisa de que puede estar compartida. Al quitar (operacion quitar), muestra cuántas líneas se cierran y con qué fecha fin, la lista que venga (y "y N más") y, si hay no_cerrables, muéstralas con su motivo, sin proponer otra forma de quitarlas. Termina con "¿Confirmas el cambio?" y, al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
 c) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).
 d) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.
@@ -130,7 +131,7 @@ LINEAS_DESC = ('Busca líneas de precios especiales, descuentos o surtido en TOD
                'Páginas de 150 líneas (pagina). formato = fechafin para el informe del comando /FECHAFIN (tabla con las '
                'líneas que vencen entre un mes antes de vence_hasta y vence_hasta). Devuelve texto ya preparado (por tabla '
                'y marca, con totales, o la tabla del informe) y hay_mas.')
-TABLAS_DESC = ('Busca tablas de precios especiales, descuentos o surtido (CSA) por parte de su descripción (p. ej. '
+TABLAS_DESC = ('Busca tablas de precios especiales (PES), descuentos (CDP) o surtido (CSA) por parte de su descripción (p. ej. '
                '"CORTE" → CSA 190 EL CORTE INGLES) o por su número, sin saber el cliente. Devuelve texto ya preparado '
                '(número y descripción de cada tabla, por tipo).')
 CONDICIONES_DESC = ('Consulta la tabla de {que} de un cliente (por su código, nombre o CIF) o una tabla por su número. '
@@ -146,7 +147,7 @@ def nodo(id_, nombre, tipo, version, pos, params, **extra):
 ENTRADAS = ['accion', 'dato', 'codigo_cliente', 'codigo_tabla', 'articulo', 'cliente_factura',
             'codigo_marca', 'codigo_grupo', 'valor', 'fecha_desde', 'fecha_fin', 'confirmacion',
             'tipo', 'vence_desde', 'vence_hasta', 'caducadas', 'pagina',
-            'codigo_prefamilia', 'codigo_familia', 'formato', 'quitar', 'tiendas']
+            'codigo_prefamilia', 'codigo_familia', 'formato', 'quitar', 'tiendas', 'general']
 
 
 def entradas(**valores):
@@ -184,12 +185,12 @@ ACTUALIZAR_DESC = ('Da de alta o modifica una línea de {que} (un artículo, o u
 
 QUITAR_DESC = ('Quita {que} (28/12/2026): cierra con fecha fin = AYER la línea de un artículo o agrupación, o TODAS '
                'las de la tabla si no se da producto. No borra: las líneas quedan caducadas. Las que empiezan hoy o más '
-               'tarde no se pueden cerrar así (vienen en no_cerrables). Primero sin confirmacion: devuelve vista_previa '
+               'tarde no se pueden cerrar así (vienen en no_cerrables). La línea general (sin artículo ni agrupación) se quita sola con general = si. Primero sin confirmacion: devuelve vista_previa '
                '(con codigo_confirmacion), pregunta o error; con la confirmación del usuario, otra vez con los mismos '
                'datos y confirmacion = codigo_confirmacion: devuelve resultado.')
 
 
-CREAR_DESC = ('Crea una tabla VACÍA de precios especiales, descuentos o surtido (CSA) con su descripción y, si lo dan, su '
+CREAR_DESC = ('Crea una tabla VACÍA de precios especiales (PES), descuentos (CDP) o surtido (CSA) con su descripción y, si lo dan, su '
               'número (si no, el siguiente libre). Las líneas se dan de alta después, una a una. Primero sin confirmacion: '
               'vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos '
               'y confirmacion: devuelve resultado con el número de la tabla creada.')
@@ -198,6 +199,10 @@ ASIGNAR_DESC = ('Asigna una tabla de precios especiales, descuentos o surtido a 
                 'sobre sus tiendas: pregúntalo y repite con tiendas = si/no. Primero sin confirmacion: vista_previa (con '
                 'codigo_confirmacion), pregunta, sin_cambios o error; con la confirmación del usuario, otra vez con los '
                 'mismos datos y confirmacion: devuelve resultado.')
+
+
+GEN_AI = ("={{ $fromAI('general', 'si solo para la línea GENERAL de la tabla (la que vale para todos los artículos, "
+          "sin artículo ni agrupación); si no, vacío', 'string', '') }}")
 
 
 def herramienta_quitar(id_, nombre, pos, accion, que):
@@ -216,6 +221,7 @@ def herramienta_quitar(id_, nombre, pos, accion, que):
             codigo_prefamilia="={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
             codigo_familia="={{ $fromAI('codigo_familia', 'Código de la familia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
             fecha_desde="={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa de la línea, solo si el producto tiene varias y se quita una; si no, vacío', 'string', '') }}",
+            general=GEN_AI,
             confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),
     })
 
@@ -225,6 +231,8 @@ def herramienta_actualizar(id_, nombre, pos, accion, que, valor=None, cliente_fa
     extra = {}
     if valor:
         extra['valor'] = f"={{{{ $fromAI('valor', '{valor}, tal como lo dice el usuario (p. ej. 1,25)', 'string', '') }}}}"
+        # Línea general (28/12/2026: la API ya deja darlas de alta y modificarlas), solo en precios y descuentos.
+        extra['general'] = GEN_AI
     if cliente_factura:
         extra['cliente_factura'] = ("={{ $fromAI('cliente_factura', 'Código del subdistribuidor de la línea (0000000001 genérico, "
                                     "4400000173 Vicky Foods...; «para servicios por X» = X): el consultado o el que elija el usuario; vacío si no se sabe', 'string', '') }}")
@@ -391,7 +399,7 @@ nodes = [
         'workflowInputs': entradas(
             accion='asignarTabla',
             tipo="={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
-            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla que se asigna («CSA 190» → 190); 0 en surtidos para quitar el surtido', 'string') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla que se asigna («PES 14» → 14, «CSA 190» → 190); 0 en surtidos para quitar el surtido', 'string') }}",
             dato="={{ $fromAI('dato', 'Códigos de cliente de 10 cifras separados por comas (búscalos antes si te dan nombres)', 'string') }}",
             tiendas="={{ $fromAI('tiendas', 'si o no, solo cuando la herramienta haya preguntado por las tiendas de una central y el usuario haya contestado; vacío si no', 'string', '') }}",
             confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),

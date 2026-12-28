@@ -180,6 +180,18 @@ Reglas:
 - **"Magdalenas" = "madalenas":** en el ERP se escribe MADALENAS, sin g; la búsqueda lo trata igual (`plano` en
   `comun.js`).
 
+### Novedades del 28/12/2026, tercera parte (copia 02 desde las 17:38; producción SIN instalar)
+
+- **Líneas generales** (sin artículo ni agrupación, p. ej. el 6 % de la CDP 14): la API ya deja darlas de alta,
+  modificarlas y cerrarlas (respuesta del desarrollador al mensaje del 28/12). Entrada nueva `general` = `si` en
+  `actualizar_precio_especial`, `actualizar_descuento`, `quitar_precios_especiales` y `quitar_descuentos` (no en
+  surtidos): hay que pedirla expresamente, para no crear una línea general por olvidar el artículo. "Quita el
+  descuento general de la CDP 14" cierra solo esa; sin producto se siguen quitando todas, generales incluidas.
+- **Siglas PES y CDP** en el prompt, como CSA: "PES 14" = precios especiales 14, "CDP 14" = descuentos 14.
+- El precio por debajo de la tarifa 10 ya da siempre 400 con mensaje ("no se puede crear…" en un alta, "no se
+  puede guardar…" en una modificación), y el chat lo enseña tal cual.
+- Contacisa → AcisaERP en el manual del usuario y en el mensaje de las líneas que no se pueden cerrar.
+
 ### Novedades del 28/12/2026, segunda parte (en producción desde el 28/12/2026 a las 09:44)
 
 - **Quitar precios especiales o descuentos** (`quitar_precios_especiales`, `quitar_descuentos`): "quitar" es cerrar
@@ -377,25 +389,23 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
 
 ## Pendiente
 
-- **Para el desarrollador (28/12/2026):**
-  - un precio especial por debajo del de la tarifa 10 da 400 con mensaje en un artículo (14403 a 4 €) y **500 sin
-    mensaje** en otro (0777 a 3 €);
-  - ¿esa validación se aplica también al cerrar una línea antigua cuyo precio ya está por debajo de la tarifa? Si es
-    así, no se podría quitar; además el mensaje dice "no se puede crear" aunque sea una modificación;
-  - las líneas **generales** (sin artículo ni agrupación, p. ej. el 6 % de la CDP 14) no se pueden cambiar por la API
-    (400 "indique al menos uno de…"): ni cerrarlas ni darlas de alta;
-  - `surtidos/crear` sin número dio la 994 (no el máximo + 1 como en precios y descuentos): ¿qué regla sigue?
+- **Mensaje al desarrollador del 28/12/2026: CONTESTADO y comprobado** (ver Anexo C). Tarifa 10: 400 con mensaje;
+  al cerrar solo cambiando la fecha fin no se exige. Generales: permitidas. `surtidos/crear`: máximo del mismo tipo
+  + 1 (CSA ~993 → 994). `articulos/buscar` y `articulos/consultar` son la misma acción.
+- **Nuevo para el desarrollador:** la tabla de descuentos 1000 (creada con `descuentos/crear` el 28/12) da 500 "error
+  de conversión" al listarla y al escribir en ella, incluso con un artículo; la CDP 12 (vacía) y la 14 van bien.
 - **Asignar a las tiendas de una central:** un POST por cliente, de uno en uno: con 143 tiendas tarda unos minutos.
   Sin probar con escritura real (solo la vista previa).
 - **Mensaje al desarrollador del 23/12/2026** (`MENSAJE_DESARROLLADOR_20261223.txt`): RESUELTO y comprobado el
   28/12/2026 (ver Anexo C). Queda sin contestar qué diferencia hay entre `articulos/buscar` y `articulos/consultar`
-  (devuelven lo mismo). Lo del mensaje del 21/12 está resuelto: borrar o renombrar tablas se hace en Contacisa y un cliente se queda sin
+  (devuelven lo mismo; el 28/12 el desarrollador confirma que son la misma acción). Lo del mensaje del 21/12 está resuelto: borrar o renombrar tablas se hace en AcisaERP y un cliente se queda sin
   surtido con `surtidos/asignarCliente` y `codigoTabla: 0` (probado el 28/12/2026).
 - **Datos de prueba que quedan en el ERP de pruebas (21/12, 23/12 y 28/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
   30/06/2027, y grupos GINFUS y GRANEA con JESUS NAVARRO (4400000554) hasta el 31/01/2027; precios especiales 1000
   "PRUEBA CHAT IA" (prefamilia 5 + ESPECI y 14403 vigentes, 0777 a 30 € desde el 28/12/2026, las dos de DULCES
   cerradas el 27/12/2026); tablas vacías y sin clientes: precios 1001 "PRUEBA CHAT IA 2", descuentos 1000 y surtido
-  994 "PRUEBA CHAT IA". La API no deja borrarlas (se hace en Contacisa).
+  994 "PRUEBA CHAT IA". La API no deja borrarlas (se hace en AcisaERP). En la PES 1000, línea general a 9,50 €
+  del 27/12/2026 cerrada el 27/12; en la PES 1001, línea general a 5 € del 01/12 al 27/12/2026.
 - **Subdistribuidores nuevos:** `NOMBRES_CF` (`comun.js`) tiene los diez conocidos, sacados de
   `clientes/consultarClientes`. Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añada.
 - Confirmar con AYC qué significan exactamente `SOLOENDOSO`, `FINDESERVI` y `CSACLIENTE` para la venta.
@@ -573,6 +583,19 @@ Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regener
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 28/12/2026 (tercera parte): respuesta del desarrollador y líneas generales (copia 02)
+
+- **Sonda directa (flujo temporal, borrado):** PES 1000, 0777 a 3 € → 400 "no se puede guardar… inferior al de la
+  tarifa 10 (3,2)" (modificación) y "no se puede crear…" (alta). Línea general: alta en la PES 1001 OK, cierre con
+  fecha fin OK; CDP 14, el 6 % general reenviado con los mismos valores → "modificacion" OK (sin cambiar nada).
+  CDP 1000: cualquier listado o escritura → 500 "error de conversión" (para el desarrollador).
+- **Subflujo de la copia 02 (escritura real en la PES 1000):** alta general 9 € del 27/12/2026 al 31/03/2027,
+  modificación a 9,50 € y quitar con `general` = `si` (cerrada el 27/12): las tres con vista previa y confirmación.
+  0777 a 3 € → guardado false con el mensaje de la API.
+- **Instalado en la copia 02** (herramientas + chat, 17:38 Madrid; backups `/root/backups/AycHerramientas2_20261228_1637.json`
+  y `ChatIaClienAYC02_20261228_1638.json`). Agente: "Quita el descuento general de la CDP 14" → vista previa de
+  solo esa línea con el aviso de 181 clientes (sin confirmar); "¿Qué hay en la PES 1000?" → precios especiales.
 
 ### 28/12/2026 (segunda parte): quitar, crear_tabla y asignar_tabla (copia 02)
 

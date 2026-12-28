@@ -67,23 +67,25 @@ const NOMBRE_DIM = { codigoGrupo: 'grupo', codigoPreFamilia: 'prefamilia', codig
 const delProducto = (l) => (pr.codigoArticulo
   ? sinCeros(l.codigoArticulo) === sinCeros(pr.codigoArticulo)
   : !t(l.codigoArticulo) && AGRUPACION.every((c) => t(l[c]).toUpperCase() === pr[c]));
-// "grupo TARCRI + marca X" (códigos tal como se piden).
-const agrupacionPr = AGRUPACION.filter((c) => pr[c]).map((c) => `${NOMBRE_DIM[c]} ${pr[c]}`).join(' + ');
+// "grupo TARCRI + marca X" (códigos tal como se piden); la línea general, "la línea general".
+const agrupacionPr = p.general ? 'la línea general (todos los artículos)'
+  : AGRUPACION.filter((c) => pr[c]).map((c) => `${NOMBRE_DIM[c]} ${pr[c]}`).join(' + ');
 // Líneas de la tabla (artículos incluidos, que llevan sus agrupaciones) que están dentro de la agrupación pedida.
 const dentro = (l) => AGRUPACION.every((c) => !pr[c] || t(l[c]).toUpperCase() === pr[c]);
 let lineas = lista.filter(delProducto);
 
 // Quitar (28/12/2026): cerrar con fecha fin = ayer la línea del producto o, sin producto, todas las de la tabla. Se manda
 // el valor actual de cada línea (sin él, la API lo toma como 0). No se pueden cerrar así las que empiezan hoy o más tarde
-// (la API no deja una fecha fin anterior a la desde) ni las generales (la API exige un código de artículo o agrupación).
+// (la API no deja una fecha fin anterior a la desde). Las generales, desde el 28/12/2026, sí (antes la API las rechazaba);
+// con general = si se quita solo la general.
 if (p.quitar) {
   const ayer = $now.setZone('Europe/Madrid').minus({ days: 1 }).toFormat('dd/MM/yyyy');
-  const todas = !pr.codigoArticulo && AGRUPACION.every((c) => !pr[c]);
+  const todas = !p.general && !pr.codigoArticulo && AGRUPACION.every((c) => !pr[c]);
   let sel = (todas ? lista : lineas).filter((l) => iso(t(l.fechaFin) || SIN_FIN) >= iso(hoy));
   if (!todas && p.fecha_desde) sel = sel.filter((l) => t(l.fechaDesde) === p.fecha_desde);
   if (!sel.length) {
     return [{ json: { tipo: 'sin_cambios', mensaje: todas ? `La tabla ${p.tabla.codigo} no tiene líneas vigentes: no hay nada que quitar.`
-      : `${pr.codigoArticulo ? `El artículo ${pr.codigoArticulo}` : `La agrupación ${agrupacionPr}`} no tiene ninguna línea vigente en la tabla ${p.tabla.codigo}: no hay nada que quitar.` } }];
+      : `${pr.codigoArticulo ? `El artículo ${pr.codigoArticulo}` : p.general ? 'La línea general' : `La agrupación ${agrupacionPr}`} no tiene ninguna línea vigente en la tabla ${p.tabla.codigo}: no hay nada que quitar.` } }];
   }
   const general = (l) => !t(l.codigoArticulo) && AGRUPACION.every((c) => !t(l[c]));
   const prodTxt = (l) => (t(l.codigoArticulo) ? `${t(l.codigoArticulo)} ${sp(l.descripcion)}`.trim()
@@ -92,9 +94,9 @@ if (p.quitar) {
   const valorTxtL = (v) => valorTxt(p.campo, v);
   const ver = (l, motivo) => ({ producto: prodTxt(l), [p.campo]: valorTxtL(l[p.campo]), desde: t(l.fechaDesde),
     hasta: t(l.fechaFin) === SIN_FIN ? 'sin fin' : t(l.fechaFin), ...(motivo ? { motivo } : {}) });
-  const noCerrables = sel.filter((l) => general(l) || iso(t(l.fechaDesde)) > iso(ayer)).map((l) => ver(l, general(l)
-    ? 'línea general: la API no deja cambiarla; hay que quitarla en el ERP (Contacisa)' : 'empieza hoy o más tarde: no se puede cerrar con fecha de ayer; hay que quitarla en el ERP (Contacisa)'));
-  const cerrables = sel.filter((l) => !general(l) && iso(t(l.fechaDesde)) <= iso(ayer));
+  const noCerrables = sel.filter((l) => iso(t(l.fechaDesde)) > iso(ayer))
+    .map((l) => ver(l, 'empieza hoy o más tarde: no se puede cerrar con fecha de ayer; hay que quitarla en el ERP (AcisaERP)'));
+  const cerrables = sel.filter((l) => iso(t(l.fechaDesde)) <= iso(ayer));
   if (!cerrables.length) {
     return pregunta(`No hay ninguna línea que se pueda cerrar con fecha de ayer (${ayer}).`, { no_cerrables: noCerrables });
   }
@@ -196,7 +198,7 @@ if (surtido && esAlta && !cf) {
 
 // Altas (23/12/2026): los artículos bloqueados no se usan; una agrupación sin artículos activos es un código mal puesto.
 if (esAlta && artFalta) return fallo(`El artículo ${pr.codigoArticulo} ${artFalta}: no se le pueden dar de alta líneas nuevas.`);
-if (esAlta && agr && !agr.activos.length) {
+if (esAlta && agr && !p.general && !agr.activos.length) {
   return fallo(`No hay artículos activos de ${agrupacionPr}${agr.bloqueados ? ` (hay ${agr.bloqueados} bloqueados)` : ''}: comprueba los códigos.`);
 }
 // Precios especiales y descuentos, alta de un artículo para un cliente: tiene que estar autorizado en su surtido
@@ -267,6 +269,7 @@ const resumen = {
       ...(art ? { proveedor: provTxt } : {}),
       ...(art && sinCeros(art.codigo) !== sinCeros(producto.codigoArticulo) ? { codigo_interno: art.codigo } : {}),
     }
+    : p.general ? { general: true, agrupacion: 'General, para todos los artículos' }
     : { agrupacion: agrupacionPr, ...Object.fromEntries(AGRUPACION.filter((c) => pr[c]).map((c) => [NOMBRE_DIM[c], pr[c]])),
       ...(agr ? { articulos_activos: agr.activos.length } : {}) },
   valor_anterior: p.campo && linea ? fmt(linea[p.campo]) : '',

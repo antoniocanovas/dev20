@@ -51,8 +51,9 @@ if (s.operacion === 'quitar') {
 }
 
 const l = lineas[0] || {};
+// Producto para el registro: el artículo, la línea general o la agrupación ("grupo TARCRI + marca X").
 const producto = s.producto.articulo ? `artículo ${s.producto.articulo}`
-  : s.producto.grupo ? `grupo ${s.producto.grupo}${s.producto.marca ? ` de ${s.producto.marca}` : ''}` : `marca ${s.producto.marca}`;
+  : s.producto.general ? 'línea general' : s.producto.agrupacion;
 
 return [{
   json: {

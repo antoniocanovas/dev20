@@ -28,8 +28,16 @@ const producto = {
   codigoFamilia: t(e.codigo_familia).toUpperCase(),
 };
 const AGRUPACION = ['codigoGrupo', 'codigoPreFamilia', 'codigoMarca', 'codigoFamilia'];
-if (!quitar && !producto.codigoArticulo && AGRUPACION.every((c) => !producto[c])) {
-  return fallo('Falta el código del artículo, o el de la agrupación (grupo, prefamilia, marca o familia) si la línea es de una agrupación.');
+// Línea general (sin artículo ni agrupación; 28/12/2026: la API ya deja darlas de alta, modificarlas y cerrarlas), solo
+// en precios y descuentos: hay que pedirla expresamente (general = si), para no crearla por olvidar el artículo.
+const general = t(e.general) === 'si';
+if (general && !tipo.campo) return fallo('La línea general solo existe en precios especiales y descuentos.');
+if (general && (producto.codigoArticulo || AGRUPACION.some((c) => producto[c]))) {
+  return fallo('La línea general no lleva artículo ni agrupación: o es general, o es de un artículo o agrupación.');
+}
+if (!quitar && !general && !producto.codigoArticulo && AGRUPACION.every((c) => !producto[c])) {
+  return fallo('Falta el código del artículo, o el de la agrupación (grupo, prefamilia, marca o familia) si la línea es de una agrupación, '
+    + 'o indicar que es la línea general de la tabla.');
 }
 if (producto.codigoArticulo && !/^[A-Z0-9]{1,10}$/.test(producto.codigoArticulo)) {
   return fallo(`"${e.articulo}" no es un código de artículo. Busca antes el artículo para saber su código (p. ej. 14403).`);
@@ -85,5 +93,6 @@ return [{
     cf_nombre: cfNombre,
     confirmacion: t(e.confirmacion),
     quitar,
+    general,
   },
 }];
