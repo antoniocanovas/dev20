@@ -1,0 +1,24 @@
+Asunto: AcisaAPI – la tabla de descuentos 1000 da 500 "error de conversión" (28/12)
+
+Hola:
+
+Gracias por las respuestas. Lo hemos comprobado y ya está en el chat: el precio por debajo de la tarifa 10 da 400 con
+su mensaje y las líneas generales se pueden dar de alta, modificar y cerrar.
+
+Nos ha salido un fallo nuevo con la tabla de descuentos 1000 ("PRUEBA CHAT IA"), la que creamos esta mañana con
+descuentos/crear. Cualquier lectura o escritura en ella da 500:
+
+- GET descuentos/listarProductos?codigoTabla=1000&subEmpresa=AYC
+  → 500 "Error interno al listar productos de la tabla de descuentos. Referencia: 20261228172708-e1478d.
+    Detalle: Se ha producido un error de conversión."
+- POST descuentos/actualizar con un artículo:
+  {"codigoTabla":1000,"subEmpresa":"AYC","productos":[{"codigoArticulo":"14403","descuento":5,"fechaDesde":"01/12/2026","fechaFin":"31/12/2027"}]}
+  → 500 "Error interno al actualizar descuentos. Referencia: 20261228172829-5e0779. Detalle: Se ha producido un error de conversión."
+- POST descuentos/actualizar con una línea general (mismo cuerpo sin codigoArticulo)
+  → 500, referencia 20261228172805-b9a354.
+
+descuentos/listar?codigoTabla=1000 sí la encuentra (tipo CDP). Con otras tablas va bien: la 12 (vacía) se lista
+sin error y en la 14 se puede modificar la línea general. Parece que a la tabla creada con descuentos/crear le
+falta algún dato o tiene alguno con un formato que luego no se puede convertir. ¿Podéis mirarlo?
+
+Gracias.
