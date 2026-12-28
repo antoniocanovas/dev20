@@ -1,7 +1,9 @@
 // Código del nodo "Plan actualización" del flujo chat-ia-clientes-ayc.json (build_workflow.py lo copia en el JSON,
 // precedido de comun.js).
-// Con las líneas actuales del producto en la tabla (listarProductos; en surtidos, la tabla entera) y los proveedores del
-// artículo (listarProveedores, si hay artículo), decide si es un alta o una modificación,
+// Con las líneas actuales del producto en la tabla (listarProductos; en surtidos, la tabla entera), los artículos del
+// producto (articulos/listar: el artículo o los de la agrupación, sin los bloqueados) y, en altas de precios y descuentos
+// de un artículo para un cliente, si está autorizado en su surtido (surtidos/autorizado), decide si es un alta o una
+// modificación,
 // prepara el cuerpo del POST .../actualizar y:
 //   - sin confirmación (o si no coincide): devuelve la vista previa con codigo_confirmacion;
 //   - con la confirmación de esa misma vista previa: { ejecutar: true, ... }.
@@ -12,18 +14,26 @@ const pregunta = (mensaje, extra = {}) => [{ json: { tipo: 'pregunta', mensaje, 
 const { datos: lista, error } = leerApi($('API líneas act').first().json, p.que, true);
 if (error) return fallo(error);
 
-// Proveedores del artículo (API proveedores act: articulos/listarProveedores, 03/12/2026). Da también su código
-// interno (20020 → 6771). Si no existe, se dice ya; si la API falla, se sigue sin la comprobación (con el aviso de antes).
+// Artículos del producto (API artículos act: articulos/listar, 23/12/2026; antes articulos/listarProveedores). La API
+// no devuelve los artículos bloqueados (da numeroBloqueados): un artículo que no sale está bloqueado o no existe, y no se
+// usa en altas. De una agrupación, sus artículos activos, para avisar de cuántos no son del subdistribuidor.
+// Si la API falla, se sigue sin estas comprobaciones (la API de actualizar rechaza también los bloqueados).
 let art = null;
-if (p.producto.codigoArticulo && $('API proveedores act').isExecuted) {
-  const r = leerApi($('API proveedores act').first().json, 'artículos');
-  if (r.datos) {
-    art = {
-      codigo: t(r.datos.codigoArticulo),
-      proveedores: (r.datos.proveedores || []).map((v) => ({ codigo: t(v.codigoProveedor), nombre: sp(v.nombreProveedor) })),
-    };
-  } else if (/inexistente/i.test(r.error)) {
-    return fallo(`El artículo ${p.producto.codigoArticulo} no existe en el ERP. Comprueba el código.`);
+let agr = null;
+let artFalta = '';
+{
+  const r = leerApi($('API artículos act').first().json, 'artículos');
+  const arts = (r.datos?.articulos || []).map((a) => ({
+    codigo: t(a.codigoArticulo), descripcion: sp(a.descripcion), marca: t(a.codigoMarca),
+    proveedores: (a.proveedores || []).map((v) => ({ codigo: t(v.codigoProveedor), nombre: sp(v.nombreProveedor) })),
+  }));
+  if (p.producto.codigoArticulo) {
+    art = arts.find((a) => sinCeros(a.codigo) === sinCeros(p.producto.codigoArticulo)) || null;
+    if (!art && (r.datos || /inexistente/i.test(r.error))) {
+      artFalta = r.datos?.numeroBloqueados ? 'está bloqueado' : 'no existe en el ERP o está bloqueado';
+    }
+  } else if (r.datos) {
+    agr = { activos: arts, bloqueados: Number(r.datos.numeroBloqueados) || 0 };
   }
 }
 const provTxt = art ? art.proveedores.map((v) => `${v.nombre} (${v.codigo})`).join(', ') || 'sin proveedor' : '';
@@ -124,9 +134,31 @@ if (surtido && esAlta && !cf) {
   cf = cfs[0] || GENERICO;
 }
 
+// Altas (23/12/2026): los artículos bloqueados no se usan; una agrupación sin artículos activos es un código mal puesto.
+if (esAlta && artFalta) return fallo(`El artículo ${pr.codigoArticulo} ${artFalta}: no se le pueden dar de alta líneas nuevas.`);
+if (esAlta && agr && !agr.activos.length) {
+  return fallo(`No hay artículos activos de ${agrupacionPr}${agr.bloqueados ? ` (hay ${agr.bloqueados} bloqueados)` : ''}: comprueba los códigos.`);
+}
+// Precios especiales y descuentos, alta de un artículo para un cliente: tiene que estar autorizado en su surtido
+// (surtidos/autorizado, en la fecha desde). Si solo se da la tabla, no se comprueba (decidido el 23/12/2026).
+if (!surtido && esAlta && pr.codigoArticulo && $('API autorizado').isExecuted) {
+  const r = leerApi($('API autorizado').first().json, 'surtidos');
+  if (r.error) return fallo(`No he podido comprobar si el artículo ${pr.codigoArticulo} está autorizado en el surtido del cliente: ${r.error}`);
+  if (r.datos?.autorizado !== true) {
+    const d = r.datos || {};
+    return fallo(`El artículo ${pr.codigoArticulo}${d.descripcionArticulo ? ` (${sp(d.descripcionArticulo)})` : ''} no está autorizado en el surtido `
+      + `${d.codigoTabla ? `${d.codigoTabla}${d.descripcionTabla ? ` (${sp(d.descripcionTabla)})` : ''} ` : ''}del cliente ${p.codigo_cliente}: `
+      + `no se le puede dar de alta un ${p.campo === 'precio' ? 'precio especial' : 'descuento'}. Primero hay que añadirlo a su surtido.`);
+  }
+}
+// La fecha fin es obligatoria en las altas (23/12/2026); en una modificación, si no se da, se queda la de la línea.
+if (esAlta && !p.fecha_fin) {
+  return pregunta('¿Hasta qué fecha? En las altas la fecha fin es obligatoria (dd/mm/aaaa).');
+}
+
 // Fechas que quedarán y solape con las otras líneas del producto (la API también lo comprueba, con las caducadas).
 const desde = p.fecha_desde || (esAlta ? hoy : t(linea.fechaDesde));
-const hasta = p.fecha_fin || (esAlta ? SIN_FIN : t(linea.fechaFin) || SIN_FIN);
+const hasta = p.fecha_fin || t(linea.fechaFin) || SIN_FIN;
 const otra = lineas.find((l) => l !== linea && iso(desde) <= iso(t(l.fechaFin) || SIN_FIN) && iso(t(l.fechaDesde)) <= iso(hasta));
 if (otra) {
   return pregunta(`Se solaparía con la línea que va del ${t(otra.fechaDesde)} ${t(otra.fechaFin) === SIN_FIN ? 'sin fecha de fin' : `al ${t(otra.fechaFin)}`}. `
@@ -170,12 +202,13 @@ const resumen = {
   producto: pr.codigoArticulo
     ? {
       articulo: producto.codigoArticulo,
-      descripcion: linea ? sp(linea.descripcion) : '(se verá al guardar)',
-      marca: linea ? sp(linea.descripcionMarca || linea.codigoMarca) : '',
+      descripcion: linea ? sp(linea.descripcion) : art?.descripcion || '(se verá al guardar)',
+      marca: linea ? sp(linea.descripcionMarca || linea.codigoMarca) : art?.marca || '',
       ...(art ? { proveedor: provTxt } : {}),
       ...(art && sinCeros(art.codigo) !== sinCeros(producto.codigoArticulo) ? { codigo_interno: art.codigo } : {}),
     }
-    : { agrupacion: agrupacionPr, ...Object.fromEntries(AGRUPACION.filter((c) => pr[c]).map((c) => [NOMBRE_DIM[c], pr[c]])) },
+    : { agrupacion: agrupacionPr, ...Object.fromEntries(AGRUPACION.filter((c) => pr[c]).map((c) => [NOMBRE_DIM[c], pr[c]])),
+      ...(agr ? { articulos_activos: agr.activos.length } : {}) },
   valor_anterior: p.campo && linea ? fmt(linea[p.campo]) : '',
   valor_nuevo: p.campo ? fmt(p.valor) : '',
   fechas_anteriores: linea ? verLinea(linea) : null,
@@ -191,16 +224,18 @@ if (surtido && esAlta && pr.codigoArticulo && puede(cf) === false) {
     + `añadirlo con él. ¿Lo añado con otro subdistribuidor? En la tabla ${p.tabla.codigo} pueden: ${otros.map(textoCf).join(', ')}.`,
   { opciones: otros.map(opcionCf) });
 }
-// Agrupación con un subdistribuidor que solo vende sus productos (o sin respuesta de listarProveedores): no se puede
-// comprobar antes cuántos de sus artículos son suyos (falta un endpoint de artículos, pedido al desarrollador el
-// 21/12/2026); se avisa. Si el producto ya está con él en esta tabla, es suyo.
-if (surtido && esAlta && soloSuyos.has(cf) && puede(cf) === null) {
-  const yaSuyo = lista.some((l) => t(l.clienteFactura) === cf && (pr.codigoArticulo
-    ? sinCeros(l.codigoArticulo) === sinCeros(pr.codigoArticulo)
-    : delProducto(l)));
-  if (!yaSuyo) {
-    resumen.aviso_proveedor = `${cfTxt(cf)} ${AVISO_SOLO_SUYOS}. Si este producto no está en su lista, la API no dejará `
-      + 'añadirlo (no se compra a ese proveedor); en ese caso se puede añadir con el genérico o con otro subdistribuidor.';
+// Agrupación con un subdistribuidor que solo vende sus productos (23/12/2026: la API ya acepta la línea): se avisa de
+// cuántos artículos activos de la agrupación no son de su proveedor (articulos/listar). Sin respuesta de la API, el
+// aviso general.
+if (surtido && esAlta && !pr.codigoArticulo && soloSuyos.has(cf)) {
+  if (agr) {
+    const ajenos = agr.activos.filter((a) => !a.proveedores.some((v) => v.codigo === proveedorCf(cf)));
+    resumen.aviso_proveedor = `${cfTxt(cf)} solo vende sus propios productos. ${agrupacionPr.charAt(0).toUpperCase()}${agrupacionPr.slice(1)} tiene ${agr.activos.length} artículos activos`
+      + (ajenos.length
+        ? `: ${ajenos.length} no son de su proveedor (p. ej. ${ajenos.slice(0, 3).map((a) => `${a.codigo} ${a.descripcion}`).join('; ')}).`
+        : ' y todos son de su proveedor.');
+  } else {
+    resumen.aviso_proveedor = `${cfTxt(cf)} solo vende sus propios productos; no he podido comprobar cuántos artículos de ${agrupacionPr} son de su proveedor.`;
   }
 }
 

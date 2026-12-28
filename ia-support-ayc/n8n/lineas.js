@@ -3,8 +3,8 @@
 // Herramienta buscar_lineas: líneas de precios especiales, de descuentos o de surtido de TODAS las tablas, sin saber el cliente
 // (p. ej. "¿qué líneas vencen el 30/11/2026?", "¿en qué tablas está el 14403?", "descuentos de la marca DULCES").
 // GET /api/<base>/listarProductos sin codigoTabla: devuelve todas las tablas, también las líneas caducadas
-// (18/11/2026: 9141 líneas de precios, 3,5 MB, ~2,6 s; 7019 de descuentos, ~2 s). La API solo filtra por artículo,
-// marca y grupo; las fechas y las palabras se filtran aquí. Surtidos, sin tabla desde el 18/11/2026 (antes la exigía).
+// (18/11/2026: 9141 líneas de precios, 3,5 MB, ~2,6 s; 7019 de descuentos, ~2 s). La API filtra por artículo,
+// marca, grupo, prefamilia y familia; las fechas y las palabras se filtran aquí. Surtidos, sin tabla desde el 18/11/2026 (antes la exigía).
 // Fechas (decidido con el usuario el 18/11/2026):
 //   - vence_hasta: líneas con fecha fin entre vence_desde (por defecto hoy) y vence_hasta; las sin fin no salen.
 //   - sin vence_hasta: solo las no caducadas (fin a partir de hoy o sin fin), salvo caducadas = "si" o un
@@ -12,8 +12,8 @@
 // codigo_tabla (18/11/2026): solo las líneas de esa tabla. Se filtra aquí y no con codigoTabla en la API, porque con
 // tabla la API solo devuelve las vigentes y cambiaría el resultado (caducadas, futuras).
 // Páginas de LIMITE líneas: pagina = 1, 2, 3... ("muestra las siguientes" = la misma consulta con la página siguiente).
-// codigo_prefamilia y codigo_familia (21/12/2026): la API no filtra por ellos; se filtra aquí (por las líneas de artículo,
-// que llevan las agrupaciones del artículo, y por las de agrupación que los llevan).
+// codigo_prefamilia y codigo_familia (21/12/2026): se filtran aquí (por las líneas de artículo, que llevan las agrupaciones
+// del artículo, y por las de agrupación que los llevan); desde el 23/12/2026 también los filtra la API (menos datos).
 // formato = "fechafin" (comando /FECHAFIN fecha, 21/12/2026): informe de las líneas con fecha fin entre un mes antes de
 // vence_hasta y vence_hasta (vence_desde se calcula aquí si no viene). Son cientos de líneas (el modelo cortaba la tabla
 // hacia la fila 50 y gastaba ~85.000 tokens): al chat va un resumen por tabla y el enlace a la página "Informe de
@@ -52,6 +52,8 @@ if (MODO === 'preparar') {
     codigo_articulo: /^\d+$/.test(art) ? art : '',
     codigo_marca: t(e.codigo_marca).toUpperCase(),
     codigo_grupo: t(e.codigo_grupo).toUpperCase(),
+    codigo_prefamilia: t(e.codigo_prefamilia).toUpperCase(),
+    codigo_familia: t(e.codigo_familia).toUpperCase(),
   } }];
 }
 

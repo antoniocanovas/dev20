@@ -1,0 +1,23 @@
+Asunto: AcisaAPI – dos endpoints que siguen fallando (23/12)
+
+Hola:
+
+Gracias por las respuestas; hemos comprobado los 400 de subEmpresa y de codigoTabla. Con la versión de las 18:39 quedan dos endpoints que no funcionan:
+
+1. surtidos/autorizado NO DISTINGUE: responde lo mismo para todos los artículos
+   Hoy ha ido cambiando: 18:08 siempre false; 18:18 y 18:29 siempre true; 18:39 otra vez siempre false.
+   Deberían dar TRUE (a las 18:39 dan false):
+   - codigoCliente=4300016289 (CSA 242), codigoArticulo=0777: línea de artículo 0777, clienteFactura 0000000001, 24/06/2024–31/12/2500.
+   - codigoCliente=4300015970 (CSA 190), codigoArticulo=0132: línea del grupo TARCRI, genérico, hasta 30/06/2027.
+   Deberían dar FALSE (a las 18:18 y 18:29 daban true):
+   - codigoCliente=4300016289, codigoArticulo=99999 (EUROPALET): no hay línea del artículo ni de sus agrupaciones en la 242.
+   - codigoCliente=4300016289, codigoArticulo=0263 (marca CARMEN): la 242 no tiene líneas de CARMEN.
+   - codigoCliente=4300016289, codigoArticulo=0777, fecha=01/01/2020: la línea empieza el 24/06/2024.
+   Tiene que tener en cuenta las fechas, las líneas de artículo, marca, grupo, prefamilia y familia, y todos los subdistribuidores de la tabla.
+
+2. articulos/buscar Y articulos/consultar DAN 500 con cualquier dato (14403, 0777, "magdalenas aceite")
+   A las 18:39: "Error interno al consultar artículos. Referencia: 20261223183927-adedad. Detalle: Se ha producido un error de conversión."
+   (Antes: 18:08 SQL0104 EXISTS no válido; 18:18 SQL0115 IN no válido; 18:29 faltaba un parámetro.)
+   Además, consultar limita "dato" a 10 caracteres; para buscar por descripción necesitamos más (¿30?). ¿Qué diferencia hay entre buscar y consultar?
+
+Gracias.

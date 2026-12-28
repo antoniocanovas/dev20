@@ -149,6 +149,37 @@ Reglas:
   Dirección: `…/webhook/ayc-vencimientos?tipo=surtidos&hasta=31/12/2026` (mismo usuario y contraseña que el chat;
   en la copia de pruebas, `ayc-vencimientos-02`).
 
+### Novedades del 23/12/2026 (en producción desde el 23/12/2026 a las 19:11)
+
+- **Fecha fin obligatoria en las altas** de precios especiales, descuentos y surtidos: si no la dicen, el chat la
+  pregunta (ya no pone 31/12/2500 por defecto). En una modificación, si no se da, se queda la de la línea.
+- **Artículos bloqueados:** no se dan de alta líneas de un artículo bloqueado (p. ej. el 0129). La API no los
+  devuelve en `articulos/listar` y además rechaza el alta ("El artículo 0129 está bloqueado"). Los clientes
+  bloqueados tampoco salen: la API ya no los devuelve en búsquedas ni en las listas de clientes de una tabla.
+- **Agrupaciones con un subdistribuidor "solo sus productos":** la API ya acepta la línea y la vista previa dice
+  cuántos artículos activos tiene la agrupación y cuántos no son de su proveedor (p. ej. "Grupo GRANEA + marca
+  DULCES tiene 17 artículos activos: 17 no son de su proveedor"). Una agrupación sin artículos activos (código mal
+  puesto) no se da de alta.
+- **Agrupaciones de un artículo sin línea en la tabla:** salen de `articulos/listar`, aunque el artículo no esté en
+  ninguna tabla. En el alta de un artículo, la vista previa ya dice su descripción y marca.
+- **Buscar tablas por su descripción** ("el surtido de El Corte Inglés" → CSA 190), en los tres tipos.
+- **Surtido autorizado:** en un alta de precio especial o descuento de un artículo para un cliente concreto, se
+  comprueba con `surtidos/autorizado` que el artículo está en su surtido y, si no, se bloquea el alta. Si solo se da
+  el número de la tabla, no se comprueba. Activado el 28/12/2026 (ver *Novedades del 28/12/2026*).
+
+### Novedades del 28/12/2026 (en producción desde el 28/12/2026 a las 09:04)
+
+- **Surtido autorizado activado** (`COMPROBAR_AUTORIZADO = True`): el desarrollador arregló `surtidos/autorizado`, que
+  ya distingue por artículo, agrupaciones, fechas y artículos bloqueados. Ejemplo: "descuento del 5 % al 99999 para el
+  4300016289" → "El artículo 99999 (EUROPALET) no está autorizado en el surtido 242 (UPPER CADENA 14 EDI)…".
+- **Buscar artículos por nombre con `articulos/buscar`:** cuando el artículo buscado por palabras no tiene línea propia
+  en la tabla, sus agrupaciones salen de `articulos/buscar` (antes se descargaban todas las líneas de precios
+  especiales, 3,5 MB). La API busca el texto tal cual y en orden ("poker vainilla" no da nada), así que se le pide la
+  palabra más larga y el flujo filtra por todas: "custodio magdalenas" encuentra 0773 y 0777. No devuelve bloqueados.
+  Si no hay ninguno: "No hay ningún artículo activo con esa descripción".
+- **"Magdalenas" = "madalenas":** en el ERP se escribe MADALENAS, sin g; la búsqueda lo trata igual (`plano` en
+  `comun.js`).
+
 ### Lo que todavía no hace
 
 - **Consultar pedidos, facturas, albaranes o stock.**
@@ -370,20 +401,16 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
   cambio, con una sola confirmación; vista previa, código de confirmación y registro (con `codigoTablaAnterior`).
   Falta decidir:
   - **Quitar la tabla a un cliente:** propuesta, asignar la **998** (sin precios o descuentos) con confirmación y no
-    ofrecer la 999, que es "cliente bloqueado". En surtidos no se puede: la 998 y la 999 no existen como tabla.
+    ofrecer la 999, que es "cliente bloqueado". En surtidos, `asignarCliente` con `codigoTabla: 0` (respuesta del
+    desarrollador, 23/12/2026).
   - OK para probar `crear` en descuentos y surtidos (dejaría una tabla de prueba vacía en cada uno).
-- **Pedido al técnico de la API (21/12/2026)**, mensaje en `MENSAJE_DESARROLLADOR_20261221.txt`:
-  - aceptar líneas de agrupación con un subdistribuidor "solo sus productos"; el chat avisará de cuántos artículos
-    son del proveedor y cuántos no. En precios y descuentos, ¿con qué subdistribuidor se valida?
-  - `GET api/articulos/listar` por grupo, marca, prefamilia, familia o artículo, con los proveedores de cada
-    artículo. Sirve para el aviso anterior y para saber las agrupaciones de un artículo que no está en ninguna tabla;
-  - filtros `codigoPreFamilia` y `codigoFamilia` en los tres `listarProductos`. Hoy se filtra en n8n;
-  - recuentos en `listarClientes`: clientes bloqueados, activos y con el subdistribuidor bloqueado, para la
-    información del surtido;
-  - 401 → 400 sin `subEmpresa`; 500 → 400 con un `codigoTabla` demasiado largo; borrar o renombrar tablas; cómo
-    quitar el surtido a un cliente; la columna `PRECIOESINCREMENTOSN`.
-- **Datos de prueba que quedan en el ERP de pruebas (21/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
-  30/06/2027; precios especiales 1000 "PRUEBA CHAT IA" con tres líneas de agrupación. La API no deja borrarlas.
+- **Mensaje al desarrollador del 23/12/2026** (`MENSAJE_DESARROLLADOR_20261223.txt`): RESUELTO y comprobado el
+  28/12/2026 (ver Anexo C). Queda sin contestar qué diferencia hay entre `articulos/buscar` y `articulos/consultar`
+  (devuelven lo mismo). Lo del mensaje del 21/12 está resuelto: borrar o renombrar tablas se hace en Contacisa y un cliente se queda sin
+  surtido con `surtidos/asignarCliente` y `codigoTabla: 0` (sin probar).
+- **Pasar a producción** lo del 23/12 cuando se dé por bueno en la copia 02 (`sh n8n/instalar.sh`).
+- **Datos de prueba que quedan en el ERP de pruebas (21/12 y 23/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
+  30/06/2027, y grupos GINFUS y GRANEA con JESUS NAVARRO (4400000554) hasta el 31/01/2027; precios especiales 1000 "PRUEBA CHAT IA" con tres líneas de agrupación. La API no deja borrarlas.
 - **Subdistribuidores nuevos:** `NOMBRES_CF` (`comun.js`) tiene los diez conocidos, sacados de
   `clientes/consultarClientes`. Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añada.
 - Confirmar con AYC qué significan exactamente `SOLOENDOSO`, `FINDESERVI` y `CSACLIENTE` para la venta.
@@ -561,6 +588,56 @@ Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regener
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 28/12/2026: autorizado y articulos/buscar ya funcionan; activados en la copia 02
+
+- **Sonda de solo lectura** (flujo temporal, borrado): `surtidos/autorizado` da lo esperado en todos los casos: true
+  0777/242, 0132/190 (grupo TARCRI), 14403/242 y 0263/190 (línea propia); false 99999/242, 0263/242 y 0777 con fecha
+  01/01/2020; con la línea de grupo GRANEA del 0554 en la 190 (23/12/2026–31/01/2027), el 0777 da false el 22/12/2026,
+  true el 15/01/2027 y false el 01/02/2027; el 0132 da false el 01/07/2027. Bloqueado 0129 → false, motivo "El
+  artículo está bloqueado."; cliente inexistente → 404; artículo inexistente → 400. Respuesta `{autorizado,
+  codigoCliente, codigoArticulo, descripcionArticulo, codigoTabla, descripcionTabla, motivo (solo si false)}`.
+- `articulos/buscar` y `articulos/consultar` (200, misma respuesta): `{dato, numeroArticulos, articulos[codigoArticulo,
+  referenciaAlternativa, descripcion, codigoMarca, codigoGrupo, codigoPreFamilia, codigoFamilia, subEmpresa,
+  coincidencia]}`. Buscan por código, referencia alternativa o del proveedor y parte de la descripción (texto seguido,
+  en orden); más de 10 caracteres ya vale; sin tope de resultados (CHOCO → 337); `dato` vacío → 400; sin bloqueados.
+- **Copia 02 (instalada el 28/12 a las 09:00, herramientas y registro):** `COMPROBAR_AUTORIZADO = True`; `API
+  artículo` llama a `articulos/buscar?dato=<palabra más larga>` (con código, `articulos/listar` como antes);
+  `plano` trata MAGDALEN como MADALEN. Subflujo OK: descuentos 14 "poker vainilla" (19598 y 19601 por la general),
+  "custodio magdalenas", sin resultados; altas sin confirmar: 0777 → vista previa, 99999 y 0263 → bloqueadas por el
+  surtido, con solo la tabla 14 → vista previa. Agente OK con las dos preguntas.
+- **Producción (28/12 a las 09:04, herramientas y registro):** copias en
+  `/root/backups/AycHerramientas1_20261228_0804.json` y `AycRegistroCamb1_20261228_0804.json` (hora UTC). Agente OK:
+  "custodio magdalenas" (0773 y 0777 por la general, 6 %) y alta de descuento del 0263 bloqueada por el surtido 242.
+
+### 23/12/2026: API nueva (artículos, autorizado, bloqueados), arreglo en producción y cambios en la copia 02
+
+- **API (sonda de solo lectura con flujo temporal):** `articulos/listar` (al menos un filtro, AND, ignora los ceros
+  a la izquierda) → `{numeroArticulos, numeroBloqueados, articulos[codigoArticulo, descripcion, codigoMarca,
+  codigoGrupo, codigoPreFamilia, codigoFamilia, proveedores[]]}`, sin los bloqueados; un código que no existe da 400
+  "Artículo inexistente". `…/listar?descripcion=&codigoTabla=` → `{numeroTablas, tablas[codigoTabla, descripcion,
+  tipo]}`, no distingue mayúsculas. `listarProductos` filtra ya por `codigoPreFamilia` y `codigoFamilia`.
+  `listarClientes` y los tres `consultar` cuentan solo los no bloqueados y dan `numeroBloqueados` (PES 14: 181 + 30).
+  `surtidos/autorizado?codigoCliente&codigoArticulo&fecha(dd/MM/yyyy)` → `{autorizado, codigoTabla,
+  descripcionTabla, motivo}`, pero responde lo mismo para todos los artículos (siempre false o siempre true según la
+  versión). `articulos/buscar` y `articulos/consultar`: 500 con varios errores SQL seguidos.
+- **`consultarClientes` cambió de formato** (lista → `{dato, numeroClientes, numeroBloqueados, clientes}`) y el chat
+  de producción dejó de encontrar clientes. Arreglado en `leerApi` (`comun.js`, admite también `articulos` y
+  `tablas`) e instalado en producción solo el flujo de herramientas el 23/12 a las 18:30 (copia
+  `/root/backups/AycHerramientas1_20261223_1730.json`, hora UTC); antes se comprobó que el publicado era igual al del
+  repositorio. Probado con el agente.
+- **Escrituras en el ERP de pruebas:** la API acepta líneas de agrupación con un subdistribuidor "solo sus
+  productos" (CSA 190, GINFUS y GRANEA con 4400000554 hasta el 31/01/2027); rechaza el alta del artículo bloqueado
+  0129 en la PES 1000 (400 "Línea 1: El artículo 0129 está bloqueado."; no se escribió nada). 400 comprobados:
+  `subEmpresa` inválida o vacía y `codigoTabla` de más de 5 cifras.
+- **Copia 02 (instalada el 23/12 a las 18:50, los tres flujos):** `API proveedores act` → `API artículos act`
+  (`articulos/listar` con el artículo o la agrupación); `¿Autorizado?` + `API autorizado` (apagado con
+  `COMPROBAR_AUTORIZADO`); `plan_actualizacion.js` con bloqueados, agrupación sin artículos, aviso de proveedor por
+  recuento, fecha fin obligatoria en altas y descripción del artículo en la vista previa; `API artículo` usa
+  `articulos/listar` con un código; `API líneas` pasa prefamilia y familia; herramienta `buscar_tablas` (Preparar
+  tablas → API tablas, de una en una → Normalizar tablas, `tablas.js`); prompt: bloqueados, buscar tablas y fecha
+  fin. Probado con subflujo (tablas, avisos TARCRI y GRANEA+DULCES, 0129 bloqueado, XXXX99, grupo ZZZZZ, fecha fin,
+  14403 en descuentos 55, prefamilia) y con el agente (buscar tablas, fecha fin, vista previa de precio).
 
 ### 21/12/2026: vocabulario, cuatro agrupaciones, /nuevo y /FECHAFIN (copia 02 y producción)
 

@@ -6,21 +6,24 @@
 Desde el 20/12/2026 el chat está repartido en tres flujos (antes era uno solo que se llamaba a sí mismo):
 - Chat (chat-ia-clientes-ayc.json, id ChatIaClienAYC01): Chat → Agente clientes (modelo Claude de Anthropic, memoria
   y las herramientas consultar_clientes, consultar_precios_especiales, consultar_descuentos, consultar_surtido,
-  consultar_clientes_tabla, buscar_lineas, actualizar_precio_especial, actualizar_descuento y actualizar_surtido).
+  consultar_clientes_tabla, buscar_lineas, buscar_tablas, actualizar_precio_especial, actualizar_descuento y
+  actualizar_surtido).
   Todas las herramientas llaman al flujo de herramientas por su id fijo.
 - Herramientas (chat-ia-clientes-ayc-herramientas.json, id AycHerramientas1): Consulta (Execute Workflow Trigger) →
   Ver cliente → (API resolver cliente → Resolver cliente, si el cliente llega como nombre o CIF) → Entrada →
   Acción (Switch por el campo accion):
   - tablas (preciosEspeciales / descuentos / surtidos y actualizar…): ¿Buscar tabla? → API tabla (consultar) →
     Tabla → ¿Actualizar?. Si se da codigo_tabla se salta consultar.
-    - consultar: ¿Hay tabla? → API productos (listarProductos) → Ver artículo → (API artículo, si el artículo buscado
+    - consultar: ¿Hay tabla? → API productos (listarProductos) → Ver artículo → (API artículo: articulos/listar o articulos/buscar, si el artículo buscado
       no tiene línea propia: su marca y su grupo) → ¿Surtido? → Normalizar condiciones o Normalizar surtido.
-    - actualizar…: Preparar actualización → API clientes act (listarClientes) → API líneas act →
-      (con artículo: API proveedores act, listarProveedores) → Plan actualización → (vista previa | ¿Ejecutar? →
-      API actualizar → Resultado actualización → Tabla registro → Registro → Respuesta).
+    - actualizar…: Preparar actualización → API clientes act (listarClientes) → API líneas act → API artículos act
+      (articulos/listar: el artículo o los de la agrupación, sin bloqueados) → ¿Autorizado? → (API autorizado,
+      surtidos/autorizado: alta de precio o descuento de un artículo para un cliente) → Plan actualización →
+      (vista previa | ¿Ejecutar? → API actualizar → Resultado actualización → Tabla registro → Registro → Respuesta).
   - clientes de una tabla (consultar_clientes_tabla): Preparar clientes tabla → API clientes tabla (listarClientes) →
     Normalizar clientes tabla.
   - líneas (buscar_lineas): Preparar líneas → API líneas (listarProductos sin tabla) → Normalizar líneas.
+  - tablas por descripción (buscar_tablas, 23/12/2026): Preparar tablas → API tablas (…/listar) → Normalizar tablas.
   - buscar clientes (el resto, consultar_clientes): API clientes → Normalizar, para poner el dato en mayúsculas,
     quitar los espacios de relleno y devolver como mucho 10 clientes al modelo.
 - Registro de cambios (chat-ia-clientes-ayc-registro.json, id AycRegistroCamb1): página "Cambios realizados"
@@ -67,6 +70,10 @@ WORKFLOW_ID = COPIA['id']
 # Las herramientas del agente llaman a este flujo (id fijo); los ficheros se llaman como el del chat con un sufijo.
 HERRAMIENTAS_ID = COPIA['herramientas']
 CREDENCIAL = {'httpHeaderAuth': {'id': 'AycApiKeyHeader1', 'name': 'API AYC (X-api-key)'}}
+# Altas de precios especiales y descuentos de un artículo para un cliente: comprobar antes que está autorizado en su
+# surtido (surtidos/autorizado; regla del 23/12/2026). Activado el 28/12/2026, cuando la API ya distingue (artículo,
+# agrupaciones, fechas y bloqueados); el 23/12 respondía siempre lo mismo.
+COMPROBAR_AUTORIZADO = True
 # Modelo desde el 20/12/2026: Anthropic directo (antes OpenRouter, credencial BAhp65TskxSwWt7J).
 ANTHROPIC = {'anthropicApi': {'id': 'D5TLkG0FRYrgJ3Ov', 'name': 'Inforges Anthropic'}}
 
@@ -78,6 +85,7 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 - Cada cliente tiene una tabla de precios especiales, una de descuentos y un surtido, y las tablas se comparten entre clientes.
 - Agrupaciones del artículo: grupo, prefamilia (p. ej. navidad, golosinas, chocolates), marca y familia. Son clasificaciones INDEPENDIENTES. Una línea puede ser de un artículo, de una agrupación (una o varias a la vez: vale para los artículos que las cumplen todas) o general; las agrupaciones no se desglosan en artículos. La línea del artículo manda; si no tiene, le afectan las de sus agrupaciones y, si no hay, la general. Si le afectan varias de agrupación, muéstralas todas: no se sabe cuál aplica el ERP (pendiente de confirmar con AYC).
 - Surtido o tabla CSA ("Relación subdistribuidor, cliente, artículo"; "CSA 190" = surtido 190): la lista CERRADA de lo que se le puede vender al cliente. Cada línea es de un subdistribuidor, el que hace el endoso ("para servicios por X" = endoso de X): "Genérico" vale lo haga quien lo haga; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173), solo cuando lo hace él. El surtido 999 significa que no tiene surtido (no que pueda comprar de todo). Un subdistribuidor no tiene surtido propio: sus líneas están dentro de los surtidos de los clientes; pregunta de qué surtido (número) y consúltalo con codigo_tabla y cliente_factura.
+- Los clientes y los artículos bloqueados no cuentan: la API no los devuelve (ni en búsquedas ni en las listas de clientes de una tabla) y no se dan de alta líneas de artículos bloqueados.
 - Dulcesol, Hermanos Juan, Lago, BePlus... son marcas de artículos, no clientes: en "¿qué podemos llevar a X de Hermanos Juan?", X es el cliente y Hermanos Juan, el filtro de artículo.
 
 ## Comandos (valen en mayúsculas o minúsculas: /FECHAFIN, /fechafin, /FechaFin…)
@@ -90,11 +98,12 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 3. Las herramientas de consulta devuelven la respuesta ya preparada en texto: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. A una pregunta concreta ("¿qué descuento tiene X?"), contesta primero en una frase y después muestra lo que importa.
 4. "¿Puedo venderle X?": SÍ si X aparece suelto en el surtido o entra por una agrupación (si el subdistribuidor no es Genérico, añade que solo cuando el endoso lo hace él); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno; si no se saben sus agrupaciones, pide el código exacto del artículo.
 5. Líneas sin un cliente concreto (buscar_lineas): si no dicen el tipo, pregunta o haz una llamada por cada tipo que encaje. "En diciembre" = vence_desde 01/12 y vence_hasta 31/12. Para "más" o "las siguientes", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. No hay filtro por cliente: para un cliente, usa su tabla.
-6. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.
+6. Para buscar una tabla por su descripción ("el surtido de El Corte Inglés", "las tablas de UPPER"), usa buscar_tablas (con tipo si se sabe; si no, busca en los tres) y muestra el resultado tal cual; después consulta la que elijan por su número.
+7. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.
 
 ## Altas y modificaciones
 Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido, pero NO borrarlas: si piden quitar una, dilo y ofrece cerrarla poniéndole fecha fin. Siempre en este orden:
-a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla ("CSA 190" → 190). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque); si no las dicen, déjalas vacías.
+a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla ("CSA 190" → 190). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.
 b) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes añadiendo "y N más" si hay más; si es null, avisa de que puede estar compartida. Termina con "¿Confirmas el cambio?" y, al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
 c) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).
 d) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.
@@ -116,6 +125,9 @@ LINEAS_DESC = ('Busca líneas de precios especiales, descuentos o surtido en TOD
                'Páginas de 150 líneas (pagina). formato = fechafin para el informe del comando /FECHAFIN (tabla con las '
                'líneas que vencen entre un mes antes de vence_hasta y vence_hasta). Devuelve texto ya preparado (por tabla '
                'y marca, con totales, o la tabla del informe) y hay_mas.')
+TABLAS_DESC = ('Busca tablas de precios especiales, descuentos o surtido (CSA) por parte de su descripción (p. ej. '
+               '"CORTE" → CSA 190 EL CORTE INGLES) o por su número, sin saber el cliente. Devuelve texto ya preparado '
+               '(número y descripción de cada tabla, por tipo).')
 CONDICIONES_DESC = ('Consulta la tabla de {que} de un cliente (por su código, nombre o CIF) o una tabla por su número. '
                     'articulo filtra por código o palabras (descripción, marca o grupo). Devuelve texto con la respuesta ya '
                     'preparada (líneas generales, de marca y de grupo, artículos y, si el artículo buscado no tiene línea '
@@ -186,7 +198,7 @@ def herramienta_actualizar(id_, nombre, pos, accion, que, valor=None, cliente_fa
             codigo_prefamilia="={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             codigo_familia="={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             fecha_desde="={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa; vacío = por defecto (alta: hoy; modificación: la de la línea)', 'string', '') }}",
-            fecha_fin="={{ $fromAI('fecha_fin', 'Fecha fin dd/mm/aaaa; vacío = por defecto (alta: sin fin; modificación: la de la línea)', 'string', '') }}",
+            fecha_fin="={{ $fromAI('fecha_fin', 'Fecha fin dd/mm/aaaa: obligatoria en un alta (pregúntala si no la dicen); en una modificación, vacío = la de la línea', 'string', '') }}",
             confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
             **extra),
     })
@@ -220,13 +232,14 @@ def regla(salida, condicion):
     }
 
 
-def api(id_, nombre, pos, url, parametros, timeout=15000):
+def api(id_, nombre, pos, url, parametros, timeout=15000, batching=False):
     """HTTP Request a la API de AYC: respuesta como texto (un array vacío daría 0 items y el subflujo no
     devolvería nada) y sin cortar el flujo si falla (el error lo trata el Code siguiente).
     2 intentos con 0,3 s entre ellos: la API da a veces un 500 que se arregla al repetir (p. ej. con CARTAGENA).
     n8n reintenta también los 4xx, que siempre dan lo mismo: con 3 intentos y 1 s de espera, un 404 ("no hay
     tabla") tardaba 2,6 s; así tarda ~0,7 s. No se usa neverError porque entonces tampoco se reintentan los 500.
-    Tiempo máximo 15 s por intento (antes 30 s × 3)."""
+    Tiempo máximo 15 s por intento (antes 30 s × 3). batching: con varios items, las peticiones de una en una (en
+    paralelo tumban la API)."""
     return nodo(id_, nombre, 'n8n-nodes-base.httpRequest', 4.2, pos, {
         'method': 'GET',
         'url': url,
@@ -235,7 +248,7 @@ def api(id_, nombre, pos, url, parametros, timeout=15000):
         'sendQuery': True,
         'queryParameters': {'parameters': parametros + [{'name': 'subEmpresa', 'value': SUBEMPRESA}]},
         'options': {'response': {'response': {'responseFormat': 'text', 'outputPropertyName': 'data'}},
-                    'timeout': timeout},
+                    'timeout': timeout, **({'batching': {'batch': {'batchSize': 1}}} if batching else {})},
     }, credentials=CREDENCIAL, retryOnFail=True, maxTries=2, waitBetweenTries=300,
         onError='continueRegularOutput')
 
@@ -333,6 +346,15 @@ nodes = [
             codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de tabla para ver solo sus líneas; vacío para todas', 'string', '') }}",
             pagina="={{ $fromAI('pagina', 'Página de 150 líneas: vacío o 1 la primera; 2 para «muestra las siguientes» tras la 1, etc.', 'string', '') }}"),
     }),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed0', 'buscar_tablas', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [2200, 300], {
+        'description': TABLAS_DESC,
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
+        'workflowInputs': entradas(
+            accion='buscarTablas',
+            tipo="={{ $fromAI('tipo', 'preciosEspeciales, descuentos o surtidos; vacío para buscar en los tres', 'string', '') }}",
+            dato="={{ $fromAI('dato', 'Parte de la descripción de la tabla (p. ej. CORTE, UPPER); vacío si se da codigo_tabla', 'string', '') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla, solo si se busca por número; si no, vacío', 'string', '') }}"),
+    }),
     # Comando /nuevo (21/12/2026): empieza una operación y un cliente nuevos. Se borra la memoria de la conversación
     # (Chat Memory Manager con la misma Memoria del agente) en vez de pedirle al modelo que olvide, para que no mezcle
     # nada de antes. El chat responde con la salida del último nodo ({ output }).
@@ -369,6 +391,7 @@ nodes_herramientas = [
             regla('tablas', f'={{{{ Object.keys({BASES}).includes($json.accion) }}}}'),
             regla('clientes de una tabla', '={{ $json.accion === "clientesTabla" }}'),
             regla('líneas', '={{ $json.accion === "lineas" }}'),
+            regla('tablas por descripción', '={{ $json.accion === "buscarTablas" }}'),
         ]},
         'options': {'fallbackOutput': 'extra', 'renameFallbackOutput': 'buscar clientes'},
     }),
@@ -392,8 +415,19 @@ nodes_herramientas = [
             {'name': 'codigoArticulo', 'value': '={{ $json.codigo_articulo }}'},
             {'name': 'codigoMarca', 'value': '={{ $json.codigo_marca }}'},
             {'name': 'codigoGrupo', 'value': '={{ $json.codigo_grupo }}'},
+            {'name': 'codigoPreFamilia', 'value': '={{ $json.codigo_prefamilia }}'},
+            {'name': 'codigoFamilia', 'value': '={{ $json.codigo_familia }}'},
         ], timeout=60000),
     codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e63', 'Normalizar líneas', [1320, 900], 'lineas.js', modo='normalizar'),
+    # Tablas por descripción (buscar_tablas, 23/12/2026): un item por tipo, peticiones de una en una.
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed1', 'Preparar tablas', [660, 1200], 'tablas.js', modo='preparar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed2', '¿Tablas preparado?', [880, 1200], '={{ !$json.error }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed3', 'API tablas', [1100, 1100],
+        f'={{{{ "{API}/" + $json.base + "/listar" }}}}', [
+            {'name': 'descripcion', 'value': '={{ $json.descripcion }}'},
+            {'name': 'codigoTabla', 'value': '={{ $json.codigo_tabla }}'},
+        ], batching=True),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed4', 'Normalizar tablas', [1320, 1100], 'tablas.js', modo='normalizar'),
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e12', '¿Buscar tabla?', [440, -100],
        '={{ !String($json.codigo_tabla || "").trim() && !!String($json.codigo_cliente || "").trim() }}'),
     api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e13', 'API tabla', [660, -200],
@@ -408,12 +442,13 @@ nodes_herramientas = [
         f'={{{{ "{API}/" + $("Entrada").first().json.accion + "/listarProductos" }}}}', [
             {'name': 'codigoTabla', 'value': '={{ $json.tabla.codigo }}'},
         ]),
-    # Artículo buscado sin línea propia en la tabla: su marca y su grupo, de sus líneas en todas las tablas.
+    # Artículo buscado sin línea propia en la tabla: sus agrupaciones. Con código, articulos/listar (23/12/2026); con
+    # palabras, articulos/buscar con la palabra más larga (28/12/2026; antes, todas las líneas de precios especiales).
     codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e50', 'Ver artículo', [1760, -200], 'ver_articulo.js'),
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e51', '¿Buscar artículo?', [1980, -200], '={{ $json.buscar === true }}'),
     api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e52', 'API artículo', [2200, -300],
-        f'={{{{ "{API}/" + $json.base + "/listarProductos" }}}}', [
-            {'name': 'codigoArticulo', 'value': '={{ $json.codigo }}'},
+        f'={{{{ "{API}/articulos/" + ($json.codigo ? "listar" : "buscar") }}}}', [
+            {'name': '={{ $json.codigo ? "codigoArticulo" : "dato" }}', 'value': '={{ $json.codigo || $json.dato }}'},
         ], timeout=60000),
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e19', '¿Surtido?', [2420, -100],
        '={{ $("Entrada").first().json.accion === "surtidos" }}'),
@@ -437,12 +472,26 @@ nodes_herramientas = [
             {'name': 'codigoMarca', 'value': '={{ $("Preparar actualización").first().json.base === "surtidos" ? "" : $("Preparar actualización").first().json.producto.codigoMarca }}'},
             {'name': 'codigoGrupo', 'value': '={{ $("Preparar actualización").first().json.base === "surtidos" ? "" : $("Preparar actualización").first().json.producto.codigoGrupo }}'},
         ]),
-    # Con artículo: sus proveedores y su código interno (articulos/listarProveedores, 03/12/2026), para saber si existe y
-    # si un cliente factura que solo vende sus productos lo puede llevar. Plan actualización lee los dos nodos por su nombre.
-    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', '¿Proveedores?', [1540, 600],
-       '={{ !!$("Preparar actualización").first().json.producto.codigoArticulo }}'),
-    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'API proveedores act', [1650, 700], f'{API}/articulos/listarProveedores', [
+    # Artículos del producto (articulos/listar, 23/12/2026; antes articulos/listarProveedores): el artículo (si existe y no
+    # está bloqueado, y sus proveedores) o los artículos activos de la agrupación (aviso de los que no son del
+    # subdistribuidor). Plan actualización lo lee por el nombre del nodo.
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'API artículos act', [1540, 600], f'{API}/articulos/listar', [
         {'name': 'codigoArticulo', 'value': '={{ $("Preparar actualización").first().json.producto.codigoArticulo }}'},
+        {'name': 'codigoGrupo', 'value': '={{ $("Preparar actualización").first().json.producto.codigoGrupo }}'},
+        {'name': 'codigoMarca', 'value': '={{ $("Preparar actualización").first().json.producto.codigoMarca }}'},
+        {'name': 'codigoPreFamilia', 'value': '={{ $("Preparar actualización").first().json.producto.codigoPreFamilia }}'},
+        {'name': 'codigoFamilia', 'value': '={{ $("Preparar actualización").first().json.producto.codigoFamilia }}'},
+    ]),
+    # Precio especial o descuento de un artículo para un cliente (no si solo se da la tabla): ¿está autorizado en su
+    # surtido en la fecha desde? (surtidos/autorizado, 23/12/2026). Con COMPROBAR_AUTORIZADO = False no se llama.
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', '¿Autorizado?', [1650, 450],
+       '={{ ' + ('true' if COMPROBAR_AUTORIZADO else 'false') + ' && $("Preparar actualización").first().json.base !== "surtidos"'
+       ' && !!$("Preparar actualización").first().json.producto.codigoArticulo'
+       ' && !!$("Preparar actualización").first().json.codigo_cliente }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed5', 'API autorizado', [1700, 350], f'{API}/surtidos/autorizado', [
+        {'name': 'codigoCliente', 'value': '={{ $("Preparar actualización").first().json.codigo_cliente }}'},
+        {'name': 'codigoArticulo', 'value': '={{ $("Preparar actualización").first().json.producto.codigoArticulo }}'},
+        {'name': 'fecha', 'value': '={{ $("Preparar actualización").first().json.fecha_desde || $now.setZone("Europe/Madrid").toFormat("dd/MM/yyyy") }}'},
     ]),
     codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e36', 'Plan actualización', [1760, 500], 'plan_actualizacion.js'),
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e37', '¿Ejecutar?', [1870, 500], '={{ $json.ejecutar === true }}'),
@@ -571,6 +620,8 @@ nodes_registro = [
             {'name': 'codigoArticulo', 'value': '={{ $json.codigo_articulo }}'},
             {'name': 'codigoMarca', 'value': '={{ $json.codigo_marca }}'},
             {'name': 'codigoGrupo', 'value': '={{ $json.codigo_grupo }}'},
+            {'name': 'codigoPreFamilia', 'value': '={{ $json.codigo_prefamilia }}'},
+            {'name': 'codigoFamilia', 'value': '={{ $json.codigo_familia }}'},
         ], timeout=60000),
     codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb5', 'Normalizar líneas', [1100, 400], 'lineas.js', modo='normalizar'),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb6', 'Página vencimientos', 'n8n-nodes-base.code', 2, [1320, 450], {
@@ -644,6 +695,7 @@ connections = {
     'actualizar_surtido': enlace('Agente clientes', 'ai_tool'),
     'consultar_clientes_tabla': enlace('Agente clientes', 'ai_tool'),
     'buscar_lineas': enlace('Agente clientes', 'ai_tool'),
+    'buscar_tablas': enlace('Agente clientes', 'ai_tool'),
 }
 
 connections_herramientas = {
@@ -654,13 +706,17 @@ connections_herramientas = {
     'Resolver cliente': enlace('¿Cliente resuelto?'),
     '¿Cliente resuelto?': bifurca('Entrada', 'Sin ejecutar'),
     'Entrada': enlace('Acción'),
-    'Acción': salidas('¿Buscar tabla?', 'Preparar clientes tabla', 'Preparar líneas', 'API clientes'),
+    'Acción': salidas('¿Buscar tabla?', 'Preparar clientes tabla', 'Preparar líneas', 'Preparar tablas', 'API clientes'),
+    'Preparar tablas': enlace('¿Tablas preparado?'),
+    '¿Tablas preparado?': bifurca('API tablas', 'Sin ejecutar'),
+    'API tablas': enlace('Normalizar tablas'),
     'Preparar actualización': enlace('¿Preparado?'),
     '¿Preparado?': bifurca('API clientes act', 'Sin ejecutar'),
     'API clientes act': enlace('API líneas act'),
-    'API líneas act': enlace('¿Proveedores?'),
-    '¿Proveedores?': bifurca('API proveedores act', 'Plan actualización'),
-    'API proveedores act': enlace('Plan actualización'),
+    'API líneas act': enlace('API artículos act'),
+    'API artículos act': enlace('¿Autorizado?'),
+    '¿Autorizado?': bifurca('API autorizado', 'Plan actualización'),
+    'API autorizado': enlace('Plan actualización'),
     'Plan actualización': enlace('¿Ejecutar?'),
     '¿Ejecutar?': bifurca('API actualizar', 'Sin ejecutar'),
     'API actualizar': enlace('Resultado actualización'),

@@ -81,7 +81,7 @@ if (fuera) {
   fuera.forEach((a) => lin.push(`- ${a.articulo} ${a.descripcion} no tiene línea propia (${clasif(a)}): ${aplica(a)}.`));
   if (fuera.length > 1) lin.push('Si busca uno concreto, pregunta cuál es.');
 } else if (encontrados && sinArticulo.length) {
-  lin.push('No aparece en ninguna tabla de precios, así que no se sabe su grupo, prefamilia, marca ni familia: con el código exacto se puede comprobar; si no, le afectaría la línea de su agrupación si la tiene y, si no, la general.');
+  lin.push('No hay ningún artículo activo con esa descripción (los bloqueados no salen): prueba con otras palabras o con el código.');
 }
 
 return [{

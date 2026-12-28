@@ -141,7 +141,7 @@ if (fuera) {
       + (por.length ? `SÍ se le puede vender, por ${por.join(' y por ')}.` : 'NO está en su surtido (no entra por ninguna agrupación).'));
   });
 } else if (encontrados && agrupaciones.length) {
-  lin.push('No aparece en ninguna tabla de precios, así que no se sabe su grupo, prefamilia, marca ni familia: puede entrar por las agrupaciones de arriba; con el código exacto se puede comprobar.');
+  lin.push('No hay ningún artículo activo con esa descripción (los bloqueados no salen): prueba con otras palabras o con el código.');
 }
 
 return [{

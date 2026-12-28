@@ -66,13 +66,17 @@ function leerApi(r, que, lista = false) {
   } catch (err) {
     return { error: `La API de ${que} ha devuelto una respuesta no válida.` };
   }
+  // consultarClientes devuelve desde el 23/12/2026 {dato, numeroClientes, numeroBloqueados, clientes} (solo no bloqueados).
+  // Igual articulos/listar {numeroArticulos, numeroBloqueados, articulos} y …/listar {numeroTablas, tablas}.
+  if (lista && !Array.isArray(d)) d = [d?.clientes, d?.articulos, d?.tablas].find(Array.isArray) || d;
   if (lista && !Array.isArray(d)) return { error: d?.mensaje || `La API de ${que} ha dado un error.` };
   return { datos: d };
 }
 
 // Búsqueda por palabras en las descripciones, sin tildes ni mayúsculas y sin palabras vacías
 // ("poker de vainilla" → POKER, VAINILLA). aciertos(texto) = cuántas palabras de la búsqueda contiene el texto.
-const plano = (s) => t(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+// En el ERP es "MADALENA" (sin g): "magdalenas" se busca como "madalenas" (28/12/2026).
+const plano = (s) => t(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/MAGDALEN/g, 'MADALEN');
 const VACIAS = new Set(['DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'CON', 'Y', 'EN', 'AL', 'A', 'UN', 'UNA', 'PARA', 'POR']);
 function buscador(busqueda) {
   const palabras = plano(busqueda).split(/[\s,.;]+/).filter((w) => w && !VACIAS.has(w));
@@ -125,8 +129,10 @@ const agrupacionTxt = (l) => {
 // art: { codigo_marca, codigo_grupo, prefamilia, familia } (los que se sepan).
 const incluye = (l, art) => DIMENSIONES.every(([c]) => !l[c] || l[c] === art[c]);
 
-// Agrupaciones (marca, grupo, prefamilia y familia) de artículos que no tienen línea propia en la tabla consultada,
-// sacadas de las líneas de ese artículo en cualquier tabla (nodo "API artículo": listarProductos sin tabla). Devuelve
+// Agrupaciones (marca, grupo, prefamilia y familia) de artículos que no tienen línea propia en la tabla consultada
+// (nodo "API artículo": con un código, articulos/listar desde el 23/12/2026, que da las del ERP aunque el artículo no
+// tenga ninguna línea y no devuelve los bloqueados; con palabras, articulos/buscar desde el 28/12/2026, tampoco con
+// bloqueados; ninguno de los dos da la descripción de la marca ni del grupo, solo sus códigos). Devuelve
 // como mucho 5 artículos distintos { articulo, descripcion, codigo_marca, marca, codigo_grupo, grupo, prefamilia,
 // familia } que coinciden con la búsqueda (código o palabras).
 function articulosFuera(busqueda) {

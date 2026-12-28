@@ -1,11 +1,12 @@
 // Código del nodo "Ver artículo" del flujo chat-ia-clientes-ayc.json (build_workflow.py lo copia en el JSON, precedido
-// de comun.js). Al consultar una tabla filtrando por un artículo, decide si hay que buscarlo en las demás tablas
-// (nodo API artículo: listarProductos de precios especiales sin tabla) para saber su grupo, prefamilia, marca y familia. Solo hace falta
-// si el artículo no tiene línea propia en la tabla y la tabla tiene líneas de marca, de grupo o generales.
-// Devuelve { buscar, base, codigo }: con un código numérico se busca solo ese artículo; con palabras, todas las
-// líneas (3,5 MB, unos 3 s), y Normalizar condiciones / Normalizar surtido filtran por las palabras.
-// Se busca siempre en precios especiales: la marca y el grupo son del artículo, y es la que más líneas tiene (9141 el
-// 18/11/2026; el 14403, p. ej., no tiene ninguna línea de descuentos). Surtidos no sirve: exige tabla.
+// de comun.js). Al consultar una tabla filtrando por un artículo, decide si hay que buscar su grupo, prefamilia, marca y
+// familia (nodo API artículo). Solo hace falta si el artículo no tiene línea propia en la tabla y la tabla tiene líneas
+// de agrupación o generales. Devuelve { buscar, base, codigo }:
+// - con un código numérico, API artículo llama a articulos/listar?codigoArticulo= (23/12/2026): las agrupaciones del
+//   ERP aunque el artículo no tenga ninguna línea (antes, sus líneas en todas las tablas de precios especiales);
+// - con palabras, articulos/buscar?dato= con la palabra más larga (28/12/2026; antes, todas las líneas de precios
+//   especiales, 3,5 MB): la API busca el texto tal cual, en orden ("poker vainilla" no da nada), así que se le pide una
+//   palabra y Normalizar condiciones / Normalizar surtido filtran por todas. No devuelve los bloqueados.
 const e = $('Entrada').first().json;
 const tipo = TIPOS[e.accion];
 const b = t(e.articulo);
@@ -24,4 +25,6 @@ const esta = conArticulo.some((p) => (porCodigo ? sinCeros(p.codigoArticulo) ===
 const otras = lista.filter((p) => !t(p.codigoArticulo)
   && (t(p.codigoMarca) || t(p.codigoGrupo) || t(p.codigoPreFamilia) || t(p.codigoFamilia) || tipo.campo));
 if (esta || !otras.length) return no;
-return [{ json: { buscar: true, base: 'preciosEspeciales', codigo: porCodigo ? b : '' } }];
+if (porCodigo) return [{ json: { buscar: true, codigo: b } }];
+const larga = palabras.reduce((m, w) => (w.length > m.length ? w : m), '');
+return larga ? [{ json: { buscar: true, codigo: '', dato: larga } }] : no;
