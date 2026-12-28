@@ -1,0 +1,34 @@
+Asunto: AcisaAPI – autorizado y buscar ya funcionan; cuatro dudas nuevas (28/12)
+
+Hola:
+
+Hemos comprobado surtidos/autorizado, articulos/buscar y articulos/consultar: funcionan bien y ya están en el chat.
+También hemos probado crear, asignarCliente (con la tabla 0 para quitar el surtido) y cerrar líneas con fecha fin.
+Nos quedan estas dudas:
+
+1. preciosEspeciales/actualizar con un precio por debajo del de la tarifa 10: unas veces da 400 con mensaje y otras 500 sin él
+   - Tabla 1000, artículo 14403, precio 4 → 400 "el precio 4 es inferior al de la tarifa 10 (4,6)". Correcto.
+   - Tabla 1000, artículo 0777, precio 3 → 500 "Error interno al actualizar precios especiales. Referencia:
+     20261228092113-32b111". Con precio 30 se guardó bien, así que suponemos que es la misma validación. Debería dar 400 con el mensaje.
+
+2. ¿Esa validación se aplica también al MODIFICAR una línea que ya existe?
+   Para quitar un precio especial cerramos la línea con fecha fin = ayer y mandamos su precio actual. Si una línea antigua
+   tiene un precio que hoy está por debajo de la tarifa 10, ¿la API dejará cerrarla? Debería, porque solo cambia la fecha fin.
+   Además, en una modificación el mensaje dice "no se puede crear el precio especial", aunque no se esté creando nada.
+
+3. Líneas generales (sin artículo, marca, grupo, prefamilia ni familia)
+   actualizar las rechaza: 400 "indique al menos uno de: codigoMarca, codigoGrupo, codigoPreFamilia, codigoFamilia o
+   codigoArticulo". Por eso no se puede cerrar, por ejemplo, el descuento general del 6 % de la tabla de descuentos 14
+   (desde 01/07/2024, sin fin). ¿Se puede permitir modificar (al menos la fecha fin) y dar de alta las líneas generales?
+
+4. surtidos/crear sin codigoTabla dio la 994
+   En precios especiales y descuentos da el siguiente al máximo (1000, 1001), pero en surtidos ha dado la 994.
+   ¿Qué regla sigue?
+
+Y una que quedó sin contestar el 23/12: ¿qué diferencia hay entre articulos/buscar y articulos/consultar? En las
+pruebas devuelven lo mismo.
+
+Para que lo sepáis, en el ERP de pruebas quedan estas tablas de prueba vacías y sin clientes: precios 1001
+"PRUEBA CHAT IA 2", descuentos 1000 y surtido 994 "PRUEBA CHAT IA". Se pueden borrar desde Contacisa cuando queráis.
+
+Gracias.
