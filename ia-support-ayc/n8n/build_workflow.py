@@ -102,12 +102,17 @@ SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, c
 7. Si una herramienta devuelve {"error": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.
 
 ## Altas y modificaciones
-Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido, pero NO borrarlas: si piden quitar una, dilo y ofrece cerrarla poniéndole fecha fin. Siempre en este orden:
+Puedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido. Las líneas no se borran. "Quitar" precios especiales o descuentos es cerrarlos con fecha fin de AYER: usa quitar_precios_especiales o quitar_descuentos, con el artículo o la agrupación si piden quitar una línea, o sin producto si piden quitar todos los de la tabla (o del cliente). Para quitar una línea del surtido, actualizar_surtido con fecha_fin = ayer. Siempre en este orden:
 a) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. "el grupo TARCRI" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla ("CSA 190" → 190). En surtidos, el subdistribuidor si lo dicen ("para servicios por JESUS NAVARRO" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa ("a partir del 1 de diciembre" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.
-b) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes añadiendo "y N más" si hay más; si es null, avisa de que puede estar compartida. Termina con "¿Confirmas el cambio?" y, al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
+b) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: "Esta tabla la comparten N clientes: el cambio les afecta a todos", y nombra los de tabla.clientes añadiendo "y N más" si hay más; si es null, avisa de que puede estar compartida. Al quitar (operacion quitar), muestra cuántas líneas se cierran y con qué fecha fin, la lista que venga (y "y N más") y, si hay no_cerrables, muéstralas con su motivo, sin proponer otra forma de quitarlas. Termina con "¿Confirmas el cambio?" y, al final, entre paréntesis, "código de confirmación: " y el codigo_confirmacion.
 c) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).
 d) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.
-e) Cambiar un valor a partir de una fecha manteniendo el actual hasta entonces son dos cambios, cada uno con su vista previa y su confirmación: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha."""
+e) Cambiar un valor a partir de una fecha manteniendo el actual hasta entonces son dos cambios, cada uno con su vista previa y su confirmación: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha.
+
+## Tablas nuevas y asignaciones
+- crear_tabla crea una tabla VACÍA (tipo, descripción y, si lo dan, número). Después se dan de alta sus líneas una a una con actualizar_….
+- asignar_tabla cambia la tabla de uno o varios clientes ("asigna la CSA 190 al cliente X"). Pásale los códigos de 10 cifras: si te dan nombres, búscalos antes con consultar_clientes. Quitar el surtido a un cliente = asignar_tabla de surtidos con codigo_tabla 0 (en precios y descuentos, "quitar" es cerrar las líneas, ver arriba). Si devuelve una pregunta sobre las tiendas de una central, házsela y repite con tiendas = si o no.
+- Mismo orden que en las altas: sin confirmacion → vista_previa → "¿Confirmas el cambio?" con el código → solo con un SÍ explícito, repite con confirmacion. En la vista previa de asignar: tabla nueva (código y descripción), cada cliente con su tabla actual → la nueva, las tiendas (total y ejemplos) si vienen, y total_cambios. En la de crear: tipo, descripción, número y que se crea vacía (y el aviso, si viene). En el resultado: la tabla creada (su número), o cuántos clientes han cambiado y los que han fallado."""
 
 TOOL_DESC = ('Busca clientes (clientes albarán) en el ERP por parte del nombre, CIF/NIF o código de cliente, y también por '
              'el nombre de su subdistribuidor, de su cadena o de su surtido. Devuelve total, coincidencias (cuántos por '
@@ -141,7 +146,7 @@ def nodo(id_, nombre, tipo, version, pos, params, **extra):
 ENTRADAS = ['accion', 'dato', 'codigo_cliente', 'codigo_tabla', 'articulo', 'cliente_factura',
             'codigo_marca', 'codigo_grupo', 'valor', 'fecha_desde', 'fecha_fin', 'confirmacion',
             'tipo', 'vence_desde', 'vence_hasta', 'caducadas', 'pagina',
-            'codigo_prefamilia', 'codigo_familia', 'formato']
+            'codigo_prefamilia', 'codigo_familia', 'formato', 'quitar', 'tiendas']
 
 
 def entradas(**valores):
@@ -175,6 +180,44 @@ ACTUALIZAR_DESC = ('Da de alta o modifica una línea de {que} (un artículo, o u
                    'llámala sin confirmacion: devuelve vista_previa (con codigo_confirmacion), pregunta, sin_cambios o '
                    'error. Solo cuando el usuario haya confirmado la vista previa, llámala otra vez con los mismos datos '
                    'y confirmacion = codigo_confirmacion: devuelve resultado (guardado true/false). No borra líneas.')
+
+
+QUITAR_DESC = ('Quita {que} (28/12/2026): cierra con fecha fin = AYER la línea de un artículo o agrupación, o TODAS '
+               'las de la tabla si no se da producto. No borra: las líneas quedan caducadas. Las que empiezan hoy o más '
+               'tarde no se pueden cerrar así (vienen en no_cerrables). Primero sin confirmacion: devuelve vista_previa '
+               '(con codigo_confirmacion), pregunta o error; con la confirmación del usuario, otra vez con los mismos '
+               'datos y confirmacion = codigo_confirmacion: devuelve resultado.')
+
+
+CREAR_DESC = ('Crea una tabla VACÍA de precios especiales, descuentos o surtido (CSA) con su descripción y, si lo dan, su '
+              'número (si no, el siguiente libre). Las líneas se dan de alta después, una a una. Primero sin confirmacion: '
+              'vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos '
+              'y confirmacion: devuelve resultado con el número de la tabla creada.')
+ASIGNAR_DESC = ('Asigna una tabla de precios especiales, descuentos o surtido a uno o varios clientes (cambia la que tienen). '
+                'En surtidos, la tabla 0 le quita el surtido. Si un cliente es la central de una cadena, devuelve pregunta '
+                'sobre sus tiendas: pregúntalo y repite con tiendas = si/no. Primero sin confirmacion: vista_previa (con '
+                'codigo_confirmacion), pregunta, sin_cambios o error; con la confirmación del usuario, otra vez con los '
+                'mismos datos y confirmacion: devuelve resultado.')
+
+
+def herramienta_quitar(id_, nombre, pos, accion, que):
+    """Herramienta para quitar precios especiales o descuentos (fecha fin = ayer): el camino de actualizar con quitar=si."""
+    return nodo(id_, nombre, '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, pos, {
+        'description': QUITAR_DESC.format(que=que),
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
+        'workflowInputs': entradas(
+            accion=accion,
+            quitar='si',
+            codigo_cliente="={{ $fromAI('codigo_cliente', 'Código del cliente cuya tabla se cambia (p. ej. 4300016289) o, si no lo tienes, su nombre o CIF; vacío si se da codigo_tabla', 'string', '') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla, solo si el usuario lo da; si no, vacío', 'string', '') }}",
+            articulo="={{ $fromAI('articulo', 'Código del artículo cuya línea se quita; vacío si es una agrupación o si se quitan todas', 'string', '') }}",
+            codigo_marca="={{ $fromAI('codigo_marca', 'Código de la marca de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            codigo_grupo="={{ $fromAI('codigo_grupo', 'Código del grupo de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            codigo_prefamilia="={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            codigo_familia="={{ $fromAI('codigo_familia', 'Código de la familia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            fecha_desde="={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa de la línea, solo si el producto tiene varias y se quita una; si no, vacío', 'string', '') }}",
+            confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),
+    })
 
 
 def herramienta_actualizar(id_, nombre, pos, accion, que, valor=None, cliente_factura=False):
@@ -215,6 +258,22 @@ def si(id_, nombre, pos, condicion):
         },
         'options': {},
     })
+
+
+def post(id_, nombre, pos, url, batching=False):
+    """POST a la API de AYC con el cuerpo en $json.body (JSON), sin reintentos (no repetir una escritura)."""
+    return nodo(id_, nombre, 'n8n-nodes-base.httpRequest', 4.2, pos, {
+        'method': 'POST',
+        'url': url,
+        'authentication': 'genericCredentialType',
+        'genericAuthType': 'httpHeaderAuth',
+        'sendBody': True,
+        'contentType': 'json',
+        'specifyBody': 'json',
+        'jsonBody': '={{ JSON.stringify($json.body) }}',
+        'options': {'response': {'response': {'responseFormat': 'text', 'outputPropertyName': 'data'}},
+                    'timeout': 60000, **({'batching': {'batch': {'batchSize': 1}}} if batching else {})},
+    }, credentials=CREDENCIAL, onError='continueRegularOutput')
 
 
 def regla(salida, condicion):
@@ -316,6 +375,31 @@ nodes = [
                            'actualizarDescuentos', 'descuentos', valor='Descuento nuevo en %'),
     herramienta_actualizar('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e23', 'actualizar_surtido', [1600, 300],
                            'actualizarSurtidos', 'surtido', cliente_factura=True),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ef1', 'crear_tabla', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [2800, 300], {
+        'description': CREAR_DESC,
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
+        'workflowInputs': entradas(
+            accion='crearTabla',
+            tipo="={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
+            dato="={{ $fromAI('dato', 'Descripción de la tabla nueva (máximo 30 caracteres)', 'string') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla nueva, solo si el usuario lo da; vacío = el siguiente libre', 'string', '') }}",
+            confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),
+    }),
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ef2', 'asignar_tabla', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [3000, 300], {
+        'description': ASIGNAR_DESC,
+        'workflowId': {'__rl': True, 'mode': 'id', 'value': HERRAMIENTAS_ID},
+        'workflowInputs': entradas(
+            accion='asignarTabla',
+            tipo="={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla que se asigna («CSA 190» → 190); 0 en surtidos para quitar el surtido', 'string') }}",
+            dato="={{ $fromAI('dato', 'Códigos de cliente de 10 cifras separados por comas (búscalos antes si te dan nombres)', 'string') }}",
+            tiendas="={{ $fromAI('tiendas', 'si o no, solo cuando la herramienta haya preguntado por las tiendas de una central y el usuario haya contestado; vacío si no', 'string', '') }}",
+            confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),
+    }),
+    herramienta_quitar('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ee1', 'quitar_precios_especiales', [2400, 300],
+                       'actualizarPreciosEspeciales', 'precios especiales'),
+    herramienta_quitar('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ee2', 'quitar_descuentos', [2600, 300],
+                       'actualizarDescuentos', 'descuentos'),
     herramienta_condiciones('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e18', 'consultar_surtido', [1000, 300],
                             'surtidos', 'surtido', descripcion=SURTIDO_DESC,
                             cliente_factura="={{ $fromAI('cliente_factura', 'Código del subdistribuidor (p. ej. 4400000173 de Vicky Foods, 0000000001 el genérico) para ver solo sus líneas; vacío para todas', 'string', '') }}"),
@@ -392,6 +476,8 @@ nodes_herramientas = [
             regla('clientes de una tabla', '={{ $json.accion === "clientesTabla" }}'),
             regla('líneas', '={{ $json.accion === "lineas" }}'),
             regla('tablas por descripción', '={{ $json.accion === "buscarTablas" }}'),
+            regla('crear tabla', '={{ $json.accion === "crearTabla" }}'),
+            regla('asignar tabla', '={{ $json.accion === "asignarTabla" }}'),
         ]},
         'options': {'fallbackOutput': 'extra', 'renameFallbackOutput': 'buscar clientes'},
     }),
@@ -428,6 +514,60 @@ nodes_herramientas = [
             {'name': 'codigoTabla', 'value': '={{ $json.codigo_tabla }}'},
         ], batching=True),
     codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed4', 'Normalizar tablas', [1320, 1100], 'tablas.js', modo='normalizar'),
+    # --- crear_tabla y asignar_tabla (28/12/2026), código en asignar_tabla.js.
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f01', 'API tablas crear', [660, 1400],
+        f'={{{{ "{API}/" + ({BASES})[$json.tipo] + "/listar" }}}}', [
+            {'name': '={{ $json.codigo_tabla ? "codigoTabla" : "descripcion" }}',
+             'value': '={{ $json.codigo_tabla || String($json.dato || "").trim().toUpperCase() }}'},
+        ]),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f02', 'Plan crear', [880, 1400], 'asignar_tabla.js', modo='plan_crear'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f03', '¿Crear?', [1100, 1400], '={{ $json.ejecutar === true }}'),
+    post('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f04', 'API crear', [1320, 1350], f'={{{{ "{API}/" + $json.base + "/crear" }}}}'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f05', 'Resultado crear', [1540, 1350], 'asignar_tabla.js', modo='resultado_crear'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f10', 'Preparar asignación', [440, 1650], 'asignar_tabla.js', modo='preparar'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f11', '¿Asignación preparada?', [660, 1650], '={{ !$json.error }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f12', 'API tabla asignar', [880, 1600],
+        f'={{{{ "{API}/" + $json.base + "/listarClientes" }}}}', [
+            {'name': 'codigoTabla', 'value': '={{ $json.codigo_tabla }}'},
+        ]),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f13', 'Clientes asignar', [1100, 1600], 'asignar_tabla.js', modo='clientes'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f14', '¿Clientes asignar?', [1320, 1600], '={{ !$json.error }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f15', 'API cliente asignar', [1540, 1550], f'{API}/clientes/consultarClientes', [
+        {'name': 'dato', 'value': '={{ $json.codigo }}'},
+    ], batching=True),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f16', 'API tabla actual', [1760, 1550],
+        f'={{{{ "{API}/" + $("Preparar asignación").first().json.base + "/consultar" }}}}', [
+            {'name': 'codigoCliente', 'value': '={{ $("Clientes asignar").item.json.codigo }}'},
+        ], batching=True),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f17', 'Centrales', [1980, 1550], 'asignar_tabla.js', modo='centrales'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f18', '¿Tiendas?', [2200, 1550], '={{ !$json.saltar }}'),
+    api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f19', 'API tiendas', [2420, 1500], f'{API}/clientes/consultarClientes', [
+        {'name': 'dato', 'value': '={{ $json.dato }}'},
+    ], timeout=60000, batching=True),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f20', 'Plan asignación', [2640, 1600], 'asignar_tabla.js', modo='plan'),
+    si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f21', '¿Asignar?', [2860, 1600], '={{ $json.ejecutar === true }}'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f22', 'Items asignar', [3080, 1550], 'asignar_tabla.js', modo='items'),
+    # De una en una (con 180 tiendas, unos minutos); sin reintentos, como API actualizar.
+    post('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f23', 'API asignar', [3300, 1550], f'={{{{ "{API}/" + $json.base + "/asignarCliente" }}}}',
+         batching=True),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f24', 'Resultado asignación', [3520, 1550], 'asignar_tabla.js', modo='resultado'),
+    # Registro: una fila por tabla creada o por cliente asignado (en la misma Data Table que las líneas).
+    nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f25', 'Registro tablas', 'n8n-nodes-base.dataTable', 1.1, [3740, 1450], {
+        'resource': 'row',
+        'operation': 'insert',
+        'dataTableId': {'__rl': True, 'mode': 'name', 'value': REGISTRO},
+        'columns': {
+            'mappingMode': 'defineBelow',
+            'value': {n: f"={{{{ $json.fila.{n} }}}}" for n, _ in COLUMNAS_REGISTRO},
+            'matchingColumns': [],
+            'schema': [{'id': n, 'displayName': n, 'required': False, 'defaultMatch': False, 'display': True,
+                        'type': tipo, 'readOnly': False, 'removed': False} for n, tipo in COLUMNAS_REGISTRO],
+            'attemptToConvertTypes': False,
+            'convertFieldsToString': False,
+        },
+        'options': {},
+    }, onError='continueRegularOutput'),
+    codigo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4f26', 'Respuesta tablas', [3960, 1450], 'asignar_tabla.js', modo='respuesta'),
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e12', '¿Buscar tabla?', [440, -100],
        '={{ !String($json.codigo_tabla || "").trim() && !!String($json.codigo_cliente || "").trim() }}'),
     api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e13', 'API tabla', [660, -200],
@@ -487,7 +627,7 @@ nodes_herramientas = [
     si('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb0', '¿Autorizado?', [1650, 450],
        '={{ ' + ('true' if COMPROBAR_AUTORIZADO else 'false') + ' && $("Preparar actualización").first().json.base !== "surtidos"'
        ' && !!$("Preparar actualización").first().json.producto.codigoArticulo'
-       ' && !!$("Preparar actualización").first().json.codigo_cliente }}'),
+       ' && !!$("Preparar actualización").first().json.codigo_cliente && !$("Preparar actualización").first().json.quitar }}'),
     api('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ed5', 'API autorizado', [1700, 350], f'{API}/surtidos/autorizado', [
         {'name': 'codigoCliente', 'value': '={{ $("Preparar actualización").first().json.codigo_cliente }}'},
         {'name': 'codigoArticulo', 'value': '={{ $("Preparar actualización").first().json.producto.codigoArticulo }}'},
@@ -693,6 +833,10 @@ connections = {
     'actualizar_precio_especial': enlace('Agente clientes', 'ai_tool'),
     'actualizar_descuento': enlace('Agente clientes', 'ai_tool'),
     'actualizar_surtido': enlace('Agente clientes', 'ai_tool'),
+    'quitar_precios_especiales': enlace('Agente clientes', 'ai_tool'),
+    'quitar_descuentos': enlace('Agente clientes', 'ai_tool'),
+    'crear_tabla': enlace('Agente clientes', 'ai_tool'),
+    'asignar_tabla': enlace('Agente clientes', 'ai_tool'),
     'consultar_clientes_tabla': enlace('Agente clientes', 'ai_tool'),
     'buscar_lineas': enlace('Agente clientes', 'ai_tool'),
     'buscar_tablas': enlace('Agente clientes', 'ai_tool'),
@@ -706,7 +850,30 @@ connections_herramientas = {
     'Resolver cliente': enlace('¿Cliente resuelto?'),
     '¿Cliente resuelto?': bifurca('Entrada', 'Sin ejecutar'),
     'Entrada': enlace('Acción'),
-    'Acción': salidas('¿Buscar tabla?', 'Preparar clientes tabla', 'Preparar líneas', 'Preparar tablas', 'API clientes'),
+    'Acción': salidas('¿Buscar tabla?', 'Preparar clientes tabla', 'Preparar líneas', 'Preparar tablas', 'API tablas crear',
+                      'Preparar asignación', 'API clientes'),
+    # crear_tabla y asignar_tabla (28/12/2026)
+    'API tablas crear': enlace('Plan crear'),
+    'Plan crear': enlace('¿Crear?'),
+    '¿Crear?': bifurca('API crear', 'Sin ejecutar'),
+    'API crear': enlace('Resultado crear'),
+    'Resultado crear': enlace('Registro tablas'),
+    'Preparar asignación': enlace('¿Asignación preparada?'),
+    '¿Asignación preparada?': bifurca('API tabla asignar', 'Sin ejecutar'),
+    'API tabla asignar': enlace('Clientes asignar'),
+    'Clientes asignar': enlace('¿Clientes asignar?'),
+    '¿Clientes asignar?': bifurca('API cliente asignar', 'Sin ejecutar'),
+    'API cliente asignar': enlace('API tabla actual'),
+    'API tabla actual': enlace('Centrales'),
+    'Centrales': enlace('¿Tiendas?'),
+    '¿Tiendas?': bifurca('API tiendas', 'Plan asignación'),
+    'API tiendas': enlace('Plan asignación'),
+    'Plan asignación': enlace('¿Asignar?'),
+    '¿Asignar?': bifurca('Items asignar', 'Sin ejecutar'),
+    'Items asignar': enlace('API asignar'),
+    'API asignar': enlace('Resultado asignación'),
+    'Resultado asignación': enlace('Registro tablas'),
+    'Registro tablas': enlace('Respuesta tablas'),
     'Preparar tablas': enlace('¿Tablas preparado?'),
     '¿Tablas preparado?': bifurca('API tablas', 'Sin ejecutar'),
     'API tablas': enlace('Normalizar tablas'),

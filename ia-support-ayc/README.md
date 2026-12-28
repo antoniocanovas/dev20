@@ -180,43 +180,25 @@ Reglas:
 - **"Magdalenas" = "madalenas":** en el ERP se escribe MADALENAS, sin g; la búsqueda lo trata igual (`plano` en
   `comun.js`).
 
+### Novedades del 28/12/2026, segunda parte (en producción desde el 28/12/2026 a las 09:44)
+
+- **Quitar precios especiales o descuentos** (`quitar_precios_especiales`, `quitar_descuentos`): "quitar" es cerrar
+  con fecha fin = ayer (decisión del usuario, 28/12/2026). Con el artículo o la agrupación, esa línea; sin producto,
+  todas las de la tabla. Vista previa con las líneas que se cierran y las que no se pueden cerrar: las que empiezan
+  hoy o más tarde (la API no deja una fecha fin anterior a la desde) y las generales (la API no las deja cambiar);
+  de esas dice que hay que quitarlas en el ERP. Un solo POST con todas, cada una con su valor actual (sin él, la API
+  guarda 0). En el surtido, una línea se quita con `actualizar_surtido` y fecha fin = ayer.
+- **Crear una tabla vacía** (`crear_tabla`): tipo, descripción (máx. 30) y número opcional (si no, el siguiente
+  libre). Avisa si el número ya existe o si hay otra tabla con la misma descripción.
+- **Asignar una tabla a uno o varios clientes** (`asignar_tabla`, hasta 20 nombrados): "asigna la CSA 190 al cliente
+  X". Si uno es la central de su cadena (su nombre es el de la cadena, p. ej. 4301300000 GRUPO UPPER, SOC. COOP.
+  (AYC), 143 tiendas), pregunta si se asigna también a sus tiendas, en el mismo cambio y con una confirmación. Vista
+  previa con la tabla actual de cada cliente nombrado; en surtidos no cambia las tiendas que ya la tienen. En
+  surtidos, la tabla 0 quita el surtido. Registro: una fila por cliente (tabla anterior → nueva) y una por tabla creada.
+
 ### Lo que todavía no hace
 
 - **Consultar pedidos, facturas, albaranes o stock.**
-- **Crear tablas o cambiar la tabla asignada a un cliente.** La API ya lo permite desde el 18/12/2026 (`crear` y
-  `asignarCliente`), pero el chat todavía no (ver *Pendiente*).
-
-## Descripción técnica
-
-Desde el 20/12/2026 el chat está repartido en **tres flujos** de n8n (antes era uno solo que se llamaba a sí mismo):
-
-| Flujo (id) | Fichero en `n8n/` | Nodos | Qué hace |
-|---|---|---|---|
-| Chat IA clientes AYC (`ChatIaClienAYC01`) | `chat-ia-clientes-ayc.json` | 16 | Chat, `/nuevo` (borra la memoria), agente (modelo Claude), memoria y las 9 herramientas |
-| Chat IA clientes AYC · herramientas (`AycHerramientas1`) | `chat-ia-clientes-ayc-herramientas.json` | 44 | Lo que ejecutan las herramientas: consultas a la API, altas y modificaciones, registro |
-| Chat IA clientes AYC · registro de cambios (`AycRegistroCamb1`) | `chat-ia-clientes-ayc-registro.json` | 20 | Página `ayc-cambios` con exportación a xlsx y purga diaria; página `ayc-vencimientos` (informe de /FECHAFIN) |
-
-Los números de nodos son los de la versión del 21/12/2026 (antes 13 y 9).
-
-```
-Chat (n8n) → ¿Nuevo? ─ sí → Borrar memoria → Respuesta nuevo
-                     └ no ↓
-             Agente clientes (Claude) ─┬ consultar_clientes ───────────┐
-                                       ├ consultar_precios_especiales ─┤
-                                       ├ consultar_descuentos ─────────┤
-                                       ├ consultar_surtido ────────────┤
-                                       ├ consultar_clientes_tabla ─────┼→ flujo AycHerramientas1: Consulta (campo accion)
-                                       ├ buscar_lineas ────────────────┤     → Ver cliente → Entrada → Acción (Switch)
-                                       └ actualizar_… (3) ─────────────┘
-Acción:  tablas ──────────────── ¿Buscar tabla? → API tabla → Tabla → ¿Actualizar? → consulta | alta/modificación
-         clientes de una tabla ─ Preparar clientes tabla → API clientes tabla → Normalizar clientes tabla
-         líneas ──────────────── Preparar líneas → API líneas → Normalizar líneas
-         buscar clientes ─────── API clientes → Normalizar
-Registro: herramientas → Data Table "Cambios ERP AYC" ← flujo AycRegistroCamb1 (página y purga)
-Vencimientos (AycRegistroCamb1): Informe vencimientos (GET) → Entrada → Preparar líneas → API líneas → Normalizar líneas
-         → Página vencimientos → html | xlsx   (el mismo lineas.js que buscar_lineas, con salida = "filas")
-```
-
 - **API:** `http://88.27.249.204:50880/api/…` (AcisaAPI, entorno de pruebas), con la cabecera `X-api-key` (credencial
   de n8n `AycApiKeyHeader1`) y `subEmpresa=AYC`. Hay dos tipos de llamada:
   - `clientes/consultarClientes?dato=` busca clientes. Distingue mayúsculas, así que el flujo envía el dato en mayúsculas.
@@ -395,22 +377,25 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
 
 ## Pendiente
 
-- **Tablas nuevas y asignación (`crear` y `asignarCliente`, 18/12/2026).** Probados en el ERP de pruebas (Anexo C),
-  sin implementar en el chat. Decidido: crear una tabla **vacía**, asignarla a uno o varios clientes y dar de alta
-  las líneas una a una; con una central (p. ej. UPPER), el chat ofrece asignar también sus tiendas en el mismo
-  cambio, con una sola confirmación; vista previa, código de confirmación y registro (con `codigoTablaAnterior`).
-  Falta decidir:
-  - **Quitar la tabla a un cliente:** propuesta, asignar la **998** (sin precios o descuentos) con confirmación y no
-    ofrecer la 999, que es "cliente bloqueado". En surtidos, `asignarCliente` con `codigoTabla: 0` (respuesta del
-    desarrollador, 23/12/2026).
-  - OK para probar `crear` en descuentos y surtidos (dejaría una tabla de prueba vacía en cada uno).
+- **Para el desarrollador (28/12/2026):**
+  - un precio especial por debajo del de la tarifa 10 da 400 con mensaje en un artículo (14403 a 4 €) y **500 sin
+    mensaje** en otro (0777 a 3 €);
+  - ¿esa validación se aplica también al cerrar una línea antigua cuyo precio ya está por debajo de la tarifa? Si es
+    así, no se podría quitar; además el mensaje dice "no se puede crear" aunque sea una modificación;
+  - las líneas **generales** (sin artículo ni agrupación, p. ej. el 6 % de la CDP 14) no se pueden cambiar por la API
+    (400 "indique al menos uno de…"): ni cerrarlas ni darlas de alta;
+  - `surtidos/crear` sin número dio la 994 (no el máximo + 1 como en precios y descuentos): ¿qué regla sigue?
+- **Asignar a las tiendas de una central:** un POST por cliente, de uno en uno: con 143 tiendas tarda unos minutos.
+  Sin probar con escritura real (solo la vista previa).
 - **Mensaje al desarrollador del 23/12/2026** (`MENSAJE_DESARROLLADOR_20261223.txt`): RESUELTO y comprobado el
   28/12/2026 (ver Anexo C). Queda sin contestar qué diferencia hay entre `articulos/buscar` y `articulos/consultar`
   (devuelven lo mismo). Lo del mensaje del 21/12 está resuelto: borrar o renombrar tablas se hace en Contacisa y un cliente se queda sin
-  surtido con `surtidos/asignarCliente` y `codigoTabla: 0` (sin probar).
-- **Pasar a producción** lo del 23/12 cuando se dé por bueno en la copia 02 (`sh n8n/instalar.sh`).
-- **Datos de prueba que quedan en el ERP de pruebas (21/12 y 23/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
-  30/06/2027, y grupos GINFUS y GRANEA con JESUS NAVARRO (4400000554) hasta el 31/01/2027; precios especiales 1000 "PRUEBA CHAT IA" con tres líneas de agrupación. La API no deja borrarlas.
+  surtido con `surtidos/asignarCliente` y `codigoTabla: 0` (probado el 28/12/2026).
+- **Datos de prueba que quedan en el ERP de pruebas (21/12, 23/12 y 28/12/2026):** surtido CSA 190, grupo TARCRI genérico hasta el
+  30/06/2027, y grupos GINFUS y GRANEA con JESUS NAVARRO (4400000554) hasta el 31/01/2027; precios especiales 1000
+  "PRUEBA CHAT IA" (prefamilia 5 + ESPECI y 14403 vigentes, 0777 a 30 € desde el 28/12/2026, las dos de DULCES
+  cerradas el 27/12/2026); tablas vacías y sin clientes: precios 1001 "PRUEBA CHAT IA 2", descuentos 1000 y surtido
+  994 "PRUEBA CHAT IA". La API no deja borrarlas (se hace en Contacisa).
 - **Subdistribuidores nuevos:** `NOMBRES_CF` (`comun.js`) tiene los diez conocidos, sacados de
   `clientes/consultarClientes`. Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añada.
 - Confirmar con AYC qué significan exactamente `SOLOENDOSO`, `FINDESERVI` y `CSACLIENTE` para la venta.
@@ -588,6 +573,28 @@ Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regener
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 28/12/2026 (segunda parte): quitar, crear_tabla y asignar_tabla (copia 02)
+
+- **Escrituras de prueba en la PES 1000 (sonda):** cerrar con fecha fin = ayer funciona; sin el precio, la API lo
+  toma como 0 (400 "precio 0 inferior al de la tarifa 10"); fecha fin anterior a la desde → 400; varias líneas en un
+  POST → 200 (un 500 suelto que no se repitió); una línea caducada se puede volver a abrir; las caducadas no salen en
+  `listarProductos`; una línea sin artículo ni agrupación → 400 "indique al menos uno de…". Nuevo en la API: un
+  precio especial por debajo de la tarifa 10 → 400 (14403 a 4 €, tarifa 4,6) o 500 sin mensaje (0777 a 3 €).
+- **crear/asignarCliente:** `descuentos/crear` → CDP 1000, `surtidos/crear` → CSA 994; `surtidos/asignarCliente`
+  con 0 → 200 `codigoTablaAnterior`, y después `surtidos/consultar` → 404 "El cliente no tiene tabla de surtido
+  asignada" y `autorizado` → false. El 4300016289 volvió a la 242 (180 clientes).
+- **Centrales:** en `consultarClientes`, la central es el cliente cuyo nombre es igual a `nombreClienteCadena`
+  (GRUPO UPPER: 4301400000 con 180 tiendas y 4301300000 "(AYC)" con 143).
+- **Copia 02 (instalada a las 09:39, herramientas y chat):** subflujo con escritura real: quitar el 14403 de la
+  PES 1000 y después las 3 que quedaban (el 0777, que empieza hoy, en no_cerrables); crear la PES 1001; asignar al
+  4300016289 la CSA 994, después la 0 y de vuelta la 242. Vistas previas: central con tiendas (144 cambios),
+  descripción repetida, número existente, tabla 0 en precios (error), CDP del 4300016289 (solo la general: no se
+  puede). Agente OK: quitar todos (vista previa con no_cerrables), crear tabla, central (pregunta por las tiendas) y
+  quitar surtido.
+- **Producción (09:44, herramientas y chat):** copias en `/root/backups/AycHerramientas1_20261228_0843.json` y
+  `ChatIaClienAYC01_20261228_0844.json` (hora UTC). Agente OK con vistas previas (quitar todos en la PES 1000,
+  asignar la CSA 994 al 4300016289), sin confirmar. Hay que volver a publicar el chat desde la interfaz.
 
 ### 28/12/2026: autorizado y articulos/buscar ya funcionan; activados en la copia 02
 

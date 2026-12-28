@@ -73,6 +73,66 @@ const agrupacionPr = AGRUPACION.filter((c) => pr[c]).map((c) => `${NOMBRE_DIM[c]
 const dentro = (l) => AGRUPACION.every((c) => !pr[c] || t(l[c]).toUpperCase() === pr[c]);
 let lineas = lista.filter(delProducto);
 
+// Quitar (28/12/2026): cerrar con fecha fin = ayer la línea del producto o, sin producto, todas las de la tabla. Se manda
+// el valor actual de cada línea (sin él, la API lo toma como 0). No se pueden cerrar así las que empiezan hoy o más tarde
+// (la API no deja una fecha fin anterior a la desde) ni las generales (la API exige un código de artículo o agrupación).
+if (p.quitar) {
+  const ayer = $now.setZone('Europe/Madrid').minus({ days: 1 }).toFormat('dd/MM/yyyy');
+  const todas = !pr.codigoArticulo && AGRUPACION.every((c) => !pr[c]);
+  let sel = (todas ? lista : lineas).filter((l) => iso(t(l.fechaFin) || SIN_FIN) >= iso(hoy));
+  if (!todas && p.fecha_desde) sel = sel.filter((l) => t(l.fechaDesde) === p.fecha_desde);
+  if (!sel.length) {
+    return [{ json: { tipo: 'sin_cambios', mensaje: todas ? `La tabla ${p.tabla.codigo} no tiene líneas vigentes: no hay nada que quitar.`
+      : `${pr.codigoArticulo ? `El artículo ${pr.codigoArticulo}` : `La agrupación ${agrupacionPr}`} no tiene ninguna línea vigente en la tabla ${p.tabla.codigo}: no hay nada que quitar.` } }];
+  }
+  const general = (l) => !t(l.codigoArticulo) && AGRUPACION.every((c) => !t(l[c]));
+  const prodTxt = (l) => (t(l.codigoArticulo) ? `${t(l.codigoArticulo)} ${sp(l.descripcion)}`.trim()
+    : general(l) ? 'General, para todos los artículos'
+      : AGRUPACION.filter((c) => t(l[c])).map((c) => `${NOMBRE_DIM[c]} ${t(l[c])}`).join(' + '));
+  const valorTxtL = (v) => valorTxt(p.campo, v);
+  const ver = (l, motivo) => ({ producto: prodTxt(l), [p.campo]: valorTxtL(l[p.campo]), desde: t(l.fechaDesde),
+    hasta: t(l.fechaFin) === SIN_FIN ? 'sin fin' : t(l.fechaFin), ...(motivo ? { motivo } : {}) });
+  const noCerrables = sel.filter((l) => general(l) || iso(t(l.fechaDesde)) > iso(ayer)).map((l) => ver(l, general(l)
+    ? 'línea general: la API no deja cambiarla; hay que quitarla en el ERP (Contacisa)' : 'empieza hoy o más tarde: no se puede cerrar con fecha de ayer; hay que quitarla en el ERP (Contacisa)'));
+  const cerrables = sel.filter((l) => !general(l) && iso(t(l.fechaDesde)) <= iso(ayer));
+  if (!cerrables.length) {
+    return pregunta(`No hay ninguna línea que se pueda cerrar con fecha de ayer (${ayer}).`, { no_cerrables: noCerrables });
+  }
+  if (!todas && cerrables.length > 1) {
+    return pregunta(`Este producto tiene ${cerrables.length} líneas vigentes en la tabla ${p.tabla.codigo}. ¿Cuál quieres quitar? Indica su fecha desde.`,
+      { lineas: cerrables.map((l) => ver(l)) });
+  }
+  const productos = cerrables.map((l) => {
+    const o = {};
+    if (t(l.codigoArticulo)) o.codigoArticulo = t(l.codigoArticulo);
+    else AGRUPACION.forEach((c) => { if (t(l[c])) o[c] = t(l[c]).toUpperCase(); });
+    return { ...o, [p.campo]: Number(l[p.campo]), fechaDesde: t(l.fechaDesde), fechaFin: ayer };
+  });
+  const body = { codigoTabla: Number(p.tabla.codigo), subEmpresa: 'AYC', productos };
+  let hq = 5381;
+  for (const c of JSON.stringify(body)) hq = ((hq * 33) ^ c.charCodeAt(0)) >>> 0;
+  const codigoQ = `C${hq.toString(36).toUpperCase().padStart(7, '0').slice(-6)}`;
+  const MAX = 15;
+  const resumen = {
+    que: p.que,
+    tabla,
+    tabla_compartida: tabla.num_clientes === undefined ? null : tabla.num_clientes > 1,
+    operacion: 'quitar',
+    todas,
+    num_lineas: cerrables.length,
+    lineas: cerrables.slice(0, MAX).map((l) => ver(l)),
+    ...(cerrables.length > MAX ? { y_mas: cerrables.length - MAX } : {}),
+    hasta: ayer,
+    ...(noCerrables.length ? { no_cerrables: noCerrables } : {}),
+  };
+  if (p.confirmacion && p.confirmacion === codigoQ) {
+    return [{ json: { ejecutar: true, base: p.base, body, resumen, codigo_cliente: p.codigo_cliente } }];
+  }
+  return [{ json: { tipo: 'vista_previa',
+    ...(p.confirmacion ? { aviso: 'El código de confirmación no corresponde a estos datos (han cambiado): hay que volver a confirmar.' } : {}),
+    resumen, codigo_confirmacion: codigoQ } }];
+}
+
 // Surtido: cada línea es de un subdistribuidor. Si se indica, solo cuentan las suyas.
 let cf = p.cliente_factura;
 // Subdistribuidor dado por su nombre: el de la tabla cuyo nombre lo contiene; si no está en la tabla, uno conocido

@@ -30,6 +30,26 @@ const s = plan.resumen;
 const rechazoProveedor = !ok && s.cliente_factura?.solo_sus_productos
   ? `${cfTxt(s.cliente_factura.codigo)} ${AVISO_SOLO_SUYOS}, y este producto no está en su lista. `
     + 'Se puede añadir con el genérico o con otro subdistribuidor.' : '';
+// Quitar (28/12/2026): varias líneas cerradas con fecha fin = ayer.
+if (s.operacion === 'quitar') {
+  const n = ok ? lineas.length : 0;
+  const resto = s.num_lineas > 1 ? ` (${s.num_lineas} líneas)` : '';
+  return [{
+    json: {
+      respuesta: { tipo: 'resultado', guardado: ok, mensaje, operacion: 'quitar', tabla: s.tabla, lineas_cerradas: n,
+        hasta: s.hasta, ...(s.no_cerrables ? { no_cerrables: s.no_cerrables } : {}) },
+      fila: {
+        fecha: $now.toISO(), usuario: 'revision', tipo: s.que, codigo_tabla: Number(s.tabla.codigo),
+        codigo_cliente: plan.codigo_cliente || '', cliente_factura: '',
+        producto: s.todas ? `todas las líneas${resto}` : `${s.lineas[0].producto}`,
+        operacion: 'quitar', valor_anterior: s.lineas.length === 1 ? s.lineas[0][s.que === 'descuentos' ? 'descuento' : 'precio'] : '',
+        valor_nuevo: '', fecha_desde: s.lineas.length === 1 ? s.lineas[0].desde : '', fecha_fin: s.hasta,
+        resultado: ok ? 'ok' : 'error', mensaje, peticion: JSON.stringify(plan.body),
+      },
+    },
+  }];
+}
+
 const l = lineas[0] || {};
 const producto = s.producto.articulo ? `artículo ${s.producto.articulo}`
   : s.producto.grupo ? `grupo ${s.producto.grupo}${s.producto.marca ? ` de ${s.producto.marca}` : ''}` : `marca ${s.producto.marca}`;

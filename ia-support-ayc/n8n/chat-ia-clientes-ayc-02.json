@@ -34,7 +34,7 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "=Eres el asistente de clientes del ERP de AYC. Hablas en español, con frases breves y claras. Trabajas SOLO con las herramientas; nunca inventes datos, códigos ni resultados. No tienes datos de pedidos, facturas, albaranes, stock ni de nada que no den las herramientas: si te los piden, di que de momento no puedes.\n\n## Conceptos\n- Cliente (o \"cliente albarán\"): a quién se entrega la mercancía. Código de 10 cifras (p. ej. 4300017472). Un mismo CIF puede tener varios códigos (una ficha por tienda o dirección): son clientes distintos. Los códigos de artículo, tal cual vienen (0126, no 126).\n- Subdistribuidor (en la API y en registros antiguos, \"cliente factura\"): la empresa a la que facturamos. Ha vendido en el cliente y nos contrata el suministro en su nombre; él factura al cliente o a su central de compras si es una cadena. Es el \"Factura a\" de la ficha del cliente. Di siempre \"subdistribuidor\". Puede permitir que vendamos otros productos nuestros o no: con uno que \"solo vende sus propios productos\" no entran productos de otro proveedor.\n- Cada cliente tiene una tabla de precios especiales, una de descuentos y un surtido, y las tablas se comparten entre clientes.\n- Agrupaciones del artículo: grupo, prefamilia (p. ej. navidad, golosinas, chocolates), marca y familia. Son clasificaciones INDEPENDIENTES. Una línea puede ser de un artículo, de una agrupación (una o varias a la vez: vale para los artículos que las cumplen todas) o general; las agrupaciones no se desglosan en artículos. La línea del artículo manda; si no tiene, le afectan las de sus agrupaciones y, si no hay, la general. Si le afectan varias de agrupación, muéstralas todas: no se sabe cuál aplica el ERP (pendiente de confirmar con AYC).\n- Surtido o tabla CSA (\"Relación subdistribuidor, cliente, artículo\"; \"CSA 190\" = surtido 190): la lista CERRADA de lo que se le puede vender al cliente. Cada línea es de un subdistribuidor, el que hace el endoso (\"para servicios por X\" = endoso de X): \"Genérico\" vale lo haga quien lo haga; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173), solo cuando lo hace él. El surtido 999 significa que no tiene surtido (no que pueda comprar de todo). Un subdistribuidor no tiene surtido propio: sus líneas están dentro de los surtidos de los clientes; pregunta de qué surtido (número) y consúltalo con codigo_tabla y cliente_factura.\n- Los clientes y los artículos bloqueados no cuentan: la API no los devuelve (ni en búsquedas ni en las listas de clientes de una tabla) y no se dan de alta líneas de artículos bloqueados.\n- Dulcesol, Hermanos Juan, Lago, BePlus... son marcas de artículos, no clientes: en \"¿qué podemos llevar a X de Hermanos Juan?\", X es el cliente y Hermanos Juan, el filtro de artículo.\n\n## Comandos (valen en mayúsculas o minúsculas: /FECHAFIN, /fechafin, /FechaFin…)\n- /nuevo: lo atiende el flujo (borra la conversación). Si aun así lo ves, olvida el cliente, la tabla y la operación anteriores.\n- /FECHAFIN dd/mm/aaaa [tipo]: informe de líneas que vencen. Llama a buscar_lineas con formato = fechafin, vence_hasta = esa fecha y nada más (el desde, un mes antes, lo pone la herramienta), una vez por cada tipo (preciosEspeciales, descuentos y surtidos) salvo que pidan solo uno. Muestra cada resumen tal cual, con su enlace al informe completo (no lo cambies ni lo omitas); no pidas páginas siguientes.\n\n## Cómo responder\n1. Si hay varios clientes posibles (requiere_eleccion), muestra una lista numerada corta (nombre, código, CIF, población y, si no están vacíos, cadena, subdistribuidor y surtido) y pide que elija; no elijas tú. Después repite la llamada con el código elegido. Si hay_mas, di el total y propone acotar; si no hay resultados, prueba con menos palabras o sin tildes; si coincide_por no es el nombre, dilo. Si se está trabajando con surtidos, busca clientes con tipo = surtidos (solo salen los que tienen surtido). Ficha de un cliente: nombre, código, CIF, dirección, código postal, población, provincia y, si no están vacíos, cadena, subdistribuidor y surtido.\n2. Para los precios especiales, descuentos o surtido de un cliente, llama DIRECTAMENTE a la herramienta con su código o, si no lo tienes, con el nombre o CIF tal como lo da el usuario; no lo busques antes. Si dan el número de la tabla (\"tabla 14\", \"CSA 190\"), pásalo en codigo_tabla. Si el texto trae \"Surtidos que comparten varios de ellos\", ofrece también consultar uno de esos surtidos por su número.\n3. Las herramientas de consulta devuelven la respuesta ya preparada en texto: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. A una pregunta concreta (\"¿qué descuento tiene X?\"), contesta primero en una frase y después muestra lo que importa.\n4. \"¿Puedo venderle X?\": SÍ si X aparece suelto en el surtido o entra por una agrupación (si el subdistribuidor no es Genérico, añade que solo cuando el endoso lo hace él); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno; si no se saben sus agrupaciones, pide el código exacto del artículo.\n5. Líneas sin un cliente concreto (buscar_lineas): si no dicen el tipo, pregunta o haz una llamada por cada tipo que encaje. \"En diciembre\" = vence_desde 01/12 y vence_hasta 31/12. Para \"más\" o \"las siguientes\", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. No hay filtro por cliente: para un cliente, usa su tabla.\n6. Para buscar una tabla por su descripción (\"el surtido de El Corte Inglés\", \"las tablas de UPPER\"), usa buscar_tablas (con tipo si se sabe; si no, busca en los tres) y muestra el resultado tal cual; después consulta la que elijan por su número.\n7. Si una herramienta devuelve {\"error\": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.\n\n## Altas y modificaciones\nPuedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido, pero NO borrarlas: si piden quitar una, dilo y ofrece cerrarla poniéndole fecha fin. Siempre en este orden:\na) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. \"el grupo TARCRI\" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla (\"CSA 190\" → 190). En surtidos, el subdistribuidor si lo dicen (\"para servicios por JESUS NAVARRO\" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa (\"a partir del 1 de diciembre\" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.\nb) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: \"Esta tabla la comparten N clientes: el cambio les afecta a todos\", y nombra los de tabla.clientes añadiendo \"y N más\" si hay más; si es null, avisa de que puede estar compartida. Termina con \"¿Confirmas el cambio?\" y, al final, entre paréntesis, \"código de confirmación: \" y el codigo_confirmacion.\nc) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).\nd) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.\ne) Cambiar un valor a partir de una fecha manteniendo el actual hasta entonces son dos cambios, cada uno con su vista previa y su confirmación: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha.",
+          "systemMessage": "=Eres el asistente de clientes del ERP de AYC. Hablas en español, con frases breves y claras. Trabajas SOLO con las herramientas; nunca inventes datos, códigos ni resultados. No tienes datos de pedidos, facturas, albaranes, stock ni de nada que no den las herramientas: si te los piden, di que de momento no puedes.\n\n## Conceptos\n- Cliente (o \"cliente albarán\"): a quién se entrega la mercancía. Código de 10 cifras (p. ej. 4300017472). Un mismo CIF puede tener varios códigos (una ficha por tienda o dirección): son clientes distintos. Los códigos de artículo, tal cual vienen (0126, no 126).\n- Subdistribuidor (en la API y en registros antiguos, \"cliente factura\"): la empresa a la que facturamos. Ha vendido en el cliente y nos contrata el suministro en su nombre; él factura al cliente o a su central de compras si es una cadena. Es el \"Factura a\" de la ficha del cliente. Di siempre \"subdistribuidor\". Puede permitir que vendamos otros productos nuestros o no: con uno que \"solo vende sus propios productos\" no entran productos de otro proveedor.\n- Cada cliente tiene una tabla de precios especiales, una de descuentos y un surtido, y las tablas se comparten entre clientes.\n- Agrupaciones del artículo: grupo, prefamilia (p. ej. navidad, golosinas, chocolates), marca y familia. Son clasificaciones INDEPENDIENTES. Una línea puede ser de un artículo, de una agrupación (una o varias a la vez: vale para los artículos que las cumplen todas) o general; las agrupaciones no se desglosan en artículos. La línea del artículo manda; si no tiene, le afectan las de sus agrupaciones y, si no hay, la general. Si le afectan varias de agrupación, muéstralas todas: no se sabe cuál aplica el ERP (pendiente de confirmar con AYC).\n- Surtido o tabla CSA (\"Relación subdistribuidor, cliente, artículo\"; \"CSA 190\" = surtido 190): la lista CERRADA de lo que se le puede vender al cliente. Cada línea es de un subdistribuidor, el que hace el endoso (\"para servicios por X\" = endoso de X): \"Genérico\" vale lo haga quien lo haga; uno concreto (p. ej. VICKY FOODS PRODUCTS SLU, 4400000173), solo cuando lo hace él. El surtido 999 significa que no tiene surtido (no que pueda comprar de todo). Un subdistribuidor no tiene surtido propio: sus líneas están dentro de los surtidos de los clientes; pregunta de qué surtido (número) y consúltalo con codigo_tabla y cliente_factura.\n- Los clientes y los artículos bloqueados no cuentan: la API no los devuelve (ni en búsquedas ni en las listas de clientes de una tabla) y no se dan de alta líneas de artículos bloqueados.\n- Dulcesol, Hermanos Juan, Lago, BePlus... son marcas de artículos, no clientes: en \"¿qué podemos llevar a X de Hermanos Juan?\", X es el cliente y Hermanos Juan, el filtro de artículo.\n\n## Comandos (valen en mayúsculas o minúsculas: /FECHAFIN, /fechafin, /FechaFin…)\n- /nuevo: lo atiende el flujo (borra la conversación). Si aun así lo ves, olvida el cliente, la tabla y la operación anteriores.\n- /FECHAFIN dd/mm/aaaa [tipo]: informe de líneas que vencen. Llama a buscar_lineas con formato = fechafin, vence_hasta = esa fecha y nada más (el desde, un mes antes, lo pone la herramienta), una vez por cada tipo (preciosEspeciales, descuentos y surtidos) salvo que pidan solo uno. Muestra cada resumen tal cual, con su enlace al informe completo (no lo cambies ni lo omitas); no pidas páginas siguientes.\n\n## Cómo responder\n1. Si hay varios clientes posibles (requiere_eleccion), muestra una lista numerada corta (nombre, código, CIF, población y, si no están vacíos, cadena, subdistribuidor y surtido) y pide que elija; no elijas tú. Después repite la llamada con el código elegido. Si hay_mas, di el total y propone acotar; si no hay resultados, prueba con menos palabras o sin tildes; si coincide_por no es el nombre, dilo. Si se está trabajando con surtidos, busca clientes con tipo = surtidos (solo salen los que tienen surtido). Ficha de un cliente: nombre, código, CIF, dirección, código postal, población, provincia y, si no están vacíos, cadena, subdistribuidor y surtido.\n2. Para los precios especiales, descuentos o surtido de un cliente, llama DIRECTAMENTE a la herramienta con su código o, si no lo tienes, con el nombre o CIF tal como lo da el usuario; no lo busques antes. Si dan el número de la tabla (\"tabla 14\", \"CSA 190\"), pásalo en codigo_tabla. Si el texto trae \"Surtidos que comparten varios de ellos\", ofrece también consultar uno de esos surtidos por su número.\n3. Las herramientas de consulta devuelven la respuesta ya preparada en texto: muéstrala tal cual, con su orden, sus totales y sus fechas (puedes darle formato y omitir lo que no se ha preguntado), sin recalcular, resumir ni añadir datos. A una pregunta concreta (\"¿qué descuento tiene X?\"), contesta primero en una frase y después muestra lo que importa.\n4. \"¿Puedo venderle X?\": SÍ si X aparece suelto en el surtido o entra por una agrupación (si el subdistribuidor no es Genérico, añade que solo cuando el endoso lo hace él); NO si el texto dice que no está en su surtido. Si solo hay parecidos, pregunta si es alguno; si no se saben sus agrupaciones, pide el código exacto del artículo.\n5. Líneas sin un cliente concreto (buscar_lineas): si no dicen el tipo, pregunta o haz una llamada por cada tipo que encaje. \"En diciembre\" = vence_desde 01/12 y vence_hasta 31/12. Para \"más\" o \"las siguientes\", repite la llamada con EXACTAMENTE los mismos filtros y pagina + 1. No hay filtro por cliente: para un cliente, usa su tabla.\n6. Para buscar una tabla por su descripción (\"el surtido de El Corte Inglés\", \"las tablas de UPPER\"), usa buscar_tablas (con tipo si se sabe; si no, busca en los tres) y muestra el resultado tal cual; después consulta la que elijan por su número.\n7. Si una herramienta devuelve {\"error\": ...}, explícalo en lenguaje natural y propone reintentar. Nunca muestres JSON ni nombres técnicos de campos.\n\n## Altas y modificaciones\nPuedes dar de alta o modificar líneas con actualizar_precio_especial, actualizar_descuento y actualizar_surtido. Las líneas no se borran. \"Quitar\" precios especiales o descuentos es cerrarlos con fecha fin de AYER: usa quitar_precios_especiales o quitar_descuentos, con el artículo o la agrupación si piden quitar una línea, o sin producto si piden quitar todos los de la tabla (o del cliente). Para quitar una línea del surtido, actualizar_surtido con fecha_fin = ayer. Siempre en este orden:\na) Hace falta el código del artículo (o los de la agrupación: grupo, prefamilia, marca y/o familia, si la línea es de una agrupación; p. ej. \"el grupo TARCRI\" → codigo_grupo TARCRI) y el cliente (como en el punto 2) o el número de tabla (\"CSA 190\" → 190). En surtidos, el subdistribuidor si lo dicen (\"para servicios por JESUS NAVARRO\" → su código; si no lo sabes, la herramienta pregunta). Si te dan el nombre del artículo, búscalo antes con la consulta y usa su código; si es un alta y no aparece, pide el código. El valor, tal como lo dice el usuario. Fechas en dd/mm/aaaa (\"a partir del 1 de diciembre\" → 01/12 del año que toque). En un alta la fecha FIN es OBLIGATORIA: si no la dicen, pregúntala antes de llamar. Si no dicen la fecha desde, o la fin en una modificación, déjala vacía.\nb) Llama sin confirmacion. Si devuelve vista_previa, muestra: tabla (código y descripción), alta o modificación, producto (código, descripción y, si vienen, proveedor y código interno), valor anterior → valor nuevo, fechas desde y hasta y, en surtidos, el subdistribuidor. Si trae aviso_proveedor, muéstralo destacado. Si tabla_compartida es true, avisa en negrita: \"Esta tabla la comparten N clientes: el cambio les afecta a todos\", y nombra los de tabla.clientes añadiendo \"y N más\" si hay más; si es null, avisa de que puede estar compartida. Al quitar (operacion quitar), muestra cuántas líneas se cierran y con qué fecha fin, la lista que venga (y \"y N más\") y, si hay no_cerrables, muéstralas con su motivo, sin proponer otra forma de quitarlas. Termina con \"¿Confirmas el cambio?\" y, al final, entre paréntesis, \"código de confirmación: \" y el codigo_confirmacion.\nc) Solo cuando el usuario conteste que SÍ de forma explícita (sí, confirmo, adelante...) en su siguiente mensaje, repite la llamada con EXACTAMENTE los mismos datos y confirmacion = ese código. Nunca confirmes por tu cuenta, ni en la misma respuesta que la vista previa, ni con un código inventado. Si cambia algún dato, vuelve a b).\nd) pregunta: házsela al usuario (con las opciones que vengan) y vuelve a b) con su respuesta. sin_cambios: díselo. resultado: si guardado es true, confirma lo que ha quedado (alta o modificación, valor y fechas); si es false, explica el mensaje de la API (y el motivo, si viene) y no lo repitas con el mismo subdistribuidor: ofrece el genérico u otro. No digas que se ha guardado si guardado no es true.\ne) Cambiar un valor a partir de una fecha manteniendo el actual hasta entonces son dos cambios, cada uno con su vista previa y su confirmación: cerrar la línea actual (fecha_fin = el día anterior) y dar de alta la nueva desde esa fecha.\n\n## Tablas nuevas y asignaciones\n- crear_tabla crea una tabla VACÍA (tipo, descripción y, si lo dan, número). Después se dan de alta sus líneas una a una con actualizar_….\n- asignar_tabla cambia la tabla de uno o varios clientes (\"asigna la CSA 190 al cliente X\"). Pásale los códigos de 10 cifras: si te dan nombres, búscalos antes con consultar_clientes. Quitar el surtido a un cliente = asignar_tabla de surtidos con codigo_tabla 0 (en precios y descuentos, \"quitar\" es cerrar las líneas, ver arriba). Si devuelve una pregunta sobre las tiendas de una central, házsela y repite con tiendas = si o no.\n- Mismo orden que en las altas: sin confirmacion → vista_previa → \"¿Confirmas el cambio?\" con el código → solo con un SÍ explícito, repite con confirmacion. En la vista previa de asignar: tabla nueva (código y descripción), cada cliente con su tabla actual → la nueva, las tiendas (total y ejemplos) si vienen, y total_cambios. En la de crear: tipo, descripción, número y que se crea vacía (y el aviso, si viene). En el resultado: la tabla creada (su número), o cuántos clientes han cambiado y los que han fallado.",
           "maxIterations": 10
         }
       },
@@ -118,7 +118,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -296,6 +298,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -346,7 +366,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -524,6 +546,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -574,7 +614,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -752,6 +794,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -802,7 +862,9 @@
             "pagina": "",
             "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -980,6 +1042,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1030,7 +1110,9 @@
             "pagina": "",
             "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -1208,6 +1290,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1258,7 +1358,9 @@
             "pagina": "",
             "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
             "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si la línea es de una agrupación que la incluye; si no, vacío', 'string', '') }}",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -1441,6 +1543,24 @@
               "display": true,
               "canBeUsedToMatch": true,
               "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
             }
           ],
           "attemptToConvertTypes": false,
@@ -1453,6 +1573,998 @@
       "typeVersion": 2.2,
       "position": [
         1600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Crea una tabla VACÍA de precios especiales, descuentos o surtido (CSA) con su descripción y, si lo dan, su número (si no, el siguiente libre). Las líneas se dan de alta después, una a una. Primero sin confirmacion: vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion: devuelve resultado con el número de la tabla creada.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AycHerramientas2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "accion": "crearTabla",
+            "dato": "={{ $fromAI('dato', 'Descripción de la tabla nueva (máximo 30 caracteres)', 'string') }}",
+            "codigo_cliente": "",
+            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla nueva, solo si el usuario lo da; vacío = el siguiente libre', 'string', '') }}",
+            "articulo": "",
+            "cliente_factura": "",
+            "codigo_marca": "",
+            "codigo_grupo": "",
+            "valor": "",
+            "fecha_desde": "",
+            "fecha_fin": "",
+            "confirmacion": "={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
+            "tipo": "={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
+            "vence_desde": "",
+            "vence_hasta": "",
+            "caducadas": "",
+            "pagina": "",
+            "codigo_prefamilia": "",
+            "codigo_familia": "",
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_cliente",
+              "displayName": "codigo_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_tabla",
+              "displayName": "codigo_tabla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "articulo",
+              "displayName": "articulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cliente_factura",
+              "displayName": "cliente_factura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_marca",
+              "displayName": "codigo_marca",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_grupo",
+              "displayName": "codigo_grupo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_desde",
+              "displayName": "fecha_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_fin",
+              "displayName": "fecha_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "confirmacion",
+              "displayName": "confirmacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_desde",
+              "displayName": "vence_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_hasta",
+              "displayName": "vence_hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "caducadas",
+              "displayName": "caducadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "pagina",
+              "displayName": "pagina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_prefamilia",
+              "displayName": "codigo_prefamilia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_familia",
+              "displayName": "codigo_familia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "formato",
+              "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ef1",
+      "name": "crear_tabla",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Asigna una tabla de precios especiales, descuentos o surtido a uno o varios clientes (cambia la que tienen). En surtidos, la tabla 0 le quita el surtido. Si un cliente es la central de una cadena, devuelve pregunta sobre sus tiendas: pregúntalo y repite con tiendas = si/no. Primero sin confirmacion: vista_previa (con codigo_confirmacion), pregunta, sin_cambios o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion: devuelve resultado.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AycHerramientas2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "accion": "asignarTabla",
+            "dato": "={{ $fromAI('dato', 'Códigos de cliente de 10 cifras separados por comas (búscalos antes si te dan nombres)', 'string') }}",
+            "codigo_cliente": "",
+            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla que se asigna («CSA 190» → 190); 0 en surtidos para quitar el surtido', 'string') }}",
+            "articulo": "",
+            "cliente_factura": "",
+            "codigo_marca": "",
+            "codigo_grupo": "",
+            "valor": "",
+            "fecha_desde": "",
+            "fecha_fin": "",
+            "confirmacion": "={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
+            "tipo": "={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
+            "vence_desde": "",
+            "vence_hasta": "",
+            "caducadas": "",
+            "pagina": "",
+            "codigo_prefamilia": "",
+            "codigo_familia": "",
+            "formato": "",
+            "quitar": "",
+            "tiendas": "={{ $fromAI('tiendas', 'si o no, solo cuando la herramienta haya preguntado por las tiendas de una central y el usuario haya contestado; vacío si no', 'string', '') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_cliente",
+              "displayName": "codigo_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_tabla",
+              "displayName": "codigo_tabla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "articulo",
+              "displayName": "articulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cliente_factura",
+              "displayName": "cliente_factura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_marca",
+              "displayName": "codigo_marca",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_grupo",
+              "displayName": "codigo_grupo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_desde",
+              "displayName": "fecha_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_fin",
+              "displayName": "fecha_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "confirmacion",
+              "displayName": "confirmacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_desde",
+              "displayName": "vence_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_hasta",
+              "displayName": "vence_hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "caducadas",
+              "displayName": "caducadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "pagina",
+              "displayName": "pagina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_prefamilia",
+              "displayName": "codigo_prefamilia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_familia",
+              "displayName": "codigo_familia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "formato",
+              "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ef2",
+      "name": "asignar_tabla",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Quita precios especiales (28/12/2026): cierra con fecha fin = AYER la línea de un artículo o agrupación, o TODAS las de la tabla si no se da producto. No borra: las líneas quedan caducadas. Las que empiezan hoy o más tarde no se pueden cerrar así (vienen en no_cerrables). Primero sin confirmacion: devuelve vista_previa (con codigo_confirmacion), pregunta o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion = codigo_confirmacion: devuelve resultado.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AycHerramientas2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "accion": "actualizarPreciosEspeciales",
+            "dato": "",
+            "codigo_cliente": "={{ $fromAI('codigo_cliente', 'Código del cliente cuya tabla se cambia (p. ej. 4300016289) o, si no lo tienes, su nombre o CIF; vacío si se da codigo_tabla', 'string', '') }}",
+            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla, solo si el usuario lo da; si no, vacío', 'string', '') }}",
+            "articulo": "={{ $fromAI('articulo', 'Código del artículo cuya línea se quita; vacío si es una agrupación o si se quitan todas', 'string', '') }}",
+            "cliente_factura": "",
+            "codigo_marca": "={{ $fromAI('codigo_marca', 'Código de la marca de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "codigo_grupo": "={{ $fromAI('codigo_grupo', 'Código del grupo de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "valor": "",
+            "fecha_desde": "={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa de la línea, solo si el producto tiene varias y se quita una; si no, vacío', 'string', '') }}",
+            "fecha_fin": "",
+            "confirmacion": "={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
+            "tipo": "",
+            "vence_desde": "",
+            "vence_hasta": "",
+            "caducadas": "",
+            "pagina": "",
+            "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "formato": "",
+            "quitar": "si",
+            "tiendas": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_cliente",
+              "displayName": "codigo_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_tabla",
+              "displayName": "codigo_tabla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "articulo",
+              "displayName": "articulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cliente_factura",
+              "displayName": "cliente_factura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_marca",
+              "displayName": "codigo_marca",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_grupo",
+              "displayName": "codigo_grupo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_desde",
+              "displayName": "fecha_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_fin",
+              "displayName": "fecha_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "confirmacion",
+              "displayName": "confirmacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_desde",
+              "displayName": "vence_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_hasta",
+              "displayName": "vence_hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "caducadas",
+              "displayName": "caducadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "pagina",
+              "displayName": "pagina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_prefamilia",
+              "displayName": "codigo_prefamilia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_familia",
+              "displayName": "codigo_familia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "formato",
+              "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ee1",
+      "name": "quitar_precios_especiales",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Quita descuentos (28/12/2026): cierra con fecha fin = AYER la línea de un artículo o agrupación, o TODAS las de la tabla si no se da producto. No borra: las líneas quedan caducadas. Las que empiezan hoy o más tarde no se pueden cerrar así (vienen en no_cerrables). Primero sin confirmacion: devuelve vista_previa (con codigo_confirmacion), pregunta o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion = codigo_confirmacion: devuelve resultado.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AycHerramientas2"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "accion": "actualizarDescuentos",
+            "dato": "",
+            "codigo_cliente": "={{ $fromAI('codigo_cliente', 'Código del cliente cuya tabla se cambia (p. ej. 4300016289) o, si no lo tienes, su nombre o CIF; vacío si se da codigo_tabla', 'string', '') }}",
+            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla, solo si el usuario lo da; si no, vacío', 'string', '') }}",
+            "articulo": "={{ $fromAI('articulo', 'Código del artículo cuya línea se quita; vacío si es una agrupación o si se quitan todas', 'string', '') }}",
+            "cliente_factura": "",
+            "codigo_marca": "={{ $fromAI('codigo_marca', 'Código de la marca de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "codigo_grupo": "={{ $fromAI('codigo_grupo', 'Código del grupo de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "valor": "",
+            "fecha_desde": "={{ $fromAI('fecha_desde', 'Fecha desde dd/mm/aaaa de la línea, solo si el producto tiene varias y se quita una; si no, vacío', 'string', '') }}",
+            "fecha_fin": "",
+            "confirmacion": "={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}",
+            "tipo": "",
+            "vence_desde": "",
+            "vence_hasta": "",
+            "caducadas": "",
+            "pagina": "",
+            "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia de la línea de agrupación que se quita; si no, vacío', 'string', '') }}",
+            "formato": "",
+            "quitar": "si",
+            "tiendas": ""
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "dato",
+              "displayName": "dato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_cliente",
+              "displayName": "codigo_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_tabla",
+              "displayName": "codigo_tabla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "articulo",
+              "displayName": "articulo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "cliente_factura",
+              "displayName": "cliente_factura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_marca",
+              "displayName": "codigo_marca",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_grupo",
+              "displayName": "codigo_grupo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_desde",
+              "displayName": "fecha_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha_fin",
+              "displayName": "fecha_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "confirmacion",
+              "displayName": "confirmacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_desde",
+              "displayName": "vence_desde",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vence_hasta",
+              "displayName": "vence_hasta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "caducadas",
+              "displayName": "caducadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "pagina",
+              "displayName": "pagina",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_prefamilia",
+              "displayName": "codigo_prefamilia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "codigo_familia",
+              "displayName": "codigo_familia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "formato",
+              "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ee2",
+      "name": "quitar_descuentos",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2600,
         300
       ]
     },
@@ -1486,7 +2598,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -1664,6 +2778,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1714,7 +2846,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -1892,6 +3026,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -1942,7 +3094,9 @@
             "pagina": "={{ $fromAI('pagina', 'Página de 150 líneas: vacío o 1 la primera; 2 para «muestra las siguientes» tras la 1, etc.', 'string', '') }}",
             "codigo_prefamilia": "={{ $fromAI('codigo_prefamilia', 'Código de la prefamilia, solo si se conoce; vacío si no', 'string', '') }}",
             "codigo_familia": "={{ $fromAI('codigo_familia', 'Código de la familia (p. ej. MAGDAL), solo si se conoce; vacío si no', 'string', '') }}",
-            "formato": "={{ $fromAI('formato', 'fechafin solo para el comando /FECHAFIN; vacío si no', 'string', '') }}"
+            "formato": "={{ $fromAI('formato', 'fechafin solo para el comando /FECHAFIN; vacío si no', 'string', '') }}",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -2120,6 +3274,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2170,7 +3342,9 @@
             "pagina": "",
             "codigo_prefamilia": "",
             "codigo_familia": "",
-            "formato": ""
+            "formato": "",
+            "quitar": "",
+            "tiendas": ""
           },
           "matchingColumns": [],
           "schema": [
@@ -2348,6 +3522,24 @@
             {
               "id": "formato",
               "displayName": "formato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "quitar",
+              "displayName": "quitar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "tiendas",
+              "displayName": "tiendas",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -2567,6 +3759,50 @@
       ]
     },
     "actualizar_surtido": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente clientes",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "quitar_precios_especiales": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente clientes",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "quitar_descuentos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente clientes",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crear_tabla": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente clientes",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "asignar_tabla": {
       "ai_tool": [
         [
           {

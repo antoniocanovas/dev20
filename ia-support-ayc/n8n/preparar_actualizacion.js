@@ -7,6 +7,9 @@ const tipo = TIPOS[e.accion];
 const tb = $('Tabla').first().json;
 if (tb.error) return fallo(tb.error);
 const tabla = tb.tabla;
+// Quitar (28/12/2026): cerrar con fecha fin = ayer una línea o todas las de la tabla, solo precios y descuentos.
+const quitar = t(e.quitar) === 'si';
+if (quitar && !tipo.campo) return fallo('Quitar solo vale para precios especiales y descuentos; en el surtido, cierra la línea con fecha fin.');
 if (!/^\d+$/.test(tabla.codigo) || Number(tabla.codigo) <= 0) return fallo(`Número de tabla no válido: ${tabla.codigo}.`);
 // En precios y descuentos, 998 es "cliente sin precios especiales / descuentos" y 999 "cliente bloqueado" (en surtidos no
 // existen como tabla). Las comparten miles de clientes: sus líneas no se tocan.
@@ -25,7 +28,7 @@ const producto = {
   codigoFamilia: t(e.codigo_familia).toUpperCase(),
 };
 const AGRUPACION = ['codigoGrupo', 'codigoPreFamilia', 'codigoMarca', 'codigoFamilia'];
-if (!producto.codigoArticulo && AGRUPACION.every((c) => !producto[c])) {
+if (!quitar && !producto.codigoArticulo && AGRUPACION.every((c) => !producto[c])) {
   return fallo('Falta el código del artículo, o el de la agrupación (grupo, prefamilia, marca o familia) si la línea es de una agrupación.');
 }
 if (producto.codigoArticulo && !/^[A-Z0-9]{1,10}$/.test(producto.codigoArticulo)) {
@@ -36,7 +39,7 @@ if (AGRUPACION.some((c) => producto[c].length > 6)) return fallo('Los códigos d
 
 // Valor: obligatorio en precios y descuentos (la API guardaría 0 si faltara). aNumero viene de numero_es.js.
 let valor = null;
-if (tipo.campo) {
+if (tipo.campo && !quitar) {
   const nombre = tipo.campo === 'precio' ? 'Precio' : 'Descuento';
   if (!t(e.valor)) return fallo(`Falta el ${tipo.campo} nuevo.`);
   const n = aNumero(e.valor);
@@ -56,7 +59,7 @@ function fecha(v, nombre) {
   return { valor: `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}` };
 }
 const desde = fecha(e.fecha_desde, 'Fecha desde');
-const hasta = fecha(e.fecha_fin, 'Fecha fin');
+const hasta = fecha(quitar ? '' : e.fecha_fin, 'Fecha fin');
 if (desde.error || hasta.error) return fallo(desde.error || hasta.error);
 if (desde.valor && hasta.valor && iso(hasta.valor) < iso(desde.valor)) return fallo('La fecha fin no puede ser anterior a la fecha desde.');
 
@@ -81,5 +84,6 @@ return [{
     cliente_factura: clienteFactura,
     cf_nombre: cfNombre,
     confirmacion: t(e.confirmacion),
+    quitar,
   },
 }];
