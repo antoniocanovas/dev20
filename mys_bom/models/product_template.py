@@ -72,11 +72,15 @@ for _codigo in CON_COMPUERTA:
     REQUERIDOS[_codigo] = REQUERIDOS[_codigo] + ('compuerta',)
 # Tipos de rejilla con fijaciones por medida (ver _fijaciones_por_medida).
 FIJACIONES_POR_MEDIDA = ('estandar_h', 'estandar_v', 'estandar_doble')
+# En esos tipos, las variantes con fijación «clip» llevan 2 más en todas sus líneas de fijación (4 / 6 / 8 / 10),
+# también en las de tipo de fijación vacío.
+CLIPS_EXTRA = 2
 
 
 def _fijaciones_por_medida(tipo_rejilla, largo, alto):
     """Unidades de cada fijación según la medida, en los tipos de rejilla que tienen esta regla
-    (la misma para tornillo, pestillo, clip y garras); None = se usa la distribución de la línea."""
+    (la misma para tornillo, pestillo y garras; los clips llevan CLIPS_EXTRA más, ver _es_clip);
+    None = se usa la distribución de la línea."""
     if tipo_rejilla not in FIJACIONES_POR_MEDIDA:
         return None
     if largo < 1000 or alto < 200:
@@ -86,6 +90,11 @@ def _fijaciones_por_medida(tipo_rejilla, largo, alto):
     if alto >= 600:
         return 6
     return 4
+
+
+def _es_clip(fijacion):
+    """Valor del atributo de fijación de Ajustes que es un clip (su nombre contiene «clip»)."""
+    return 'clip' in (fijacion.name or '').lower()
 
 
 # Tipos de componente que aún no tienen fórmula: se pueden poner pero no suman en la LdM.
@@ -132,7 +141,7 @@ class ProductTemplate(models.Model):
     mys_es_compuerta = fields.Boolean(compute='_compute_mys_orientacion')
     mys_fijacion_por_medida = fields.Boolean(
         compute='_compute_mys_orientacion',
-        help="Las fijaciones van por medida (2 / 4 / 6 / 8) y no se usa la distribución de cada línea.")
+        help="Las fijaciones van por medida (2 / 4 / 6 / 8; variantes con clip 4 / 6 / 8 / 10) y no se usa la distribución de cada línea.")
     mys_altura_via = fields.Float(
         string='Altura vía (mm)', compute='_compute_mys_altura_via', store=True, readonly=False,
         help="Difusión lineal: alto de cada vía. El alto de la rejilla es altura vía x número de vías (para el "
@@ -415,8 +424,13 @@ class ProductTemplate(models.Model):
         if clave not in memo:
             memo[clave] = self._mys_elegir('fijacion', color, fijacion)
         por_medida = _fijaciones_por_medida(self.tipo_rejilla, largo, ancho)
+        if por_medida and _es_clip(fijacion):
+            por_medida += CLIPS_EXTRA
         for linea in memo[clave]:
-            add(linea.product_id, por_medida or linea._cantidad(largo))
+            if por_medida:
+                add(linea.product_id, por_medida)
+            else:
+                add(linea.product_id, linea._cantidad(largo))
 
         # Un mismo producto en varios papeles (p. ej. la misma lama) va en una sola línea.
         total = {}

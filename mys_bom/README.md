@@ -129,7 +129,8 @@ Lamas horizontales con el Espaciado H, sin sobremedida. **Inicio rueda (mm)** (s
 | | Cantidad |
 |---|---|
 | Otros | la de la línea |
-| Fijación en Estándar H, V y doble (cualquiera) | L < 1000 o A < 200: 2; si no: A ≥ 800: 8; A ≥ 600: 6; resto 4 |
+| Fijación en Estándar H, V y doble | L < 1000 o A < 200: 2; si no: A ≥ 800: 8; A ≥ 600: 6; resto 4 |
+| Ídem, variante con fijación «clip» (valor cuyo nombre lo contiene) | 2 más en todas sus fijaciones, también las de tipo vacío: 4 / 6 / 8 / 10 |
 | Fijación «escalonada» (resto de tipos) | 4 hasta L 500; +2 por cada 200 mm empezados |
 | Fijación «fija» (resto de tipos) | 4 |
 

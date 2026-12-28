@@ -260,6 +260,21 @@ class TestMysBom(TransactionCase):
                 lineas = dict(self.rejilla._mys_lineas(largo, alto))
                 self.assertEqual(lineas[self.pestillo], esperado, f"{tipo} {largo} x {alto}")
                 self.assertEqual(lineas[self.tornillo], esperado, f"{tipo} {largo} x {alto}")
+        # Variante con fijación «Clip»: todas sus fijaciones llevan 2 más (4 / 6 / 8 / 10), también las de tipo vacío
+        self.rejilla.tipo_rejilla = 'estandar_h'
+        clip_v = self.env['product.attribute.value'].create({'name': 'Clip', 'attribute_id': self.fijacion.id})
+        clip = self.env['product.product'].create({'name': 'Clip'})
+        self.env['mys.bom.componente'].create({'product_tmpl_id': self.rejilla.id, 'tipo': 'fijacion',
+                                               'product_id': clip.id, 'fijacion_value_id': clip_v.id})
+        for largo, alto, esperado in ((900, 800, 4), (1000, 200, 6), (1000, 600, 8), (1000, 800, 10)):
+            lineas = dict(self.rejilla._mys_lineas(largo, alto, fijacion=clip_v))
+            self.assertEqual(lineas[clip], esperado, f"clip {largo} x {alto}")
+            self.assertEqual(lineas[self.pestillo], esperado, f"pestillo (tipo vacío) {largo} x {alto}")
+            self.assertEqual(lineas[self.tornillo], esperado, f"tornillo (tipo vacío) {largo} x {alto}")
+        # Variante con otra fijación: sin el extra
+        lineas = dict(self.rejilla._mys_lineas(1000, 800, fijacion=self.pestillo_v))
+        self.assertEqual(lineas[self.pestillo], 8)
+        self.assertNotIn(clip, lineas)
         # En otros tipos sigue mandando la distribución de la línea
         # (sin exigir la compuerta de la Q, que aquí no importa)
         from unittest.mock import patch
