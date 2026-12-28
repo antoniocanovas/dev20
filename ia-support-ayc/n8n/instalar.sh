@@ -4,8 +4,9 @@
 #   sh n8n/instalar.sh herramientas            # solo uno o varios: chat, herramientas, registro
 #   COPIA=02 sh n8n/instalar.sh herramientas   # la copia de pruebas
 # La copia de cada flujo queda en /root/backups/<id>_<fecha>.json. import:workflow despublica el flujo y publish:workflow
-# lo vuelve a publicar en la BD: las herramientas funcionan al momento, pero la URL del chat y la de ayc-cambios no se
-# registran hasta despublicar y volver a publicar desde la interfaz, o reiniciar n8n.
+# lo vuelve a publicar en la BD. Desde n8n 2.47 no hace falta republicar desde la interfaz ni reiniciar: n8n lee la
+# versión publicada de la BD en cada petición. Para comprobarlo, la URL del chat y la de ayc-cambios deben dar 401
+# (piden usuario) y no 404; si dieran 404, despublicar y volver a publicar desde la interfaz.
 set -e
 SSH="ssh -p 22022 root@217.154.182.5"
 D=$(cd "$(dirname "$0")" && pwd)
