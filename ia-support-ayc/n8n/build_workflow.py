@@ -33,9 +33,8 @@ Desde el 20/12/2026 el chat está repartido en tres flujos (antes era uno solo q
 La copia 02 (desde el 18/11/2026) son los mismos tres flujos con otros ids, nombres y URLs, para probar cambios sin
 tocar los publicados. Usa la misma API (entorno de pruebas del ERP) y el mismo registro de cambios.
 La copia ayc (29/12/2026) es la de producción, en el n8n de AYC (solo por su VPN): otra API (la del ERP de producción),
-otra URL de n8n y otras credenciales, en SERVIDORES['ayc']. Los ID que pone el n8n de AYC al crear el flujo de
-herramientas y las credenciales se apuntan ahí una vez; después, cada actualización es regenerar y subir (README,
-"Despliegue en AYC").
+otra URL de n8n y otras credenciales, en SERVIDORES['ayc']. Los ID del n8n de AYC (credenciales y flujo de
+herramientas) no se apuntan: los pone el panel de despliegue buscándolos por su nombre (README, "Despliegue en AYC").
 Los nodos Code llevan delante comun.js (funciones comunes).
 """
 import json
@@ -46,7 +45,9 @@ AQUI = Path(__file__).parent
 SUBEMPRESA = 'AYC'
 # Lo que cambia de un servidor a otro (29/12/2026). ia-support: el n8n de Inforges (ERP de pruebas de AYC); ayc: el n8n
 # de AYC (ERP de producción). Las credenciales se crean a mano en cada n8n y aquí va su ID (el de la URL al abrirla).
-PENDIENTE = 'PENDIENTE'
+# POR_NOMBRE (AYC): el ID lo pone el panel de despliegue (n8n/ayc/desplegar_ayc.js), que busca en ese n8n la
+# credencial por su nombre y tipo, y el flujo de herramientas por su nombre. Así no hay que apuntar ningún ID.
+POR_NOMBRE = 'POR_NOMBRE'
 SERVIDORES = {
     'ia-support': {
         'api': 'http://88.27.249.204:50880/api',
@@ -57,10 +58,10 @@ SERVIDORES = {
     },
     'ayc': {
         'api': 'http://172.36.30.233:50880/api',
-        'n8n': 'https://172.36.30.228',  # su WEBHOOK_URL: comprobar al entrar
-        'cred_api': {'id': PENDIENTE, 'name': 'API AYC (X-api-key)'},
-        'cred_anthropic': {'id': PENDIENTE, 'name': 'Inforges Anthropic'},
-        'cred_basic': {'id': PENDIENTE, 'name': 'Chat AYC - Basic Auth'},
+        'n8n': 'http://172.36.30.228',  # comprobado el 29/12/2026: n8n va por http (no https)
+        'cred_api': {'id': POR_NOMBRE, 'name': 'API AYC (X-api-key)'},
+        'cred_anthropic': {'id': POR_NOMBRE, 'name': 'Inforges Anthropic'},
+        'cred_basic': {'id': POR_NOMBRE, 'name': 'Chat AYC - Basic Auth'},
     },
 }
 COPIAS = {
@@ -74,10 +75,10 @@ COPIAS = {
            'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a32', 'titulo': 'Asistente de clientes AYC (PRUEBAS)',
            'cambios': 'ayc-cambios-02', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b32',
            'vencimientos': 'ayc-vencimientos-02', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c32'},
-    # Producción en el n8n de AYC. herramientas: el ID que le dé su n8n al crearlo (el chat lo llama por ID); el del
-    # chat y el del registro no hacen falta (los dejamos como en el fichero, aunque n8n ponga otros).
+    # Producción en el n8n de AYC. herramientas: el chat lo llama por ID; lo pone el panel de despliegue (POR_NOMBRE).
+    # Los ID del chat y del registro no se usan (n8n les pone otros al crearlos).
     'ayc': {'id': 'ChatIaClienAYC', 'nombre': 'Chat IA clientes AYC', 'fichero': 'ayc/chat-ia-clientes-ayc.json',
-            'herramientas': PENDIENTE, 'registro': 'AycRegistroCambios', 'servidor': 'ayc',
+            'herramientas': POR_NOMBRE, 'registro': 'AycRegistroCambios', 'servidor': 'ayc',
             'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a40', 'titulo': 'Asistente de clientes AYC',
             'cambios': 'ayc-cambios', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b40',
             'vencimientos': 'ayc-vencimientos', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c40'},
@@ -380,7 +381,7 @@ nodes = [
         'initialMessages': 'Hola 👋 Soy el asistente de clientes de AYC. Puedo buscar clientes por nombre, CIF o código, consultar sus precios especiales, descuentos y surtido, y darlos de alta o modificarlos (siempre con tu confirmación). Escribe /nuevo para empezar con otro cliente u operación, y /FECHAFIN dd/mm/aaaa para el informe de líneas que vencen. ¿Qué necesitas? [📋 Cambios realizados](' + CAMBIOS_URL + ')',
         'options': {
             'title': COPIA['titulo'],
-            'subtitle': 'ia-support · clientes, precios especiales, descuentos y surtidos',
+            'subtitle': ('ia-support · clientes' if COPIA.get('servidor', 'ia-support') == 'ia-support' else 'Clientes') + ', precios especiales, descuentos y surtidos',
             'inputPlaceholder': 'Ej.: busca Ñam Ñam / precios especiales del 4300016289…',
             'customCss': CSS_CHAT,
         },
@@ -983,7 +984,5 @@ for id_, nombre, fichero, nodos, conexiones in (
     (AQUI / fichero).parent.mkdir(exist_ok=True)
     (AQUI / fichero).write_text(json.dumps(flujo, ensure_ascii=False, indent=2) + '\n')
     print(f'{fichero} generado ({id_}, {len(nodos)} nodos)')
-pendientes = [k for k, v in [('herramientas', HERRAMIENTAS_ID)] + [(k, v['id']) for k, v in SERVIDOR.items() if k.startswith('cred_')]
-              if v == PENDIENTE]
-if pendientes:
-    print(f'OJO: faltan los ID de {", ".join(pendientes)} (SERVIDORES / COPIAS en build_workflow.py): no instalar todavía.')
+if HERRAMIENTAS_ID == POR_NOMBRE:
+    print('Copia de AYC: súbela con n8n/ayc/desplegar_ayc.js (pone los ID de las credenciales y del flujo de herramientas).')

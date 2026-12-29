@@ -185,6 +185,9 @@ Reglas:
 - **Números de tabla de 3 cifras:** el ERP solo admite números de tabla de 3 cifras, en precios especiales y en
   descuentos igual (lo confirma el desarrollador). `crear_tabla` admite solo de 1 a 997 (antes hasta 99999). Sin
   número, la API ya no toma el último más uno, sino que busca un hueco libre de 3 cifras (probado: CDP 7, PES 4, CSA 2).
+- **Producción en el n8n de AYC (29/12/2026, 10:12):** el chat de producción pasa al n8n de AYC, contra el ERP de
+  producción: http://172.36.30.228/webhook/6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a40/chat (solo dentro de su red). Probado
+  con consultas (buscar cliente y precios especiales). Ver "Despliegue en AYC".
 
 ### Novedades del 28/12/2026, tercera parte (en producción desde el 28/12/2026 a las 17:42)
 
@@ -344,33 +347,42 @@ publicar desde la interfaz, o reiniciar n8n. Si solo cambia el flujo de herramie
 
 ## Despliegue en AYC (producción, desde el 29/12/2026)
 
-Producción va en el n8n de AYC (https://172.36.30.228, versión 3.7.4), contra la API del ERP de producción
-(http://172.36.30.233:50880/api). Solo se llega por su VPN, que va en Chrome: no hay SSH desde el Mac, así que se sube
-con la API pública de n8n desde el navegador. En ia-support siguen las copias 01 y 02 contra el ERP de pruebas (no se
-ejecuta nada dos veces: apuntan a otra API). Se desarrolla y se prueba siempre en ia-support; a AYC solo se sube.
+Producción va en el n8n de AYC (**http**://172.36.30.228, versión 3.7.4; no va por https), contra la API del ERP de
+producción (http://172.36.30.233:50880/api). Solo se llega por el escritorio remoto de Check Point en Chrome
+(https://wv7zpqhnvx.eu.zta-sase.checkpoint.com/?n=SRV_TOTANA_233, un Windows con Firefox): no hay SSH ni red desde el
+Mac, así que se sube con la API pública de n8n desde ese Firefox. En ia-support siguen las copias 01 y 02 contra el
+ERP de pruebas. Se desarrolla y se prueba siempre en ia-support; a AYC solo se sube.
 
-Lo que cambia entre servidores está en `SERVIDORES` y `COPIAS['ayc']` de `build_workflow.py` (API, URL del n8n,
-ID de las credenciales y del flujo de herramientas). No hay nodo de configuración: los JSON de `n8n/ayc/` ya salen con
-los valores de AYC, y actualizar es regenerar y subir.
+Lo que cambia entre servidores está en `SERVIDORES` y `COPIAS['ayc']` de `build_workflow.py` (API, URL del n8n y
+nombres de las credenciales). No hay nodo de configuración: los JSON de `n8n/ayc/` ya salen con los valores de AYC.
+Los ID de las credenciales y del flujo de herramientas van como `POR_NOMBRE` y el panel los resuelve en AYC por su
+nombre, así que no hay que apuntar ningún ID.
 
-**Una sola vez** (en el n8n de AYC, con la VPN):
+**En AYC (hecho el 29/12/2026):**
 
-1. Comprobar la URL pública de sus webhooks (la que enseña el nodo Chat): si no es https://172.36.30.228, cambiar
-   `SERVIDORES['ayc']['n8n']` (enlaces a "Cambios realizados" y al informe de vencimientos).
-2. Crear las tres credenciales y apuntar su ID (el final de la URL al abrirlas) en `SERVIDORES['ayc']`:
-   - Header Auth "API AYC (X-api-key)": nombre `X-api-key`, valor = la clave de la API de producción;
-   - Anthropic "Inforges Anthropic": la misma clave de Anthropic que en ia-support;
-   - Basic Auth "Chat AYC - Basic Auth": usuario y contraseña del chat en producción (distintos de los de pruebas).
-3. Crear una clave de la API de n8n (Ajustes → n8n API). No se guarda en ningún sitio: se pega en el panel.
-4. `python3 n8n/build_workflow.py ayc`, inyectar `n8n/ayc/desplegar_ayc.js` en la pestaña de n8n, elegir **solo el
-   de herramientas** y Desplegar: lo crea y da su ID. Apuntarlo en `COPIAS['ayc']['herramientas']`, regenerar y
-   desplegar los tres (herramientas se actualiza, registro y chat se crean).
-5. La Data Table "Cambios ERP AYC" se crea sola con el primer cambio; hasta entonces "Cambios realizados" sale vacía o
-   con error.
+- Credenciales: Header Auth "API AYC (X-api-key)" (nombre `X-api-key`), Anthropic "Inforges Anthropic" (la de
+  ia-support) y Basic Auth "Chat AYC - Basic Auth" (usuario y contraseña del chat en producción). Los secretos los puso
+  Antonio.
+- Clave de la API de n8n "ChatAYCpro" (Settings → n8n API). No se guarda en ningún sitio: se pega en el panel.
+- Flujos creados y publicados: "Chat IA clientes AYC · herramientas" (hb8OnPXFyy2Erie5), "Chat IA clientes AYC ·
+  registro de cambios" (NQ9AOa0ZKWG05mgl) y "Chat IA clientes AYC" (ZZvpQ14F63mlTceF).
+- Chat: http://172.36.30.228/webhook/6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a40/chat. Ese Firefox no enseña el cuadro de
+  usuario si ya ha recibido un 401: abrirlo en una ventana privada (Ctrl+Mayús+P).
+- La Data Table "Cambios ERP AYC" se crea sola con el primer cambio; hasta entonces "Cambios realizados" sale vacía.
 
-**Cada actualización:** probar en ia-support (copia 02 y 01) y después `python3 n8n/build_workflow.py ayc`, inyectar
-`desplegar_ayc.js` y desplegar los JSON que cambien. Cada flujo se busca por su nombre: se sustituye con el mismo ID y
-se publica. Antes, si se quiere copia, descargar el flujo desde la interfaz de AYC.
+**Cada actualización:**
+
+1. Probar en ia-support (copia 02 y 01) y `python3 n8n/build_workflow.py ayc`.
+2. Servir los JSON y el panel con un flujo temporal de ia-support (webhook con CORS): en la sesión del 29/12 fue
+   `TmpDespliegueAYC`, ruta `ayc-despliegue-<token>?f=herramientas|registro|chat|js`. Se crea y se borra con un script
+   de apoyo (no está en el repositorio: si hace falta, rehacerlo con `n8n import` + `publish` como en `instalar.sh`).
+3. En el Firefox remoto, en la pestaña de n8n, abrir la consola (F12; escribir «permitir pegar» la primera vez) y
+   pegar: `window.AYC_URL='<url del flujo temporal>'; eval((await (await fetch(AYC_URL+'?f=js')).json()).js)`.
+   Alternativa sin flujo temporal: el panel también acepta los JSON con «Examinar…».
+4. En el panel: pegar la clave de la API de n8n, marcar los flujos que cambien y Desplegar. Cada flujo se busca por su
+   nombre: se sustituye con el mismo ID y se publica (la URL del chat no cambia).
+5. Cuidado en el escritorio remoto: F5 recarga el portal de Check Point (cierra la sesión), no Firefox; usar el botón
+   de recargar de Firefox. Si hay un flujo abierto en el editor, no guardarlo después de desplegar (pisaría el nuevo).
 
 ## Probar con flujos temporales
 
@@ -623,6 +635,17 @@ Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regener
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 29/12/2026: paso a producción en el n8n de AYC
+
+- `build_workflow.py`: `SERVIDORES` (ia-support y ayc) y `COPIAS['ayc']`, que genera `n8n/ayc/`. Las copias 01 y 02
+  salen iguales que antes.
+- `n8n/ayc/desplegar_ayc.js`: panel que se inyecta en la pestaña de n8n de AYC y sube los flujos con la API pública
+  (crea o sustituye por nombre y publica); resuelve por nombre los ID de las credenciales y del flujo de herramientas.
+- Desplegados los tres flujos (10:12). La URL de n8n resultó ser http, no https: regenerado y vuelto a subir (10:19).
+  El subtítulo del chat de AYC ya no dice "ia-support" (10:27).
+- Probado contra producción, sin escribir: "Busca el cliente 4300016289" (AGRUBUEN, surtido 242) y sus precios
+  especiales (lista completa, hasta 31/03/2027).
 
 ### 29/12/2026: números de tabla de 3 cifras
 
