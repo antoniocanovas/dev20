@@ -180,7 +180,13 @@ Reglas:
 - **"Magdalenas" = "madalenas":** en el ERP se escribe MADALENAS, sin g; la búsqueda lo trata igual (`plano` en
   `comun.js`).
 
-### Novedades del 28/12/2026, tercera parte (copia 02 desde las 17:38; producción SIN instalar)
+### Novedades del 29/12/2026 (en producción desde el 29/12/2026 a las 10:09)
+
+- **Números de tabla de 3 cifras:** el ERP solo admite números de tabla de 3 cifras, en precios especiales y en
+  descuentos igual (lo confirma el desarrollador). `crear_tabla` admite solo de 1 a 997 (antes hasta 99999). Sin
+  número, la API ya no toma el último más uno, sino que busca un hueco libre de 3 cifras (probado: CDP 7, PES 4, CSA 2).
+
+### Novedades del 28/12/2026, tercera parte (en producción desde el 28/12/2026 a las 17:42)
 
 - **Líneas generales** (sin artículo ni agrupación, p. ej. el 6 % de la CDP 14): la API ya deja darlas de alta,
   modificarlas y cerrarlas (respuesta del desarrollador al mensaje del 28/12). Entrada nueva `general` = `si` en
@@ -336,6 +342,36 @@ COPIA=02 sh n8n/instalar.sh             # la copia de pruebas
 (subflujo) funcionan al momento. **La URL del chat** y la de `ayc-cambios` no se registran hasta despublicar y volver a
 publicar desde la interfaz, o reiniciar n8n. Si solo cambia el flujo de herramientas, no hace falta tocar el del chat.
 
+## Despliegue en AYC (producción, desde el 29/12/2026)
+
+Producción va en el n8n de AYC (https://172.36.30.228, versión 3.7.4), contra la API del ERP de producción
+(http://172.36.30.233:50880/api). Solo se llega por su VPN, que va en Chrome: no hay SSH desde el Mac, así que se sube
+con la API pública de n8n desde el navegador. En ia-support siguen las copias 01 y 02 contra el ERP de pruebas (no se
+ejecuta nada dos veces: apuntan a otra API). Se desarrolla y se prueba siempre en ia-support; a AYC solo se sube.
+
+Lo que cambia entre servidores está en `SERVIDORES` y `COPIAS['ayc']` de `build_workflow.py` (API, URL del n8n,
+ID de las credenciales y del flujo de herramientas). No hay nodo de configuración: los JSON de `n8n/ayc/` ya salen con
+los valores de AYC, y actualizar es regenerar y subir.
+
+**Una sola vez** (en el n8n de AYC, con la VPN):
+
+1. Comprobar la URL pública de sus webhooks (la que enseña el nodo Chat): si no es https://172.36.30.228, cambiar
+   `SERVIDORES['ayc']['n8n']` (enlaces a "Cambios realizados" y al informe de vencimientos).
+2. Crear las tres credenciales y apuntar su ID (el final de la URL al abrirlas) en `SERVIDORES['ayc']`:
+   - Header Auth "API AYC (X-api-key)": nombre `X-api-key`, valor = la clave de la API de producción;
+   - Anthropic "Inforges Anthropic": la misma clave de Anthropic que en ia-support;
+   - Basic Auth "Chat AYC - Basic Auth": usuario y contraseña del chat en producción (distintos de los de pruebas).
+3. Crear una clave de la API de n8n (Ajustes → n8n API). No se guarda en ningún sitio: se pega en el panel.
+4. `python3 n8n/build_workflow.py ayc`, inyectar `n8n/ayc/desplegar_ayc.js` en la pestaña de n8n, elegir **solo el
+   de herramientas** y Desplegar: lo crea y da su ID. Apuntarlo en `COPIAS['ayc']['herramientas']`, regenerar y
+   desplegar los tres (herramientas se actualiza, registro y chat se crean).
+5. La Data Table "Cambios ERP AYC" se crea sola con el primer cambio; hasta entonces "Cambios realizados" sale vacía o
+   con error.
+
+**Cada actualización:** probar en ia-support (copia 02 y 01) y después `python3 n8n/build_workflow.py ayc`, inyectar
+`desplegar_ayc.js` y desplegar los JSON que cambien. Cada flujo se busca por su nombre: se sustituye con el mismo ID y
+se publica. Antes, si se quiere copia, descargar el flujo desde la interfaz de AYC.
+
 ## Probar con flujos temporales
 
 La clave de la API está solo en la credencial de n8n (no en el repo ni en el portátil), así que las pruebas se hacen
@@ -392,8 +428,10 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
 - **Mensaje al desarrollador del 28/12/2026: CONTESTADO y comprobado** (ver Anexo C). Tarifa 10: 400 con mensaje;
   al cerrar solo cambiando la fecha fin no se exige. Generales: permitidas. `surtidos/crear`: máximo del mismo tipo
   + 1 (CSA ~993 → 994). `articulos/buscar` y `articulos/consultar` son la misma acción.
-- **Nuevo para el desarrollador:** la tabla de descuentos 1000 (creada con `descuentos/crear` el 28/12) da 500 "error
-  de conversión" al listarla y al escribir en ella, incluso con un artículo; la CDP 12 (vacía) y la 14 van bien.
+- **Tabla de descuentos 1000 (aviso del 28/12, CONTESTADO el 29/12):** el ERP solo admite 3 cifras; la 1000 queda rota
+  (500 "error de conversión"). La API, sin número, ya busca un hueco de 3 cifras; con un número de 4 cifras lo sigue
+  aceptando (la CDP 1002 se creó el 29/12 y está igual de rota): por eso el chat lo limita a 1–997. Las tablas rotas
+  no se borran (base de pruebas).
 - **Asignar a las tiendas de una central:** un POST por cliente, de uno en uno: con 143 tiendas tarda unos minutos.
   Sin probar con escritura real (solo la vista previa).
 - **Mensaje al desarrollador del 23/12/2026** (`MENSAJE_DESARROLLADOR_20261223.txt`): RESUELTO y comprobado el
@@ -405,7 +443,9 @@ Lo que se hizo con precios especiales, descuentos y surtidos:
   "PRUEBA CHAT IA" (prefamilia 5 + ESPECI y 14403 vigentes, 0777 a 30 € desde el 28/12/2026, las dos de DULCES
   cerradas el 27/12/2026); tablas vacías y sin clientes: precios 1001 "PRUEBA CHAT IA 2", descuentos 1000 y surtido
   994 "PRUEBA CHAT IA". La API no deja borrarlas (se hace en AcisaERP). En la PES 1000, línea general a 9,50 €
-  del 27/12/2026 cerrada el 27/12; en la PES 1001, línea general a 5 € del 01/12 al 27/12/2026.
+  del 27/12/2026 cerrada el 27/12; en la PES 1001, línea general a 5 € del 01/12 al 27/12/2026. Del 29/12 (sin
+  clientes): CDP 7 "PRUEBA CHAT IA 3" con el 14403 al 5 % hasta el 31/12/2027, CDP 1002 "PRUEBA CHAT IA 4" (rota),
+  PES 4 y CSA 2 "PRUEBA CHAT IA 3" (vacías).
 - **Subdistribuidores nuevos:** `NOMBRES_CF` (`comun.js`) tiene los diez conocidos, sacados de
   `clientes/consultarClientes`. Uno nuevo sale como "Subdistribuidor 44000…" hasta que se añada.
 - Confirmar con AYC qué significan exactamente `SOLOENDOSO`, `FINDESERVI` y `CSACLIENTE` para la venta.
@@ -583,6 +623,16 @@ Code está en `n8n/*.js`, con `comun.js` delante; tras cambiarlo hay que regener
 
 
 ## Anexo C. Historial de instalaciones y pruebas
+
+### 29/12/2026: números de tabla de 3 cifras
+
+- **Sonda directa:** `descuentos/crear` sin número → 7; con 1002 → 200 y creada (rota: listarProductos 500); la 7
+  admite un alta (14403 al 5 %) y se lista bien. `preciosEspeciales/crear` → 4 y `surtidos/crear` → 2, las dos se
+  listan bien.
+- **Copia 02 (subflujo):** crear con 1002 → error "de 1 a 997"; con 997 y sin número → vista previa (sin confirmar).
+- **Instalado** en la copia 02 y en producción (herramientas + chat, 10:09 Madrid; backups
+  `/root/backups/*_20261229_0909.json`, hora UTC). URL del chat 401. Agente de producción: "crea una tabla de
+  descuentos con el número 1500" → explica que tiene que ser de 1 a 997 y ofrece el primer hueco libre.
 
 ### 28/12/2026 (tercera parte): respuesta del desarrollador y líneas generales (copia 02)
 

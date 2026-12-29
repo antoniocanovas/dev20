@@ -44,8 +44,10 @@ if (MODO === 'plan_crear') {
   if (!descripcion) return fallo('Falta la descripción de la tabla nueva.');
   if (descripcion.length > 30) return fallo(`La descripción tiene ${descripcion.length} caracteres: como mucho 30.`);
   const num = t(e.codigo_tabla);
-  if (num && (!/^\d{1,5}$/.test(num) || Number(num) <= 0 || [998, 999].includes(Number(num)))) {
-    return fallo(`Número de tabla no válido: ${num} (de 1 a 99999, sin la 998 ni la 999).`);
+  // Como mucho 3 cifras (29/12/2026): el ERP solo admite números de tabla de 3 cifras; la API crea una de 4 sin
+  // error, pero queda rota (la CDP 1000 y la 1002 dan 500 "error de conversión"). Sin número, la API busca un hueco.
+  if (num && (!/^\d{1,3}$/.test(num) || Number(num) <= 0 || [998, 999].includes(Number(num)))) {
+    return fallo(`Número de tabla no válido: ${num}. Tiene que ser de 1 a 997 (el ERP solo admite 3 cifras; la 998 y la 999 están reservadas).`);
   }
   // API tablas crear: …/listar con el número (¿existe ya?) o con la descripción (¿hay otras que se llaman igual?).
   const { datos } = leerApi($('API tablas crear').first().json, 'tablas');
@@ -61,7 +63,7 @@ if (MODO === 'plan_crear') {
     operacion: 'crear tabla',
     que: NOMBRE_TABLA[TIPO_TABLA.base],
     descripcion,
-    numero: num ? Number(num) : 'el siguiente libre (lo da el ERP al crearla)',
+    numero: num ? Number(num) : 'el primer hueco libre (lo da el ERP al crearla)',
     vacia: true,
     ...(iguales.length ? { aviso: `Ya hay ${iguales.length} tabla(s) con esa descripción: ${iguales.map((x) => `${x.codigoTabla}`).join(', ')}.` } : {}),
   };

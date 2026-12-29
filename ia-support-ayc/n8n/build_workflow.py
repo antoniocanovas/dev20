@@ -2,6 +2,7 @@
 
     python3 build_workflow.py        # publicados: ChatIaClienAYC01, AycHerramientas1 y AycRegistroCamb1
     python3 build_workflow.py 02     # copia de pruebas: ChatIaClienAYC02, AycHerramientas2 y AycRegistroCamb2
+    python3 build_workflow.py ayc    # producción en el n8n de AYC (29/12/2026): ficheros en n8n/ayc/
 
 Desde el 20/12/2026 el chat está repartido en tres flujos (antes era uno solo que se llamaba a sí mismo):
 - Chat (chat-ia-clientes-ayc.json, id ChatIaClienAYC01): Chat → Agente clientes (modelo Claude de Anthropic, memoria
@@ -31,6 +32,10 @@ Desde el 20/12/2026 el chat está repartido en tres flujos (antes era uno solo q
   Table "Cambios ERP AYC", en la que escribe el flujo de herramientas.
 La copia 02 (desde el 18/11/2026) son los mismos tres flujos con otros ids, nombres y URLs, para probar cambios sin
 tocar los publicados. Usa la misma API (entorno de pruebas del ERP) y el mismo registro de cambios.
+La copia ayc (29/12/2026) es la de producción, en el n8n de AYC (solo por su VPN): otra API (la del ERP de producción),
+otra URL de n8n y otras credenciales, en SERVIDORES['ayc']. Los ID que pone el n8n de AYC al crear el flujo de
+herramientas y las credenciales se apuntan ahí una vez; después, cada actualización es regenerar y subir (README,
+"Despliegue en AYC").
 Los nodos Code llevan delante comun.js (funciones comunes).
 """
 import json
@@ -38,8 +43,26 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-API = 'http://88.27.249.204:50880/api'
 SUBEMPRESA = 'AYC'
+# Lo que cambia de un servidor a otro (29/12/2026). ia-support: el n8n de Inforges (ERP de pruebas de AYC); ayc: el n8n
+# de AYC (ERP de producción). Las credenciales se crean a mano en cada n8n y aquí va su ID (el de la URL al abrirla).
+PENDIENTE = 'PENDIENTE'
+SERVIDORES = {
+    'ia-support': {
+        'api': 'http://88.27.249.204:50880/api',
+        'n8n': 'https://ia-support-n8n.kw2y1s.easypanel.host',
+        'cred_api': {'id': 'AycApiKeyHeader1', 'name': 'API AYC (X-api-key)'},
+        'cred_anthropic': {'id': 'D5TLkG0FRYrgJ3Ov', 'name': 'Inforges Anthropic'},
+        'cred_basic': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'},
+    },
+    'ayc': {
+        'api': 'http://172.36.30.233:50880/api',
+        'n8n': 'https://172.36.30.228',  # su WEBHOOK_URL: comprobar al entrar
+        'cred_api': {'id': PENDIENTE, 'name': 'API AYC (X-api-key)'},
+        'cred_anthropic': {'id': PENDIENTE, 'name': 'Inforges Anthropic'},
+        'cred_basic': {'id': PENDIENTE, 'name': 'Chat AYC - Basic Auth'},
+    },
+}
 COPIAS = {
     '01': {'id': 'ChatIaClienAYC01', 'nombre': 'Chat IA clientes AYC', 'fichero': 'chat-ia-clientes-ayc.json',
            'herramientas': 'AycHerramientas1', 'registro': 'AycRegistroCamb1',
@@ -51,9 +74,18 @@ COPIAS = {
            'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a32', 'titulo': 'Asistente de clientes AYC (PRUEBAS)',
            'cambios': 'ayc-cambios-02', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b32',
            'vencimientos': 'ayc-vencimientos-02', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c32'},
+    # Producción en el n8n de AYC. herramientas: el ID que le dé su n8n al crearlo (el chat lo llama por ID); el del
+    # chat y el del registro no hacen falta (los dejamos como en el fichero, aunque n8n ponga otros).
+    'ayc': {'id': 'ChatIaClienAYC', 'nombre': 'Chat IA clientes AYC', 'fichero': 'ayc/chat-ia-clientes-ayc.json',
+            'herramientas': PENDIENTE, 'registro': 'AycRegistroCambios', 'servidor': 'ayc',
+            'webhook': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7a40', 'titulo': 'Asistente de clientes AYC',
+            'cambios': 'ayc-cambios', 'webhook_cambios': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7b40',
+            'vencimientos': 'ayc-vencimientos', 'webhook_vencimientos': '6d2b7e41-58c3-4f0a-a9e2-4b1d9c0e7c40'},
 }
 COPIA = COPIAS[sys.argv[1] if len(sys.argv) > 1 else '01']
-N8N = 'https://ia-support-n8n.kw2y1s.easypanel.host'
+SERVIDOR = SERVIDORES[COPIA.get('servidor', 'ia-support')]
+API = SERVIDOR['api']
+N8N = SERVIDOR['n8n']
 # Página de cambios realizados (Webhook GET con la misma Basic Auth que el chat). El enlace va al final del mensaje
 # de bienvenida y el CSS del chat lo saca a la cabecera como botón fijo; el chat abre los enlaces en otra pestaña.
 CAMBIOS_URL = f"{N8N}/webhook/{COPIA['cambios']}"
@@ -69,13 +101,14 @@ CSS_CHAT = (f'.chat-message-markdown a[href="{CAMBIOS_URL}"] {{ position: fixed;
 WORKFLOW_ID = COPIA['id']
 # Las herramientas del agente llaman a este flujo (id fijo); los ficheros se llaman como el del chat con un sufijo.
 HERRAMIENTAS_ID = COPIA['herramientas']
-CREDENCIAL = {'httpHeaderAuth': {'id': 'AycApiKeyHeader1', 'name': 'API AYC (X-api-key)'}}
+CREDENCIAL = {'httpHeaderAuth': SERVIDOR['cred_api']}
+BASIC_AUTH = {'httpBasicAuth': SERVIDOR['cred_basic']}
 # Altas de precios especiales y descuentos de un artículo para un cliente: comprobar antes que está autorizado en su
 # surtido (surtidos/autorizado; regla del 23/12/2026). Activado el 28/12/2026, cuando la API ya distingue (artículo,
 # agrupaciones, fechas y bloqueados); el 23/12 respondía siempre lo mismo.
 COMPROBAR_AUTORIZADO = True
 # Modelo desde el 20/12/2026: Anthropic directo (antes OpenRouter, credencial BAhp65TskxSwWt7J).
-ANTHROPIC = {'anthropicApi': {'id': 'D5TLkG0FRYrgJ3Ov', 'name': 'Inforges Anthropic'}}
+ANTHROPIC = {'anthropicApi': SERVIDOR['cred_anthropic']}
 
 SYSTEM = """=Eres el asistente de clientes del ERP de AYC. Hablas en español, con frases breves y claras. Trabajas SOLO con las herramientas; nunca inventes datos, códigos ni resultados. No tienes datos de pedidos, facturas, albaranes, stock ni de nada que no den las herramientas: si te los piden, di que de momento no puedes.
 
@@ -191,7 +224,7 @@ QUITAR_DESC = ('Quita {que} (28/12/2026): cierra con fecha fin = AYER la línea 
 
 
 CREAR_DESC = ('Crea una tabla VACÍA de precios especiales (PES), descuentos (CDP) o surtido (CSA) con su descripción y, si lo dan, su '
-              'número (si no, el siguiente libre). Las líneas se dan de alta después, una a una. Primero sin confirmacion: '
+              'número, de 1 a 997 (si no, el primer hueco libre que busca el ERP). Las líneas se dan de alta después, una a una. Primero sin confirmacion: '
               'vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos '
               'y confirmacion: devuelve resultado con el número de la tabla creada.')
 ASIGNAR_DESC = ('Asigna una tabla de precios especiales, descuentos o surtido a uno o varios clientes (cambia la que tienen). '
@@ -352,7 +385,7 @@ nodes = [
             'customCss': CSS_CHAT,
         },
     }, webhookId=COPIA['webhook'],
-        credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
+        credentials=BASIC_AUTH),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4e02', 'Agente clientes', '@n8n/n8n-nodes-langchain.agent', 3.1, [300, 0], {
         'options': {'systemMessage': SYSTEM, 'maxIterations': 10},
     }),
@@ -390,7 +423,7 @@ nodes = [
             accion='crearTabla',
             tipo="={{ $fromAI('tipo', 'Tipo de tabla: preciosEspeciales, descuentos o surtidos', 'string') }}",
             dato="={{ $fromAI('dato', 'Descripción de la tabla nueva (máximo 30 caracteres)', 'string') }}",
-            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla nueva, solo si el usuario lo da; vacío = el siguiente libre', 'string', '') }}",
+            codigo_tabla="={{ $fromAI('codigo_tabla', 'Número de la tabla nueva (1 a 997), solo si el usuario lo da; vacío = el primer hueco libre', 'string', '') }}",
             confirmacion="={{ $fromAI('confirmacion', 'Vacío la primera vez. Solo después de que el usuario confirme la vista previa: su codigo_confirmacion', 'string', '') }}"),
     }),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ef2', 'asignar_tabla', '@n8n/n8n-nodes-langchain.toolWorkflow', 2.2, [3000, 300], {
@@ -704,7 +737,7 @@ nodes_registro = [
         'responseMode': 'responseNode',
         'options': {},
     }, webhookId=COPIA['webhook_cambios'],
-        credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
+        credentials=BASIC_AUTH),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4ea1', 'Leer cambios', 'n8n-nodes-base.dataTable', 1.1, [220, 0], {
         'resource': 'row',
         'operation': 'get',
@@ -752,7 +785,7 @@ nodes_registro = [
         'responseMode': 'responseNode',
         'options': {},
     }, webhookId=COPIA['webhook_vencimientos'],
-        credentials={'httpBasicAuth': {'id': 'AlbIaBasicAuth01', 'name': 'Albaranes IA - Basic Auth'}}),
+        credentials=BASIC_AUTH),
     nodo('3f6a1c52-7d0e-4b8a-9c11-0a1b2c3d4eb1', 'Entrada', 'n8n-nodes-base.code', 2, [220, 450], {
         'jsCode': ("// Sin fecha: hasta el último día del mes en curso.\n"
                    "const q = $('Informe vencimientos').first().json.query || {};\n"
@@ -947,5 +980,10 @@ for id_, nombre, fichero, nodos, conexiones in (
                for k, v in conexiones.items()), f'conexión a un nodo de otro flujo en {id_}'
     flujo = {'id': id_, 'name': nombre, 'nodes': nodos, 'connections': conexiones,
              'settings': {'executionOrder': 'v1'}, 'pinData': {}}
+    (AQUI / fichero).parent.mkdir(exist_ok=True)
     (AQUI / fichero).write_text(json.dumps(flujo, ensure_ascii=False, indent=2) + '\n')
     print(f'{fichero} generado ({id_}, {len(nodos)} nodos)')
+pendientes = [k for k, v in [('herramientas', HERRAMIENTAS_ID)] + [(k, v['id']) for k, v in SERVIDOR.items() if k.startswith('cred_')]
+              if v == PENDIENTE]
+if pendientes:
+    print(f'OJO: faltan los ID de {", ".join(pendientes)} (SERVIDORES / COPIAS en build_workflow.py): no instalar todavía.')

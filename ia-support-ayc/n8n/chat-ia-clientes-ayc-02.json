@@ -1638,7 +1638,7 @@
     },
     {
       "parameters": {
-        "description": "Crea una tabla VACÍA de precios especiales (PES), descuentos (CDP) o surtido (CSA) con su descripción y, si lo dan, su número (si no, el siguiente libre). Las líneas se dan de alta después, una a una. Primero sin confirmacion: vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion: devuelve resultado con el número de la tabla creada.",
+        "description": "Crea una tabla VACÍA de precios especiales (PES), descuentos (CDP) o surtido (CSA) con su descripción y, si lo dan, su número, de 1 a 997 (si no, el primer hueco libre que busca el ERP). Las líneas se dan de alta después, una a una. Primero sin confirmacion: vista_previa (con codigo_confirmacion) o error; con la confirmación del usuario, otra vez con los mismos datos y confirmacion: devuelve resultado con el número de la tabla creada.",
         "workflowId": {
           "__rl": true,
           "mode": "id",
@@ -1650,7 +1650,7 @@
             "accion": "crearTabla",
             "dato": "={{ $fromAI('dato', 'Descripción de la tabla nueva (máximo 30 caracteres)', 'string') }}",
             "codigo_cliente": "",
-            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla nueva, solo si el usuario lo da; vacío = el siguiente libre', 'string', '') }}",
+            "codigo_tabla": "={{ $fromAI('codigo_tabla', 'Número de la tabla nueva (1 a 997), solo si el usuario lo da; vacío = el primer hueco libre', 'string', '') }}",
             "articulo": "",
             "cliente_factura": "",
             "codigo_marca": "",
